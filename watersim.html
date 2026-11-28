@@ -243,7 +243,7 @@
     <button class="tb mode" data-mode="cannon"><div class="in"><span>💥</span><small>Cannon</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v12.7</div>
+  <div id="ver">v13.8</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -476,6 +476,7 @@ const LIQUIDS = [
   { name: 'Foam',  icon: '🫧', color: '#ffffff' },
   { name: 'Sand',  icon: '🏖️', color: '#e6c35a' },
   { name: 'Lava',  icon: '🌋', color: '#ff5a1a' },
+  { name: 'Acid',  icon: '🧪', color: '#7be33a' },
 ];
 const SDF_CLAMP = 12;
 const MAX_EMBERS = 1500;
@@ -790,7 +791,7 @@ function renderBG(x0, y0, x1, y1, sameShape) {      // box in mask px
       } else if (m === 4) {   // coal: black with dark-red glints
         const nn = vnoise(mx * 0.5, my * 0.5); wr = 34 + 30 * nn; wg = 28 + 18 * nn; wb = 28 + 16 * nn; if (hash2(mx | 0, my | 0) > 0.9) { wr += 60; wg += 14; }
       } else if (m === 3) {   // ice: pale blue, glassy
-        const nn = vnoise(mx * 0.2, my * 0.2); wr = 190 + 30 * nn; wg = 225 + 20 * nn; wb = 250; if (hash2(mx | 0, my | 0) > 0.95) { wr = wg = wb = 255; }
+        const nn = vnoise(mx * 0.2, my * 0.2), n2 = vnoise(mx * 0.9 + 7, my * 0.9); wr = 95 + 35 * nn; wg = 160 + 35 * nn; wb = 225 + 20 * n2; if (Math.abs(n2 - 0.5) < 0.03) { wr += 70; wg += 50; wb += 25; } if (hash2(mx | 0, my | 0) > 0.96) { wr = 230; wg = 245; wb = 255; }
       } else { wr = r * r / 255; wg = g * g / 255; wb = b * b / 255; }   // pencil: deepen its own colour
       if (look) {                          // bevelled edge: lit on the top-left, darker on the bottom-right
         const d = sd(fx, fy), edge = d > 0 ? 1 : Math.max(0, 1 + d / BEV);
@@ -1128,7 +1129,7 @@ function fusePoint(rb, t) {
 /* ---- rigid body helpers ---- */
 const CANNON_R = 12, SHOT_G = 0.5;
 const OBJK = () => CFG.objScale / 50;           // 'Objects scale' setting: mills, cannons, bombs, pipes, sewers, crates
-const MAT_DENS = [0, 2.4, 0.38];          // per body pixel: 1 stone (sinks), 2 wood (floats high: ~40% under water)
+const MAT_DENS = [0, 2.4, 0.38, 0.9, 1.5];   // 4 = coal: sinks, burns for ever          // per body pixel: 1 stone (sinks), 2 wood (floats high: ~40% under water)
 let SB_NX = 0, SB_NY = 0;
 function sampleBody(b, wx, wy) {           // signed distance to body b at a world point; normal -> SB_NX/NY
   const dx = wx - b.x, dy = wy - b.y, c = b.c, s = b.s;
@@ -1211,7 +1212,7 @@ class World {
     const wall = this.wall = new Uint8Array(A.wall);
     this.mat = A.mat; this.burnt = A.burnt; this.photoWall = A.photoWall;
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++)
-      if (x < h || y < h || x >= MW - h || y >= MH - h) wall[y * MW + x] = 1;
+      if (x < h || y < h || x >= MW - h || y >= MH - h) { const i = y * MW + x; wall[i] = 1; this.mat[i] = 1; this.burnt[i] = 0; }   // the border is always plain stone (never wood / coal: cannot burn)
     this.sdf = new Float32Array(MW * MH);
     sdfRegion(this.sdf, wall, MW, MH, 0, 0, MW, MH);
 
@@ -1220,7 +1221,7 @@ class World {
     this.u = F(); this.v = F(); this.du = F(); this.dv = F(); this.prevU = F(); this.prevV = F();
     this.s = F(); this.density = F(); this.denW = F(); this.denO = F();
     this.windX = F(); this.windY = F();
-    this.denF = F(); this.denS = F(); this.denL = F(); this.lavaN = 0; this.heat = F(); this.heatTmp = F(); this.fuel = F();
+    this.denF = F(); this.denA = F(); this.denS = F(); this.denL = F(); this.lavaN = 0; this.heat = F(); this.heatTmp = F(); this.fuel = F();
     this.fireSrc = F(); this.smokeSrc = F(); this.steamSrc = F(); this.flashSrc = F(); this.oilHeat = F();
     this.burn = new Uint8Array(n); this.evap = new Uint8Array(n); this.smother = new Uint8Array(n); this.woodN = new Int32Array(n); this.coalN = new Int32Array(n);
     this.char = new Float32Array(n).fill(1); this.charList = [];
@@ -1305,7 +1306,7 @@ class World {
     for (let i = this.N - 1; i >= 0; i--) {
       const x = this.px[i], y = this.py[i];
       if (x < x0 - 2 || x > x1 + 2 || y < y0 - 2 || y > y1 + 2) continue;
-      if (this.sdfAt(x, y) < -1.5) this.removeAt(i);
+      if (this.sdfAt(x, y) < -1.5) { const j = (y | 0) * this.MW + (x | 0); if (this.pt[i] === 0 && this.mat[j] === 3) (this.iceDrops || (this.iceDrops = [])).push(x, y); this.removeAt(i); }   // water closed in by ice: kept inside it
     }
   }
 
@@ -1344,7 +1345,7 @@ class World {
     this.px[i] = this.px[l]; this.py[i] = this.py[l]; this.vx[i] = this.vx[l]; this.vy[i] = this.vy[l];
     this.pt[i] = this.pt[l]; this.pl[i] = this.pl[l]; this.ox[i] = this.ox[l]; this.oy[i] = this.oy[l];
   }
-  clearLiquids() { this.N = 0; this.lavaN = 0; this.denL.fill(0); this.density.fill(0); this.denW.fill(0); this.denO.fill(0); this.denF.fill(0); this.denS.fill(0); }
+  clearLiquids() { this.N = 0; this.lavaN = 0; this.denL.fill(0); this.density.fill(0); this.denW.fill(0); this.denO.fill(0); this.denF.fill(0); this.denA.fill(0); this.denS.fill(0); }
 
   /* ---- wind field (velocity targets on the grid) ---- */
   rebuildWind() {
@@ -1754,8 +1755,10 @@ class World {
     }
     {                                            // pressure relief: where drops are squeezed far too tight (noisy, jittery), thin them out
       const rest = this.restDensity, thr = rest * 1.75, den = this.density; let removed = 0;
+      const cR = (CANNON_R * this.U * OBJK() * 1.6) ** 2, CN = this.cannons, nearCannon = (x, y) => { for (const c of CN) if ((c.x - x) ** 2 + (c.y - y) ** 2 < cR) return true; return false; };
       for (let i = this.N - 1; i >= 0 && removed < 30; i--) {
         if (pt[i] === 3 || pl[i] <= -1) continue;
+        if (nearCannon(px[i], py[i])) continue;      // next to a tank the water is only pushed, not lost
         const d = den[this.cellOf(px[i], py[i])];
         if (d > thr && Math.random() < (d / rest - 1.75) * 2) { this.removeAt(i); removed++; }
       }
@@ -1777,10 +1780,10 @@ class World {
     const N = this.N, n = NX * NY, h2 = h * 0.5;
     const { density, denW, denO, denF, denS, denL } = this;
     u.fill(0); v.fill(0); du.fill(0); dv.fill(0);
-    density.fill(0); denW.fill(0); denO.fill(0); denF.fill(0); denS.fill(0); denL.fill(0);
+    density.fill(0); denW.fill(0); denO.fill(0); denF.fill(0); denS.fill(0); denL.fill(0); this.denA.fill(0);
     for (let c = 0; c < n; c++) type[c] = solid[c] ? SOLID : AIR;
     const lo = h, hx = (NX - 1) * h, hy = (NY - 1) * h;
-    let oil = 0, sand = 0, lava = 0;
+    let oil = 0, sand = 0, lava = 0, acid = 0;
     for (let i = 0; i < N; i++) {           // one pass: cell types, liquid densities (cell centres) and u / v splats
       const x = clamp(px[i], lo, hx), y = clamp(py[i], lo, hy), t = pt[i];
       {
@@ -1789,9 +1792,9 @@ class World {
         const w0 = sx * sy, w1 = tx * sy, w2 = sx * ty, w3 = tx * ty;
         if (t === 3) { denS[c] += w0; denS[c + 1] += w1; denS[c + NX] += w2; denS[c + NX + 1] += w3; sand++; continue; }
         density[c] += w0; density[c + 1] += w1; density[c + NX] += w2; density[c + NX + 1] += w3;
-        const d = t === 0 ? denW : (t === 1 ? denO : (t === 4 ? denL : denF));
+        const d = t === 0 ? denW : (t === 1 ? denO : (t === 4 ? denL : (t === 5 ? this.denA : denF)));   // acid: its own layer (no home for fish, does not smother fire)
         d[c] += w0; d[c + 1] += w1; d[c + NX] += w2; d[c + NX + 1] += w3;
-        if (t === 1) oil++; else if (t === 4) lava++;
+        if (t === 1) oil++; else if (t === 4) lava++; else if (t === 5) acid++;
       }
       { const c = ((y * inv) | 0) * NX + ((x * inv) | 0); if (type[c] === AIR) type[c] = FLUID; }
       let fx = x * inv, fy = (y - h2) * inv;
@@ -1813,7 +1816,7 @@ class World {
       w = sx * ty; v[c + NX] += pv * w; dv[c + NX] += w;
       w = tx * ty; v[c + NX + 1] += pv * w; dv[c + NX + 1] += w;
     }
-    this.oilCount = oil; this.sandN = sand; this.lavaN = lava;
+    this.oilCount = oil; this.sandN = sand; this.lavaN = lava; this.acidN = acid;
     // packed sand behaves like ground for the liquids: those cells are solid for this step (water lies on top)
     if (!this.sDyn || this.sDyn.length !== n) this.sDyn = new Float32Array(n);
     this.sandSolid = false;
@@ -1835,9 +1838,9 @@ class World {
 
   computeDensity() {
     const { NX, h, inv, density, denW, denO, denF, denS, px, py, pt } = this, N = this.N, h2 = h * 0.5;
-    let oil = 0, sand = 0, lava = 0;
+    let oil = 0, sand = 0, lava = 0, acid = 0;
     const denL = this.denL; denS.fill(0); denL.fill(0);
-    density.fill(0); denW.fill(0); denO.fill(0); denF.fill(0);
+    density.fill(0); denW.fill(0); denO.fill(0); denF.fill(0); this.denA.fill(0);
     const lo = h, hx = (NX - 1) * h, hy = (this.NY - 1) * h;
     for (let i = 0; i < N; i++) {
       const x = clamp(px[i], lo, hx), y = clamp(py[i], lo, hy);
@@ -1848,11 +1851,11 @@ class World {
       if (pt[i] === 3) { denS[c] += w0; denS[c + 1] += w1; denS[c + NX] += w2; denS[c + NX + 1] += w3; sand++; continue; }
       density[c] += w0; density[c + 1] += w1; density[c + NX] += w2; density[c + NX + 1] += w3;
       const t = pt[i];
-      const d = t === 0 ? denW : (t === 1 ? denO : (t === 4 ? denL : denF));
+      const d = t === 0 ? denW : (t === 1 ? denO : (t === 4 ? denL : (t === 5 ? this.denA : denF)));   // acid: its own layer (no home for fish, does not smother fire)
       { d[c] += w0; d[c + 1] += w1; d[c + NX] += w2; d[c + NX + 1] += w3; }
-      if (t === 1) oil++; else if (t === 4) lava++;
+      if (t === 1) oil++; else if (t === 4) lava++; else if (t === 5) acid++;
     }
-    this.oilCount = oil; this.sandN = sand; this.lavaN = lava;
+    this.oilCount = oil; this.sandN = sand; this.lavaN = lava; this.acidN = acid;
   }
 
   /* ---- pressure projection (Gauss-Seidel + SOR, drift compensation) ---- */
@@ -1898,7 +1901,7 @@ class World {
   g2p() {
     const { NX, NY, h, inv, u, v, prevU, prevV, validU, validV, px, py, vx, vy, pt } = this;
     const N = this.N, h2 = h * 0.5;
-    const FL = [CFG.flipRatio, CFG.oilFlip, 0.4, -1, 0.25];
+    const FL = [CFG.flipRatio, CFG.oilFlip, 0.4, -1, 0.25, CFG.flipRatio];   // (5 = acid: flows like water)
     const lo = h, hx = (NX - 1) * h, hy = (NY - 1) * h;
     for (let i = 0; i < N; i++) {
       const flip = FL[pt[i]], pic = 1 - flip;
@@ -1966,6 +1969,10 @@ class World {
     for (let ci = this.creatures.length - 1; ci >= 0; ci--) {
       const c = this.creatures[ci];
       const T = CREATURES[c.kind], size = this.creatureSize(c), rad = size * 0.3;
+      if (c.eatT > 0) c.eatT -= dt;
+      { const fi = (c.y | 0) * MW + (c.x | 0);         // frozen into ice: stuck, never dies, its wiggle slows down (thaws when the ice melts)
+        if (this.wall[fi] && this.mat[fi] === 3) { c.frz = Math.min(0.97, (c.frz || 0) + dt * 0.25); c.dry = 0; c.vx = 0; c.vy = 0; c.phase += dt * 5 * (1 - c.frz); continue; }
+        c.frz = 0; }
       const cell = this.cellOf(c.x, c.y), den = denW[cell];             // only clean water counts: oil & foam are no home
       c.wet += ((den > rest * 0.35 ? 1 : 0) - c.wet) * Math.min(1, dt * 6);
       // out of water too long -> poof
@@ -2020,7 +2027,7 @@ class World {
           if (best) {
             let da = Math.atan2(best.y - c.y, best.x - c.x) - c.heading; da = Math.atan2(Math.sin(da), Math.cos(da));
             c.heading += da * Math.min(1, 6 * dt); c.turn = 0;
-            if (bd < size * 0.7) best.amt = 0;            // one bite: one pellet gone
+            if (bd < size * 0.7 && (c.eatT || 0) <= 0) { best.amt = 0; c.eatT = 1; }   // one bite: one pellet gone, then a 1 s pause
           }
         }
         // stay in clean water (also while fleeing): feel ahead, turn to the side with more water (away from air, oil & foam)
@@ -2610,7 +2617,7 @@ class World {
     this.pushFromBodies();
   }
   pushFromBodies() {
-    const { px, py, vx, vy, pt } = this, N = this.N, r = this.r, pa = 2 * Math.sqrt(3) * r * r, MPT = [1, 0.8, 0.1, 2 * CFG.sandWeight, 2.4];
+    const { px, py, vx, vy, pt } = this, N = this.N, r = this.r, pa = 2 * Math.sqrt(3) * r * r, MPT = [1, 0.8, 0.1, 2 * CFG.sandWeight, 2.4, 1.1];
     for (const b of this.bodies) {
       const R = b.R + r;
       let jx = 0, jy = 0, jt = 0, cx = 0, cy = 0;
@@ -2942,7 +2949,8 @@ class World {
         const ex = px[i] - c.x; if (ex > R || ex < -R) continue;
         const ey = py[i] - c.y; if (ey > R || ey < -R) continue;
         const e2 = ex * ex + ey * ey; if (e2 >= R2 || e2 < 1e-6) continue;
-        const e = Math.sqrt(e2); px[i] = c.x + ex / e * R; py[i] = c.y + ey / e * R;
+        const e = Math.sqrt(e2), k = (R - e) / e * 0.35; px[i] += ex * k; py[i] += ey * k;   // gentle: squeezed drops would be thinned out (lost)
+        this.vx[i] += ex / e * 40 * U * dt * 60 * 0.02; this.vy[i] += ey / e * 40 * U * dt * 60 * 0.02;
       }
     }
     if (this.cannons.some(c => c.dead)) this.cannons = this.cannons.filter(c => !c.dead);
@@ -3333,7 +3341,7 @@ class World {
     if (kind === 'dev') {
       const R = this.devR(), F = this.devFrame(o), ax = F.ax, ay = F.ay, off = R * 1.25;
       if (o.type === 'laser') { const f = o.face || 1; return [[o.x - ax * off * f, o.y - ay * off * f]]; }
-      if (o.type === 'and' || o.type === 'or') { const F = this.devFrame(o), up = R * 0.42; return [[o.x - ax * off + F.vx * up, o.y - ay * off + F.vy * up], [o.x - ax * off - F.vx * up, o.y - ay * off - F.vy * up], [o.x + ax * off, o.y + ay * off]]; }
+      if (o.type === 'and' || o.type === 'or' || o.type === 'memory') { const F = this.devFrame(o), up = R * 0.42; return [[o.x - ax * off + F.vx * up, o.y - ay * off + F.vy * up], [o.x - ax * off - F.vx * up, o.y - ay * off - F.vy * up], [o.x + ax * off, o.y + ay * off]]; }
       return o.type === 'switch' || o.type === 'not' || o.type === 'timer' ? [[o.x - ax * off, o.y - ay * off], [o.x + ax * off, o.y + ay * off]] : [[o.x + ax * off, o.y + ay * off]];
     }
     if (kind === 'gate') { const G = this.gateGeom(o), nx = -G.uy, ny = G.ux; return [[o.ax + nx * (G.bw + 3.5 * U * K), o.ay + ny * (G.bw + 3.5 * U * K)]]; }
@@ -3401,7 +3409,7 @@ class World {
   splitCableAt(c, j, dev) {                       // a device dropped on a cable: the cable is cut and both halves plug into it
     j = clamp(j, 1, c.n - 2);
     const a = Array.from(c.p.subarray(0, 2 * j + 2)), b = Array.from(c.p.subarray(2 * j));
-    const two = dev.type === 'switch' || dev.type === 'not' || dev.type === 'timer' || dev.type === 'and' || dev.type === 'or';
+    const two = dev.type === 'switch' || dev.type === 'not' || dev.type === 'timer' || dev.type === 'and' || dev.type === 'or' || dev.type === 'memory';
     const c1 = this.makeCable(a, [c.hook[0], { t: 'port', kind: 'dev', o: dev, k: 0 }]);
     const c2 = this.makeCable(b, [{ t: 'port', kind: 'dev', o: dev, k: two ? LOGIC_OUT[dev.type] ?? 1 : 0 }, c.hook[1]]);
     for (const o of this.cables) for (let e = 0; e < 2; e++) { const h = o.hook[e]; if (h && h.t === 'cable' && h.o === c) o.hook[e] = h.i <= j ? { t: 'cable', o: c1, i: h.i } : { t: 'cable', o: c2, i: h.i - j }; }
@@ -3412,13 +3420,30 @@ class World {
     for (let i = this.N - 1; i >= 0; i--) {
       const ex = px[i] - d.x, ey = py[i] - d.y; if (ex * ex + ey * ey > R2) continue;
       if (heaters.some(h => (px[i] - h.x) ** 2 + (py[i] - h.y) ** 2 < h.hr * h.hr)) continue;   // the heater keeps its water liquid
-      if (pt[i] === 0 && Math.random() < 1.2 * dt) { pts.push(px[i] / this.MW, py[i] / this.MH); this.removeAt(i); }
+      if (pt[i] === 0 && Math.random() < 1.2 * dt) { pts.push(px[i] / this.MW, py[i] / this.MH); (this.iceDrops || (this.iceDrops = [])).push(px[i], py[i]); this.removeAt(i); }   // the drop is remembered inside the ice
       else if (pt[i] === 4 && pl[i] > -1 && Math.random() < 1.2 * dt) pl[i] = -1;   // lava cools into stone
     }
     if (!pts.length) return;
-    const stroke = { mode: 'dots', dm: 'ice', m: 3, rN: this.r * 2.1 / this.MW, pts };
+    const stroke = { mode: 'dots', dm: 'ice', m: 3, rN: this.r * 2.4 / this.MW, pts };
     const box = applyStrokeAll(this, this.MW, this.MH, stroke, this.frame);
     if (this.onDots) this.onDots(stroke);
+    {                                              // close the little gaps between frozen drops: solid ice, no holes
+      const { wall, mat, MW, MH } = this, fr = (this.frame || 0) + 1, G = Math.max(3, Math.round(this.r * 2.4)), fill = [];
+      const bx0 = Math.max(fr, box[0] - G), by0 = Math.max(fr, box[1] - G), bx1 = Math.min(MW - fr - 1, box[2] + G), by1 = Math.min(MH - fr - 1, box[3] + G);
+      const iceAt = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && wall[y * MW + x] === 1;
+      for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
+        const k = y * MW + x; if (wall[k] || (x - d.x) ** 2 + (y - d.y) ** 2 > R2) continue;
+        let n = 0; for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { for (let t = 1; t <= G; t++) if (iceAt(x + ox * t, y + oy * t) && mat[(y + oy * t) * MW + x + ox * t] === 3) { n++; break; } }
+        if (n >= 6) fill.push(k);
+      }
+      { const sp = []; for (const k of fill) { wall[k] = 1; mat[k] = 3; this.burnt[k] = 0; sp.push((k % MW) / MW, ((k / MW) | 0) / MH); }
+        for (let pass = 0; pass < 2; pass++) { const more = [];          // then smooth: an empty pixel mostly surrounded by ice freezes too
+          for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const k = y * MW + x; if (wall[k]) continue; let c = 0;
+            for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const q = k + oy * MW + ox; if ((ox || oy) && wall[q] && mat[q] === 3) c++; } if (c >= 5) more.push(k); }
+          for (const k of more) { wall[k] = 1; mat[k] = 3; this.burnt[k] = 0; sp.push((k % MW) / MW, ((k / MW) | 0) / MH); } }
+        if (this.onDots) this.onDots({ mode: 'dots', dm: 'ice', rN: 0.7 / MW, pts: sp });
+        box[0] = Math.min(box[0], bx0); box[1] = Math.min(box[1], by0); box[2] = Math.max(box[2], bx1 + 1); box[3] = Math.max(box[3], by1 + 1); }
+    }
     this.refreshWalls(box); if (this.onBg) this.onBg(box);
   }
   meltAround(d, dt) {                              // heater: ice around it melts back into water, spreading outwards
@@ -3433,7 +3458,14 @@ class World {
     }
     if (!any) return;
     const box = [bx0 - 2, by0 - 2, bx1 + 3, by1 + 3]; this.refreshWalls(box); if (this.onBg) this.onBg(box);
-    for (let k = 0; k < pts.length; k += 2) this.add(pts[k], pts[k + 1], 0, 0, 0);
+    const ID = this.iceDrops; let back = 0;
+    if (ID && ID.length) for (let k = ID.length - 2; k >= 0; k -= 2) {          // frozen drops come back where their ice melted
+      const x = ID[k], y = ID[k + 1]; if ((x - d.x) ** 2 + (y - d.y) ** 2 > R * R) continue;
+      const j = (y | 0) * MW + (x | 0); if (wall[j] || this.N >= this.maxP) continue;
+      const i = this.N++; this.px[i] = x; this.py[i] = y; this.vx[i] = 0; this.vy[i] = 0; this.ox[i] = x; this.oy[i] = y; this.pt[i] = 0; this.pl[i] = 0;
+      ID[k] = ID[ID.length - 2]; ID[k + 1] = ID[ID.length - 1]; ID.length -= 2; back++;
+    }
+    if (!back) for (let k = 0; k < pts.length; k += 2) this.add(pts[k], pts[k + 1], 0, 0, 0);   // drawn ice (never was water): a little water
     if (this.onDots) this.onDots({ mode: 'dots', dm: 'melt', rN: R / MW, pts: [d.x / MW, d.y / MH] });   // replays as 'melt' inside this circle
   }
   stampSegs(o, segs) {                             // (re)draw a moving part's own solid pixels (gates, belts, pistons)
@@ -3480,6 +3512,7 @@ class World {
       if (!b.dir) continue;                      // stopped belt: only holds boxes
       for (const o of this.bombs) if (!o.dead && !o.held && near(o.x, o.y, rb + T + 2 * U)) { const vt = (o.vx || 0) * ux + (o.vy || 0) * uy; if (vt < sp) { o.vx = (o.vx || 0) + ux * Math.min(sp - vt, 300 * U * dt); o.vy = (o.vy || 0) + uy * Math.min(sp - vt, 300 * U * dt); } }
       for (const c of this.cannons) if (near(c.x, c.y, CANNON_R * U * K + T + 3 * U)) { c.x += ux * sp * dt; c.y += uy * sp * dt; }
+      for (const c of this.creatures) if (near(c.x, c.y, this.creatureSize(c) * 0.35 + T + 2 * U)) { c.x += ux * sp * dt; c.y += uy * sp * dt; }   // fish & other animals ride along too
       const { px, py } = this;
       for (let i = 0; i < this.N; i++) if (near(px[i], py[i], T + 2.5 * this.r)) { px[i] += ux * sp * dt * 0.8; py[i] += uy * sp * dt * 0.8; }
     }
@@ -3501,8 +3534,51 @@ class World {
       if (p.e === p.target) p.moving = false;
     }
   }
+  stepAcid(dt) {                                   // acid: bite by bite eats rock walls (drawn & photo stone); a drop is used up after ~25 bites
+    if (!this.acidN) return;
+    const { px, py, pt, pl, wall, mat, gatePix, MW, MH } = this, U = this.U, R = 1.85 * U, reach = this.r * 1.8, f = this.frame || 0;
+    const pts = [], specks = []; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (let i = this.N - 1; i >= 0; i--) {
+      if (pt[i] !== 5 || Math.random() > 1.33 * dt || !(px[i] === px[i])) continue;
+      const sd = this.sdfAt(px[i], py[i]); if (sd > reach) continue;                 // only drops touching a wall bite
+      const g = this.sdfGrad(px[i], py[i]), ja = (Math.random() - 0.5) * 1.2, gx = g[0] * Math.cos(ja) - g[1] * Math.sin(ja), gy = g[0] * Math.sin(ja) + g[1] * Math.cos(ja);
+      const x = px[i] - gx * (Math.max(0, sd) + R * 0.6), y = py[i] - gy * (Math.max(0, sd) + R * 0.6);   // bite into the wall right next to the drop
+      if (x < f + 2 || y < f + 2 || x >= MW - f - 2 || y >= MH - f - 2) continue;
+      const j = (y | 0) * MW + (x | 0); if (!wall[j] || mat[j] > 1 || gatePix[j]) continue;
+      applyStroke(this, MW, MH, x, y, x, y, R, 'acid', this.frame);
+      { const C = Math.ceil(R * 2), cx = x | 0, cy = y | 0, ax0 = Math.max(f + 1, cx - C), ax1 = Math.min(MW - f - 2, cx + C), ay0 = Math.max(f + 1, cy - C), ay1 = Math.min(MH - f - 2, cy + C), kill = [];
+        for (let pass = 0; pass < 3; pass++) { kill.length = 0;
+          for (let yy = ay0; yy <= ay1; yy++) for (let xx = ax0; xx <= ax1; xx++) {   // only right around the bite: lone crumbs & thin slivers of rock go too
+            if ((xx - cx) ** 2 + (yy - cy) ** 2 > C * C) continue;
+            const k = yy * MW + xx; if (!wall[k] || mat[k] > 1 || gatePix[k]) continue;
+            let nb = 0; for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const q = k + oy * MW + ox; if ((ox || oy) && wall[q]) nb++; }
+            if (nb < 4) kill.push(k);
+          }
+          for (const k of kill) { wall[k] = 0; specks.push((k % MW) / MW, ((k / MW) | 0) / MH); }
+          if (!kill.length) break; }
+        const seen = new Set();                     // a small lump lying completely inside this bite's circle is cut off: it dissolves too
+        for (let yy = ay0; yy <= ay1; yy++) for (let xx = ax0; xx <= ax1; xx++) {
+          const k0 = yy * MW + xx; if (seen.has(k0) || !wall[k0] || mat[k0] > 1 || gatePix[k0] || (xx - cx) ** 2 + (yy - cy) ** 2 > C * C) continue;
+          const comp = [k0], st = [k0]; seen.add(k0); let out = false;
+          while (st.length && !out) { const k = st.pop();
+            for (const q of [k - 1, k + 1, k - MW, k + MW]) { if (seen.has(q) || !wall[q]) continue; const qx = q % MW, qy = (q / MW) | 0;
+              if (mat[q] > 1 || gatePix[q] || (qx - cx) ** 2 + (qy - cy) ** 2 > C * C) { out = true; break; }
+              seen.add(q); comp.push(q); st.push(q); } }
+          if (!out) for (const k of comp) { wall[k] = 0; specks.push((k % MW) / MW, ((k / MW) | 0) / MH); }
+        } }
+      pts.push(x / MW, y / MH); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+      if (Math.random() < 0.5) this.spawnEmber(x, y, (Math.random() - 0.5) * 20 * U, this.upY * 25 * U, 0.5 + Math.random() * 0.5, 2);
+      this.removeAt(i); continue;                        // one bite and the drop is used up
+    }
+    if (!pts.length) return;
+    const E = R * 2 + 3, b = [Math.max(0, Math.floor(x0 - E)), Math.max(0, Math.floor(y0 - E)), Math.min(MW, Math.ceil(x1 + E)), Math.min(MH, Math.ceil(y1 + E))];
+    this.refreshWalls(b);
+    if (typeof renderBG === 'function') renderBG(b[0], b[1], b[2], b[3]);
+    if (this.onDots) { this.onDots({ mode: 'dots', dm: 'acid', rN: R / MW, pts }); if (specks.length) this.onDots({ mode: 'dots', dm: 'acid', rN: 0.7 / MW, pts: specks }); }   // remembered: replays when the walls are rebuilt
+  }
   stepFood(dt) {                                   // food pellets: sink slowly, get smaller while eaten
     const F = this.food; if (!F.length) return;
+    if (F.length > 1000) F.splice(0, F.length - 1000);   // too much: the oldest pellets go
     const U = this.U, rest = this.restDensity;
     for (let k = F.length - 1; k >= 0; k--) {
       const f = F[k];
@@ -3556,10 +3632,15 @@ class World {
   }
   isWired(o) { return this.cables.some(c => c.hook.some(h => h && h.t === 'port' && h.o === o)); }
   stepElec(dt) {
+    for (const c of this.cannons) { c.mvx = c.plx === undefined ? 0 : (c.x - c.plx) / dt; c.mvy = c.ply === undefined ? 0 : (c.y - c.ply) / dt; c.plx = c.x; c.ply = c.y; }   // how fast tanks move (radar)
     const U = this.U, rest = this.restDensity, ux = this.upX, uy = this.upY, D = this.devR();
     // cables: soft strings without weight (like a chain, but floating), ends held by their sockets
     for (const c of this.cables) {
       for (let e = 0; e < 2; e++) if (c.hook[e] && !this.hookAlive(c.hook[e])) c.hook[e] = null;
+      { const endXY = e => { if (c.drag[e]) return [c.drag[e].x, c.drag[e].y]; const h = c.hook[e]; return h && this.hookAlive(h) ? this.hookXY(h) : null; };
+        const A = endXY(0), B = endXY(1);           // both ends held: length between the straight distance and +30 %
+        if (A && B && c.n > 1) { const D = Math.hypot(B[0] - A[0], B[1] - A[1]), T = c.L * (c.n - 1), want = clamp(T, D, D * 1.3);
+          if (want !== T) c.L = Math.max(0.2 * this.U, c.L + (want / (c.n - 1) - c.L) * 0.25); } }
       const { n, p, q } = c, L = c.L;
       for (let i = 0; i < n; i++) { const x = p[2 * i], y = p[2 * i + 1], vx = (x - q[2 * i]) * 0.8, vy = (y - q[2 * i + 1]) * 0.8; q[2 * i] = x; q[2 * i + 1] = y; p[2 * i] = x + vx; p[2 * i + 1] = y + vy; }
       for (let it = 0; it < 10; it++) {
@@ -3579,6 +3660,10 @@ class World {
         if (c.mid) { p[2 * c.mid.i] = c.mid.x; p[2 * c.mid.i + 1] = c.mid.y; }
       }
     }
+    for (let k = this.cables.length - 1; k >= 0; k--) { const c = this.cables[k];   // a cable plugged in nowhere at one end is removed
+      if (c.mid || c.drag[0] || c.drag[1]) continue;
+      if (!c.hook[0] || !c.hook[1]) { this.cables.splice(k, 1); for (const o of this.cables) for (let e = 0; e < 2; e++) if (o.hook[e] && o.hook[e].t === 'cable' && o.hook[e].o === c) o.hook[e] = null; }
+    }
     if (!this.cables.length && !this.devs.length && !this.pumps.length && !this.belts.length && !this.pistons.length) return;
     // what every source puts out
     for (const d of this.devs) {
@@ -3589,7 +3674,7 @@ class World {
       else if (d.type === 'radar') {                 // radar: something moving inside its 90° view
         const F = this.devFrame(d), R = d.range || 80 * U, cos45 = 0.7071, mv = 25 * U;
         const seen = (x, y, vx, vy) => { const ex = x - d.x, ey = y - d.y, L = Math.hypot(ex, ey); return L > 1 && L < R && (ex * F.vx + ey * F.vy) / L > cos45 && Math.hypot(vx, vy) > mv; };
-        let hit = this.creatures.some(c => seen(c.x, c.y, c.vx, c.vy)) || this.bodies.some(b => seen(b.x, b.y, b.vx, b.vy)) || this.bombs.some(b => !b.dead && seen(b.x, b.y, b.vx || 0, b.vy || 0)) || this.shots.some(o => seen(o.x, o.y, o.vx, o.vy));
+        let hit = this.creatures.some(c => seen(c.x, c.y, c.vx, c.vy)) || this.bodies.some(b => seen(b.x, b.y, b.vx, b.vy)) || this.bombs.some(b => !b.dead && seen(b.x, b.y, b.vx || 0, b.vy || 0)) || this.shots.some(o => seen(o.x, o.y, o.vx, o.vy)) || this.cannons.some(c => !c.dead && seen(c.x, c.y, c.mvx || 0, c.mvy || 0));
         d.out = hit ? 1 : (d.out && (d.hold = (d.hold || 0) - dt) > 0 ? 1 : 0); if (hit) d.hold = 0.3;
       }
       else if (d.type === 'heat') { let h = 0; const cy = (cell / this.NX) | 0, cx = cell - cy * this.NX;
@@ -3646,6 +3731,7 @@ class World {
         if (v.type === 'not') on = inLive(v, 0) ? 0 : 1;
         else if (v.type === 'and') on = inLive(v, 0) && inLive(v, 1) ? 1 : 0;
         else if (v.type === 'or') on = inLive(v, 0) || inLive(v, 1) ? 1 : 0;
+        else if (v.type === 'memory') on = inLive(v, 0) ? 1 : (inLive(v, 1) ? 0 : v.lo);   // memory: top input = ON, bottom input = OFF, keeps it in between
         if (on !== v.lo) { v.lo = on; changed = true; }
       }
       if (!changed) break;
@@ -3683,7 +3769,7 @@ class World {
       if ((pw && !d.elecPrev) || d.pulse) { d.pulse = false;
         if (d.type === 'boxmaker' && this.onDropBox) this.onDropBox(d.x - F.vx * D * 2.4, d.y - F.vy * D * 2.4);   // a crate falls out of the bottom
         if (d.type === 'fishgen') this.spawnCreature(d.x - F.vx * D * 1.6, d.y - F.vy * D * 1.6, (Math.random() * 3) | 0);   // releases one fish
-        if (d.type === 'feeder') for (let k = 0; k < 5; k++) this.food.push({ x: d.x - F.vx * D * 1.3 + (Math.random() - 0.5) * 6 * U, y: d.y - F.vy * D * 1.3 + (Math.random() - 0.5) * 6 * U, vx: (Math.random() - 0.5) * 30 * U, vy: 0, amt: 1 });
+        if (d.type === 'feeder') for (let k = 0; k < 10; k++) this.food.push({ x: d.x - F.vx * D * 1.3 + (Math.random() - 0.5) * 6 * U, y: d.y - F.vy * D * 1.3 + (Math.random() - 0.5) * 6 * U, vx: (Math.random() - 0.5) * 30 * U, vy: 0, amt: 1 });
       }
       d.elecPrev = pw;
     }
@@ -3694,8 +3780,11 @@ class World {
     for (const b of this.belts) { if (!this.isWired(b)) { b.dir = b.mdir || 0; continue; } const a = portLive(b, 0), z = portLive(b, 1); b.dir = a && !z ? -1 : (z && !a ? 1 : 0); }   // power at an end pulls things towards that end
     for (const p of this.pistons) {
       const wu = portWired(p, 0), wd = portWired(p, 1), u = portLive(p, 0), d = portLive(p, 1);
-      if (wu !== wd) p.target = (u || d) ? 1 : 0;                                   // one cable: power = out, no power = back in
-      else if (wu && wd) p.target = u && !d ? 1 : (d && !u ? 0 : p.e);              // two cables (like a belt): one pushes out, the other pulls in, none = stop
+      if (!wu && !wd) { p.cyc = 0; p.pu = p.pd = false; continue; }
+      if ((u && !p.pu) || (d && !p.pd)) p.cyc = 1;                                  // power arrives at a socket: one full push out and back
+      p.pu = u; p.pd = d;
+      if (p.cyc === 1) { p.target = 1; if (p.e >= 1) p.cyc = 2; }
+      if (p.cyc === 2) { p.target = 0; if (p.e <= 0) p.cyc = 0; }
     }
   }
   /* ---- gates: a straight metal bar that slides into its box (side gate) or into two boxes (centre gate) ---- */
@@ -3955,6 +4044,15 @@ class World {
     this.stepBelts(dt);
     this.stepPistons(dt);
     this.stepFood(dt);
+    for (const b of this.bodies) {                 // coal lumps: catch fire from heat, burn for ever, water puts them out
+      if (!b.coal) continue;
+      const c = this.cellOf(b.x, b.y), wet = this.density[c] > this.restDensity * 0.4;
+      if (wet) { if (b.lit) { b.lit = false; this.steamSrc[c] = 1; } continue; }
+      if (!b.lit) { let hm = 0; for (let k = 0; k < 6; k++) { const a = k * 1.047; hm = Math.max(hm, this.heat[this.cellOf(b.x + Math.cos(a) * b.R, b.y + Math.sin(a) * b.R)]); } if (hm > 0.45) b.lit = true; continue; }
+      this.stampHeat(b.x, b.y, b.R * 0.9, 1.0, 1); this.hot = true;
+      if (Math.random() < 6 * dt) this.spawnEmber(b.x + (Math.random() - 0.5) * b.R, b.y + (Math.random() - 0.5) * b.R, (Math.random() - 0.5) * 30 * this.U, this.upY * 40 * this.U, 0.5 + Math.random() * 0.5, 0);
+    }
+    this.stepAcid(dt);
     this.stepShots(dt);
     this.drain(dt);
     this.p2g();                              // also computes the densities (merged pass)
@@ -4013,10 +4111,40 @@ void main(){
 const VS_LAVA = `#version 300 es
 in vec4 aP; uniform vec2 uInvDomain; uniform float uSize; out float vH;
 void main(){
-  if (aP.w < 3.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; vH = 0.0; return; }
+  if (aP.w < 3.5 || aP.w > 4.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; vH = 0.0; return; }
   vec2 c = aP.xy * uInvDomain;
   gl_Position = vec4(c.x * 2.0 - 1.0, 1.0 - c.y * 2.0, 0.0, 1.0);
   gl_PointSize = uSize; vH = aP.z;
+}`;
+const VS_ACID = `#version 300 es
+in vec4 aP; uniform vec2 uInvDomain; uniform float uSize; out float vH;
+void main(){
+  if (aP.w < 4.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; vH = 0.0; return; }
+  vec2 c = aP.xy * uInvDomain;
+  gl_Position = vec4(c.x * 2.0 - 1.0, 1.0 - c.y * 2.0, 0.0, 1.0);
+  gl_PointSize = uSize; vH = aP.z;
+}`;
+const FS_ACID_COMP = `#version 300 es
+precision highp float; in vec2 vUv; uniform sampler2D uDen; uniform vec2 uTexel; uniform float uTime; out vec4 o;
+float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main(){
+  float d = texture(uDen, vUv).r; const float T = 0.22;
+  if (d < T - 0.05) discard;
+  vec2 e = uTexel * 2.5;
+  float a1 = texture(uDen, vUv + vec2(e.x, 0.0)).r - texture(uDen, vUv - vec2(e.x, 0.0)).r;
+  float a2 = texture(uDen, vUv + vec2(0.0, e.y)).r - texture(uDen, vUv - vec2(0.0, e.y)).r;
+  vec3 n = normalize(vec3(-a1 * 1.8, -a2 * 1.8, 1.0));
+  float thick = clamp((d - T) * 1.4, 0.0, 1.0);
+  vec3 col = mix(vec3(0.62, 0.95, 0.25), vec3(0.18, 0.62, 0.08), thick);
+  vec2 p = vUv / uTexel * 0.09; vec2 g = floor(p + vec2(0.0, uTime * 1.5)); vec2 fq = fract(p + vec2(0.0, uTime * 1.5)) - 0.5;   // rising bubbles
+  float bub = step(0.82, hsh(g)) * (1.0 - smoothstep(0.12, 0.2, length(fq))) * smoothstep(0.08, 0.12, length(fq)) * thick;
+  col += bub * 0.45;
+  float L = dot(n, normalize(vec3(-0.45, 0.55, 0.75)));
+  col *= 0.8 + 0.3 * L;
+  col += pow(max(dot(n, normalize(vec3(-0.2, 0.3, 1.0))), 0.0), 60.0) * 0.6;
+  float rim = 1.0 - smoothstep(T - 0.02, T + 0.08, d);
+  col = mix(col, vec3(0.85, 1.0, 0.4), rim * 0.5);
+  o = vec4(col, smoothstep(T - 0.05, T + 0.03, d) * mix(0.72, 0.9, thick));
 }`;
 const FS_LAVA = `#version 300 es
 precision mediump float; in float vH; uniform float uW; out vec4 o;
@@ -4454,6 +4582,8 @@ class Renderer {
     this.pSprite = this.program(VS_SPRITE, FS_SPRITE);
     this.pSand = this.program(VS_SAND, FS_SAND);
     this.pLava = this.program(VS_LAVA, FS_LAVA);
+    this.pAcid = this.program(VS_ACID, FS_LAVA); this.uAc = this.uniforms(this.pAcid, ['uInvDomain', 'uSize', 'uW']);
+    this.pAcidC = this.program(VS_FULL, FS_ACID_COMP); this.uAcC = this.uniforms(this.pAcidC, ['uDen', 'uTexel', 'uTime']);
     this.uLv = this.uniforms(this.pLava, ['uInvDomain', 'uSize', 'uW']);
     this.pLavaC = this.program(VS_FULL, FS_LAVA_COMP);
     this.uLc = this.uniforms(this.pLavaC, ['uDen', 'uTexel', 'uTime']);
@@ -4559,6 +4689,8 @@ class Renderer {
       [this.denTex, this.fbo] = r; this.dw = dw; this.dh = dh;
       if (this.lavaTex) { gl.deleteTexture(this.lavaTex); gl.deleteFramebuffer(this.lavaFbo); }
       [this.lavaTex, this.lavaFbo] = (this.floatFB && this.makeTarget(dw, dh, true)) || this.makeTarget(dw, dh, false);
+      if (this.acidTex) { gl.deleteTexture(this.acidTex); gl.deleteFramebuffer(this.acidFbo); }
+      [this.acidTex, this.acidFbo] = (this.floatFB && this.makeTarget(dw, dh, true)) || this.makeTarget(dw, dh, false);
     }
     const cw = this.canvas.width, ch = this.canvas.height;
     if (cw !== this.sw || ch !== this.sh) {
@@ -4736,6 +4868,23 @@ class Renderer {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.disable(gl.BLEND);
     }
+    if (world.acidN > 0 && this.acidFbo) {        // acid: green, bubbling, see-through
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.acidFbo); gl.viewport(0, 0, this.dw, this.dh);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      gl.useProgram(this.pAcid);
+      gl.uniform2f(this.uAc.uInvDomain, 1 / world.MW, 1 / world.MH);
+      gl.uniform1f(this.uAc.uSize, 2 * CFG.blobSize * world.r * this.dw / world.MW);
+      gl.uniform1f(this.uAc.uW, 0.28 * (3.9 / CFG.blobSize) * (3.9 / CFG.blobSize));
+      gl.bindVertexArray(this.sandVao); gl.drawArrays(gl.POINTS, 0, N);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(this.pAcidC); gl.bindVertexArray(this.emptyVao);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.acidTex); gl.uniform1i(this.uAcC.uDen, 1);
+      gl.uniform2f(this.uAcC.uTexel, 1 / this.dw, 1 / this.dh); gl.uniform1f(this.uAcC.uTime, time);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.BLEND);
+    }
     // 3) submerged creatures again at partial strength (keeps colors vivid under tint), floaters on top
     if (nUnder > 0) { this.buildSprites(world, false); this.drawSprites(nUnder, 0.55); }
     const nOver = this.buildSprites(world, true);
@@ -4756,8 +4905,8 @@ let userStrokes = [];      // { mode: stone|wood|erase|toWood|toStone|burn, rN, 
 let mode = 'pour', liquid = 0;
 const tool = { pour: 1, wall: 1, wallMode: 'stone', wind: 1, mill: 1, fish: -1, fire: 1, bomb: 0, plast: 1, obj: 0, objSize: 1, cannon: 1, chain: 0, sewer: 1, gate: 0, elec: 0 };
 const ELEC_TYPES = ['cable', 'battery', 'switch', 'heat', 'water', 'press', 'burner', 'not', 'laser', 'bulb', 'pump', 'hand', 'delete',
-                    'and', 'or', 'timer', 'blinker', 'light', 'alarm', 'freezer', 'heater', 'belt', 'piston', 'boxmaker', 'feeder', 'radar', 'fishgen'];
-const LOGIC_OUT = { not: 1, timer: 1, and: 2, or: 2 };                 // which socket is the output
+                    'and', 'or', 'timer', 'blinker', 'light', 'alarm', 'freezer', 'heater', 'belt', 'piston', 'boxmaker', 'feeder', 'radar', 'fishgen', 'memory'];
+const LOGIC_OUT = { not: 1, timer: 1, and: 2, or: 2, memory: 2 };                 // which socket is the output
 const SOURCES = new Set(['battery', 'heat', 'water', 'press', 'blinker', 'light', 'radar']);
 const ROTATABLE = new Set(['press', 'laser', 'burner', 'heat', 'water', 'bulb', 'light', 'alarm', 'radar', 'boxmaker', 'feeder', 'fishgen']);
 const SEWER_SIZES = [{ r: 0.65, p: 0.3, c: 1.0 }, { r: 1, p: 0.55, c: 1.5 }, { r: 1.5, p: 1, c: 2.2 }];   // c: how many pipes' worth of water it swallows   // small / medium / large drain: size & suction
@@ -4881,6 +5030,11 @@ function drawOverlayScene(time) {
   const k = ov.width / world.MW;
   octx.setTransform(k, 0, 0, k, 0, 0);
   drawZones(octx);
+  for (const b of world.bodies) if (b.coal && b.lit) {            // burning coal glows
+    const f = 0.75 + 0.25 * Math.sin(time * 9 + b.x), g = octx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.R * 1.15);
+    g.addColorStop(0, `rgba(255,140,40,${0.55 * f})`); g.addColorStop(0.6, `rgba(255,70,20,${0.35 * f})`); g.addColorStop(1, 'rgba(255,40,0,0)');
+    octx.fillStyle = g; octx.beginPath(); octx.arc(b.x, b.y, b.R * 1.15, 0, 7); octx.fill();
+  }
   if (mode === 'wind' || mode === 'erase' || NET.windView) for (const w of world.winds) drawWind(w, time);
   for (const w of drawingWinds) drawWind(w, time);
   for (const s of world.sewers) drawSewer(s);
@@ -5195,6 +5349,9 @@ function drawDev(d, time) {
   else if (t === 'heat') { x.strokeStyle = '#ff5a4a'; x.lineWidth = R * 0.22; x.beginPath(); x.moveTo(0, -R * 0.5); x.lineTo(0, R * 0.2); x.stroke(); x.beginPath(); x.arc(0, R * 0.3, R * 0.25, 0, 7); x.fillStyle = '#ff5a4a'; x.fill(); }
   else if (t === 'water') { x.fillStyle = '#3fa9ff'; x.beginPath(); x.moveTo(0, -R * 0.55); x.quadraticCurveTo(R * 0.45, 0, 0, R * 0.45); x.quadraticCurveTo(-R * 0.45, 0, 0, -R * 0.55); x.fill(); }
   else if (t === 'press') { x.fillStyle = d.out ? '#ffd23f' : '#c99a3a'; const yy = -R * 0.8 - R * (d.out ? 0.15 : 0.35); x.fillRect(-R * 0.95, yy, R * 1.9, R * 0.28); x.strokeRect(-R * 0.95, yy, R * 1.9, R * 0.28); x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.1, yy + R * 0.28, R * 0.2, -yy - R * 0.8 - R * 0.28 + R * 0.02); }
+  else if (t === 'memory') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.4}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MEM', 0, -R * 0.12);
+    x.beginPath(); x.arc(0, R * 0.32, R * 0.14, 0, 7); x.fillStyle = d.out ? '#5be37d' : '#1f2430'; x.fill(); x.strokeStyle = '#5be37d'; x.lineWidth = R * 0.06; x.stroke();
+    x.font = `bold ${R * 0.26}px sans-serif`; x.fillStyle = '#5be37d'; x.fillText('ON', -R * 0.62, -R * 0.5); x.fillStyle = '#ff7a6a'; x.fillText('OFF', -R * 0.58, R * 0.62); }
   else if (t === 'and' || t === 'or') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.55}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t.toUpperCase(), 0, 0); }
   else if (t === 'timer') { x.beginPath(); x.arc(0, 0, R * 0.5, 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = R * 0.1; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R * 0.35); x.moveTo(0, 0); const a = (d.tt || 0) / 2 * 6.283; x.lineTo(Math.sin(a) * R * 0.3, -Math.cos(a) * R * 0.3); x.stroke(); }
   else if (t === 'blinker') { x.beginPath(); x.arc(-R * 0.3, 0, R * 0.25, 0, 7); x.fillStyle = d.out ? '#ffd23f' : '#4a505c'; x.fill(); x.beginPath(); x.arc(R * 0.3, 0, R * 0.25, 0, 7); x.fillStyle = d.on && !d.out ? '#ffd23f' : '#4a505c'; x.fill(); }
@@ -5441,7 +5598,7 @@ function liquidChips() {
   return group(LIQUIDS.map((l, i) => chip(`${l.icon}<small>${l.name}</small>`, liquid === i, () => liquid = i)));
 }
 const WALL_MODES = [['stone', '🪨', 'Stone'], ['wood', '🪵', 'Wood'], ['erase', '🩹', 'Erase'],
-                    ['toWood', '🖌️', '→Wood'], ['toStone', '🖌️', '→Stone'], ['tube', '🟰', 'Tube'], ['coal', '⚫', 'Coal'], ['acid', '🧪', 'Acid']];
+                    ['toWood', '🖌️', '→Wood'], ['toStone', '🖌️', '→Stone'], ['tube', '🟰', 'Tube'], ['coal', '⚫', 'Coal']];
 const BI = (body, extra) => `<svg class="ic" viewBox="0 0 32 32"><circle cx="15" cy="19" r="10" fill="${body}" stroke="#28304a" stroke-width="2"/>` +
   `<rect x="12" y="6.5" width="6" height="4" rx="1" fill="#8b95a5" stroke="#28304a" stroke-width="1.6"/><path d="M18 8q5-5 9-2" fill="none" stroke="#b8925a" stroke-width="2.2" stroke-linecap="round"/>${extra}</svg>`;
 const BOMB_ICONS = [
@@ -5484,6 +5641,7 @@ const ELEC_CHIPS = [
   [EB('<path d="M10 11v10l9-5z" fill="#fff"/><circle cx="21.5" cy="16" r="2.4" fill="none" stroke="#fff" stroke-width="1.6"/>'), 'NOT', 7],
   [EB('<path d="M10 10h6a6 6 0 0 1 0 12h-6z" fill="#fff"/>'), 'AND', 13],
   [EB('<path d="M9 10q4 6 0 12q9 0 13-6q-4-6-13-6z" fill="#fff"/>'), 'OR', 14],
+  [EB('<rect x="9" y="10" width="14" height="12" rx="2" fill="#fff"/><circle cx="16" cy="16" r="3" fill="#5be37d"/>'), 'Memory', 27],
   [SI('<circle cx="7" cy="22" r="5" fill="#1f2430" stroke="#8b95a5" stroke-width="2"/><path d="M10 19L22 9" stroke="#28304a" stroke-width="4" opacity=".35" stroke-linecap="round"/><path d="M22 5v8h6" fill="none" stroke="#3fa9ff" stroke-width="2.6"/><rect x="2" y="25" width="10" height="5" rx="1" fill="#3a3f4c"/>'), 'Pump', 10],
   [EB('<path d="M10 12h12l-2 8h-8z" fill="#c99a3a" stroke="#6b4520" stroke-width="1.4"/><path d="M16 22v5" stroke="#9a6a3a" stroke-width="2"/>'), 'Boxes', 23],
   [EB('<circle cx="12" cy="20" r="2" fill="#c99a3a"/><circle cx="17" cy="23" r="2" fill="#c99a3a"/><circle cx="21" cy="19" r="2" fill="#c99a3a"/><path d="M11 10h10l-3 5h-4z" fill="#8b95a5"/>'), 'Food', 24],
@@ -5496,7 +5654,7 @@ const ELEC_CHIPS = [
 ELEC_CHIPS.push([EB('<rect x="9" y="11" width="14" height="10" rx="2" fill="#3fa9ff"/><ellipse cx="15" cy="16" rx="4" ry="2.4" fill="#ff9a3a"/><path d="M19 16l3-2v4z" fill="#ff9a3a"/>'), 'Fish', 26]);
 const ELEC_GROUPS = [
   ['Wires', [0, 11, 12]],                    // wires & hands: cable, move, delete
-  ['Logic', [1, 2, 16, 15, 7, 13, 14]],      // power & logic: battery, switch, blinker, timer, NOT, AND, OR
+  ['Logic', [1, 2, 16, 15, 7, 13, 14, 27]],      // power & logic: battery, switch, blinker, timer, NOT, AND, OR
   ['Sensors', [3, 4, 5, 17, 25]],              // sensors: heat, water, press, beam, radar
   ['Outputs', [9, 18, 6, 8, 19, 20]],          // outputs: light, alarm, burner, laser, freezer, heater
   ['Machines', [10, 21, 22, 23, 24, 26]],       // machines: pump, belt, piston, boxes, food, fish
@@ -5517,6 +5675,7 @@ const OBJ_CHIPS = [
   ['✂️', 'Cut', 4, 'Draw a loop around walls to cut them out as an object ✂️'],
   ['➰', 'Wood shape', 5, 'Draw a loop – the inside becomes a wooden object'],
   ['➰', 'Stone shape', 6, 'Draw a loop – the inside becomes a stone object'],
+  ['⚫', 'Coal', 7, 'Tap to drop a lump of coal – set it on fire and it burns for ever (water puts it out)'],
 ];
 function buildFlyout() {
   flyout.innerHTML = '';
@@ -5662,6 +5821,7 @@ function tapPart(kind, o) {                         // a tap on an electric part
   if (kind === 'gate') { if (!wired) o.target = o.target ? 0 : 1; return; }
   if (kind === 'dev') {
     if (o.type === 'battery' || o.type === 'switch' || o.type === 'blinker') { o.on = o.on ? 0 : 1; return; }
+    if (o.type === 'memory') { o.lo = o.lo ? 0 : 1; return; }       // tap: set / clear the memory by hand
     if (wired || SOURCES.has(o.type) || LOGIC_OUT[o.type] !== undefined) return;
     if (o.type === 'boxmaker' || o.type === 'feeder' || o.type === 'fishgen') o.pulse = true; else o.manual = !o.manual;
     return;
@@ -5679,8 +5839,14 @@ function eraseElecAt(p) {
   for (const L of [world.belts, world.pistons]) { const k = L.findIndex(o => distToPath([o.ax, o.ay, o.bx, o.by], p) < 9 * world.U); if (k >= 0) { world.unstampSegs(L[k]); L.splice(k, 1); return true; } }
   return false;
 }
-function dropBox(p, stone) {
+function dropBox(p, stone, coal) {
   const S = Math.round([16, 24, 34][tool.objSize] * world.U * CFG.objScale / 50), x0 = Math.round(p.x - S / 2), y0 = Math.round(p.y - S / 2);
+  if (coal) {                                    // a round-ish lump
+    const m = new Uint8Array(S * S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const dx = (i + 0.5) / S - 0.5, dy = (j + 0.5) / S - 0.5, a = Math.atan2(dy, dx);
+      if (Math.hypot(dx, dy) < 0.47 * (0.82 + 0.18 * Math.sin(a * 3 + 1) * Math.cos(a * 2))) m[j * S + i] = 4; }
+    const b = world.createBody(x0, y0, S, S, m, (X, Y, t, i, j, out) => { const nn = vnoise(X * 0.4, Y * 0.4); out[0] = 30 + 28 * nn; out[1] = 27 + 18 * nn; out[2] = 28 + 16 * nn; if (hash2(X | 0, Y | 0) > 0.92) { out[0] += 70; out[1] += 70; out[2] += 80; } });
+    if (b) b.coal = true; else hint('Too many objects!'); return;
+  }
   const m = new Uint8Array(S * S).fill(stone ? 1 : 2);
   if (!world.createBody(x0, y0, S, S, m, texBox(S, S))) hint('Too many objects!');
 }
@@ -5870,7 +6036,7 @@ function ptrDown(pid, p) {
         const dx = p.x - b.x, dy = p.y - b.y;
         st.grab = { b, lx: dx * b.c + dy * b.s, ly: -dx * b.s + dy * b.c, tx: p.x, ty: p.y };
         b.grab = true; world.grabs.push(st.grab);
-      } else if (tool.obj <= 1) { st.newBox = { x: p.x, y: p.y, stone: tool.obj === 1 }; drawingBoxes.add(st.newBox); }   // made when the finger lifts
+      } else if (tool.obj <= 1 || tool.obj === 7) { st.newBox = { x: p.x, y: p.y, stone: tool.obj === 1, coal: tool.obj === 7 }; drawingBoxes.add(st.newBox); }   // made when the finger lifts
       else if (tool.obj === 4) { st.lasso = [p.x, p.y]; drawingLasso.add(st.lasso); }
       else if (tool.obj >= 5) { st.lasso = [p.x, p.y]; st.shapeMat = tool.obj === 5 ? 2 : 1; drawingLasso.add(st.lasso); }
       else {
@@ -6120,7 +6286,7 @@ function ptrEnd(pid) {
       st.target.vx = st.vx * k * 0.7; st.target.vy = st.vy * k * 0.7; st.target.stuck = false;
     }
     if (st.grab) { st.grab.b.grab = false; const i = world.grabs.indexOf(st.grab); if (i >= 0) world.grabs.splice(i, 1); hookChainEnd(st.last, st.grab.b, null); }
-    if (st.newBox) { drawingBoxes.delete(st.newBox); const n0 = world.bodies.length; dropBox(st.newBox, st.newBox.stone); if (world.bodies.length > n0) hookChainEnd(st.newBox, world.bodies[world.bodies.length - 1], null); }
+    if (st.newBox) { drawingBoxes.delete(st.newBox); const n0 = world.bodies.length; dropBox(st.newBox, st.newBox.stone, st.newBox.coal); if (world.bodies.length > n0) hookChainEnd(st.newBox, world.bodies[world.bodies.length - 1], null); }
     if (st.throwBomb && st.target && !st.target.dead) hookChainEnd(st.target, null, st.target);
     if (st.obj) { drawingObjs.delete(st.obj); finishObject(st.obj); }
     if (st.lasso) { drawingLasso.delete(st.lasso); if (st.fillMode) finishWallFill(st.lasso, st.fillMode); else if (st.shapeMat) finishShape(st.lasso, st.shapeMat); else finishLasso(st.lasso); }
@@ -7282,7 +7448,7 @@ function guestFrame(t) {
 function netUid() { let u = ''; try { u = localStorage.getItem('paperSplash.uid') || ''; if (!u) { u = Math.random().toString(36).slice(2, 12); localStorage.setItem('paperSplash.uid', u); } } catch (_) { u = NET.uidMem = NET.uidMem || Math.random().toString(36).slice(2, 12); } return u; }
 setInterval(() => {                                 // heartbeat: friends say hello every 2 s; the host lets go of silent ones
   if (NET.role === 'guest' && NET.hostConn && NET.hostConn.open) { try { NET.hostConn.send({ t: 'hb' }); } catch (_) {} }
-  if (NET.role === 'host') { const now = performance.now(); for (const p of [...NET.players]) if (p.n && p.seen && now - p.seen > 12000) { netDrop(p.id); try { p.conn && p.conn.close(); } catch (_) {} } }
+  if (NET.role === 'host') { const now = performance.now(); for (const p of [...NET.players]) if (p.n && p.seen && now - p.seen > 60000) { netDrop(p.id); try { p.conn && p.conn.close(); } catch (_) {} } }
 }, 2000);
 function netLeave() {
   const p = NET.peer, wasHost = NET.role === 'host';
