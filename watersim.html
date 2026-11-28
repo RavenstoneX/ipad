@@ -40,9 +40,15 @@
   body.land .grp, body.land .fgroup { grid-auto-flow: row; grid-template-columns: repeat(3, var(--b)); grid-auto-rows: var(--b); }
   body.port .fgroup + .fgroup { border-left: 2px solid rgba(255,255,255,.14); padding-left: 9px; }
   body.land .fgroup + .fgroup { border-top: 2px solid rgba(255,255,255,.14); padding-top: 9px; }
+  .grp, .fgroup { position: relative; }
+  .grp[data-t]::before, .fgroup[data-t]::before { content: attr(data-t); position: absolute; left: 0; top: -13px; font: 700 9px/1 system-ui, sans-serif;
+      letter-spacing: .07em; text-transform: uppercase; color: rgba(255,255,255,.55); white-space: nowrap; pointer-events: none; }
+  body.land .grp, body.land .fgroup[data-t] { margin-top: 14px; }
+  body.port #ui { padding-top: 20px; }
+  body.port .fgroup + .fgroup[data-t]::before { left: 9px; }
   /* bigger gap between the three main groups, no line */
   body.port .grp + .grp { margin-left: 12px; }
-  body.land .grp + .grp { margin-top: 12px; }
+  body.land .grp + .grp { margin-top: 24px; }
   /* main buttons | option buttons: one clear, light divider */
   body.port #flyout { border-left: 3px solid rgba(255,255,255,.6); padding-left: 10px; margin-left: 4px; }
   body.land #flyout { border-top: 3px solid rgba(255,255,255,.6); padding-top: 10px; margin-top: 4px; }
@@ -203,7 +209,7 @@
 <div id="stageClip"><div id="stage"><canvas id="gl"></canvas><video id="netVideo" playsinline muted autoplay></video><canvas id="ov"></canvas></div></div>
 
 <div id="ui">
-  <div class="grp" id="grpSys">
+  <div class="grp" id="grpSys" data-t="Game">
     <button class="tb" id="bPhoto"><div class="in"><span>📷</span><small>Photo</small></div></button>
     <button class="tb" id="bEdit"><div class="in"><span>🖼️</span><small>Edit</small></div></button>
     <button class="tb" id="bNet"><div class="in"><span>👥</span><small>Friends</small></div></button>
@@ -211,31 +217,33 @@
     <button class="tb" id="bSettings"><div class="in"><span>⚙️</span><small>Setup</small></div></button>
     <button class="tb toggle" id="bTilt"><div class="in"><span>📱</span><small>Tilt</small></div></button>
   </div>
-  <div class="grp" id="grpTools">
+  <div class="grp" id="grpTools" data-t="Nature">
     <button class="tb mode on" data-mode="pour"><div class="in"><span>💧</span><small>Pour</small></div></button>
     <button class="tb mode" data-mode="pipe"><div class="in"><span>🚰</span><small>Tap</small></div></button>
     <button class="tb mode" data-mode="sewer"><div class="in"><span>🕳️</span><small>Sewer</small></div></button>
-    <button class="tb mode" data-mode="wall"><div class="in"><span>🧱</span><small>Wall</small></div></button>
     <button class="tb mode" data-mode="wind"><div class="in"><span>🌬️</span><small>Wind</small></div></button>
     <button class="tb mode" data-mode="fire"><div class="in"><span>🔥</span><small>Fire</small></div></button>
+  </div>
+  <div class="grp" id="grpBuild" data-t="Build">
+    <button class="tb mode" data-mode="wall"><div class="in"><span>🧱</span><small>Wall</small></div></button>
     <button class="tb mode" data-mode="erase"><div class="in"><span>🧽</span><small>Erase</small></div></button>
     <button class="tb mode" data-mode="hand"><div class="in"><span>✋</span><small>Hand</small></div></button>
+    <button class="tb mode" data-mode="object"><div class="in"><span>📦</span><small>Object</small></div></button>
+    <button class="tb mode" data-mode="gate"><div class="in"><span>🚧</span><small>Gate</small></div></button>
+    <button class="tb mode" data-mode="chain"><div class="in"><span>⛓️</span><small>Chain</small></div></button>
   </div>
-  <div class="grp" id="grpThings">
+  <div class="grp" id="grpThings" data-t="Play">
     <button class="tb mode" data-mode="fish"><div class="in"><span>🐠</span><small>Animal</small></div></button>
     <button class="tb mode" data-mode="mill"><div class="in"><svg class="ic" viewBox="-16 -16 32 32"><g stroke="#333" stroke-width="1">
       <path d="M0 0L0-14A8 8 0 0 1 8-7Z" fill="#ff5a5a"/><path d="M0 0L14 0A8 8 0 0 1 7 8Z" fill="#ffd23f"/>
       <path d="M0 0L0 14A8 8 0 0 1-8 7Z" fill="#3fa9ff"/><path d="M0 0L-14 0A8 8 0 0 1-7-8Z" fill="#5be37d"/></g>
       <circle r="2.6" fill="#fff" stroke="#333"/></svg><small>Mill</small></div></button>
-    <button class="tb mode" data-mode="bomb"><div class="in"><span>💣</span><small>Bomb</small></div></button>
-    <button class="tb mode" data-mode="object"><div class="in"><span>📦</span><small>Object</small></div></button>
     <button class="tb mode" data-mode="elec"><div class="in"><span>⚡</span><small>Power</small></div></button>
-    <button class="tb mode" data-mode="gate"><div class="in"><span>🚧</span><small>Gate</small></div></button>
-    <button class="tb mode" data-mode="chain"><div class="in"><span>⛓️</span><small>Chain</small></div></button>
+    <button class="tb mode" data-mode="bomb"><div class="in"><span>💣</span><small>Bomb</small></div></button>
     <button class="tb mode" data-mode="cannon"><div class="in"><span>💥</span><small>Cannon</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v11.8</div>
+  <div id="ver">v12.3</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -2001,13 +2009,13 @@ class World {
         if (fleeing) {
           let da = Math.atan2(fleeY, fleeX) - c.heading; da = Math.atan2(Math.sin(da), Math.cos(da));
           c.heading += da * Math.min(1, 6 * dt);
-        } else if (this.food.length) {             // food nearby: swim to it and nibble
-          let best = null, bd = 230 * U;
+        } else if (this.food.length && (T.name === 'fish' || T.name === 'puffer')) {   // fish: food nearby -> swim to it and eat (ducks, jellies, octopus & turtles don't)
+          let best = null, bd = 320 * U;
           for (const f of this.food) { const d = Math.hypot(f.x - c.x, f.y - c.y); if (d < bd) { bd = d; best = f; } }
           if (best) {
             let da = Math.atan2(best.y - c.y, best.x - c.x) - c.heading; da = Math.atan2(Math.sin(da), Math.cos(da));
-            c.heading += da * Math.min(1, 3 * dt); c.turn *= 0.5;
-            if (bd < size * 0.6) best.amt -= dt * 0.25;   // eating
+            c.heading += da * Math.min(1, 6 * dt); c.turn = 0;
+            if (bd < size * 0.7) best.amt = 0;            // one bite: one pellet gone
           }
         }
         // stay in clean water (also while fleeing): feel ahead, turn to the side with more water (away from air, oil & foam)
@@ -3275,7 +3283,7 @@ class World {
   devR() { return 12 * this.U * OBJK(); }
   devAt(x, y) { const R = this.devR() * 1.5; for (const d of this.devs) if (Math.hypot(d.x - x, d.y - y) < R) return d; return null; }
   addDev(type, x, y) {
-    if (this.devs.length >= 40) return null;
+    if (this.devs.length >= 80) return null;
     const d = { type, x, y, on: type === 'battery' || type === 'blinker' ? 1 : 0, out: 0, pow: 0, pix: [], face: x < this.MW / 2 ? 1 : -1 };   // a laser points into the picture
     this.devs.push(d); this.stampDev(d); return d;
   }
@@ -3323,6 +3331,7 @@ class World {
     if (kind === 'pipe') { const L = 24 * U * K; return [[o.x - Math.cos(o.a) * L, o.y - Math.sin(o.a) * L]]; }
     if (kind === 'mill') return [[o.x, o.y]];
     if (kind === 'cannon') { const t = o.tilt ?? 0, c = Math.cos(t), sn = Math.sin(t), lx = -14 * U * K, ly = 8 * U * K; return [[o.x + lx * c - ly * sn, o.y + lx * sn + ly * c]]; }
+    if (kind === 'sewer') { const r = CFG.sewerRadius * U * K * SEWER_SIZES[o.sz ?? 1].r + 6 * U * K; return [[o.x + r, o.y]]; }
     if (kind === 'belt') { const dx = o.bx - o.ax, dy = o.by - o.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = dy / L, ny = -dx / L, d = 9 * U * K, s = nx * this.upX + ny * this.upY > 0 ? -1 : 1, mx = (o.ax + o.bx) / 2, my = (o.ay + o.by) / 2, g = 5 * U * K;
       return [[mx - ux * g + nx * d * s, my - uy * g + ny * d * s], [mx + ux * g + nx * d * s, my + uy * g + ny * d * s]]; }   // two sockets side by side under the middle
     if (kind === 'piston') { const G = this.pistonGeom(o), nx = -G.uy, ny = G.ux, d = G.base * 0.9; return [[o.ax + nx * d, o.ay + ny * d], [o.ax - nx * d, o.ay - ny * d]]; }   // up / down
@@ -3337,6 +3346,7 @@ class World {
     for (const m of this.mills) this.portsOf('mill', m).forEach((p, k) => out.push({ kind: 'mill', o: m, k, x: p[0], y: p[1] }));
     for (const c of this.cannons) this.portsOf('cannon', c).forEach((p, k) => out.push({ kind: 'cannon', o: c, k, x: p[0], y: p[1] }));
     for (const pm of this.pumps) this.portsOf('pump', pm).forEach((p, k) => out.push({ kind: 'pump', o: pm, k, x: p[0], y: p[1] }));
+    for (const sw of this.sewers) this.portsOf('sewer', sw).forEach((p, k) => out.push({ kind: 'sewer', o: sw, k, x: p[0], y: p[1] }));
     for (const b of this.belts) this.portsOf('belt', b).forEach((p, k) => out.push({ kind: 'belt', o: b, k, x: p[0], y: p[1] }));
     for (const pi of this.pistons) this.portsOf('piston', pi).forEach((p, k) => out.push({ kind: 'piston', o: pi, k, x: p[0], y: p[1] }));
     return out;
@@ -3359,7 +3369,7 @@ class World {
   hookAlive(h) {
     if (!h) return false;
     if (h.t === 'cable') return this.cables.includes(h.o) && h.i < h.o.n;
-    const L = { dev: this.devs, gate: this.gates, pipe: this.pipes, mill: this.mills, cannon: this.cannons, pump: this.pumps, belt: this.belts, piston: this.pistons }[h.kind]; return L.includes(h.o);
+    const L = { dev: this.devs, gate: this.gates, pipe: this.pipes, mill: this.mills, cannon: this.cannons, pump: this.pumps, belt: this.belts, piston: this.pistons, sewer: this.sewers }[h.kind]; return L.includes(h.o);
   }
   makeCable(out, hook) {
     const n = out.length / 2, p = new Float32Array(out);
@@ -3534,6 +3544,7 @@ class World {
       if (Math.random() < 0.5) this.spawnEmber(x, y, (Math.random() - 0.5) * 80 * U - ax * 40 * U, (Math.random() - 0.5) * 80 * U - ay * 40 * U, 0.2, 2);
     } else if (hit === 'water') this.steamSrc[this.cellOf(x, y)] = 1;
   }
+  isWired(o) { return this.cables.some(c => c.hook.some(h => h && h.t === 'port' && h.o === o)); }
   stepElec(dt) {
     const U = this.U, rest = this.restDensity, ux = this.upX, uy = this.upY, D = this.devR();
     // cables: soft strings without weight (like a chain, but floating), ends held by their sockets
@@ -3606,7 +3617,7 @@ class World {
       pow = new Set(); const q = [];
       for (const c of this.cables) c.live = false;
       for (const d of this.devs) if (d.out && SOURCES.has(d.type)) { pow.add(d); q.push(d); }
-      for (const m of this.mills) if (Math.abs(m.om) > 1.5) { pow.add(m); q.push(m); }
+      for (const m of this.mills) if (Math.abs(m.om) > 0.15) { pow.add(m); q.push(m); }   // even a slowly turning mill makes power
       for (const v of logic) if (v.lo) for (const c of this.cables) for (let e = 0; e < 2; e++) {
         const h = c.hook[e]; if (h && h.t === 'port' && h.o === v && h.k === LOGIC_OUT[v.type] && !pow.has(c)) { pow.add(c); c.live = true; c.dir = e === 0 ? 1 : -1; q.push(c); }
       }
@@ -3636,6 +3647,7 @@ class World {
       }
       v.out = v.lo;
     }
+    for (const d of this.devs) if (d.manual && !SOURCES.has(d.type) && LOGIC_OUT[d.type] === undefined && !this.isWired(d)) pow.add(d);   // switched on by hand
     for (const d of this.devs) if (d.laserHit > 0) d.laserHit -= dt;
     let alarm = false;
     for (const d of this.devs) {
@@ -3656,18 +3668,20 @@ class World {
     for (const pp of this.pipes) pp.powered = pow.has(pp);
     for (const c of this.cannons) { const pw = pow.has(c); if (pw && !c.elecPrev) this.fireCannon(c); c.elecPrev = pw; }   // each switch-on fires one shot
     for (const d of this.devs) {
-      if (d.type !== 'boxmaker' && d.type !== 'feeder') continue;
+      if (d.type !== 'boxmaker' && d.type !== 'feeder' && d.type !== 'fishgen') continue;
       const pw = pow.has(d), F = this.devFrame(d);
-      if (pw && !d.elecPrev) {
+      if ((pw && !d.elecPrev) || d.pulse) { d.pulse = false;
         if (d.type === 'boxmaker' && this.onDropBox) this.onDropBox(d.x - F.vx * D * 2.4, d.y - F.vy * D * 2.4);   // a crate falls out of the bottom
+        if (d.type === 'fishgen') this.spawnCreature(d.x - F.vx * D * 1.6, d.y - F.vy * D * 1.6, (Math.random() * 3) | 0);   // releases one fish
         if (d.type === 'feeder') for (let k = 0; k < 5; k++) this.food.push({ x: d.x - F.vx * D * 1.3 + (Math.random() - 0.5) * 6 * U, y: d.y - F.vy * D * 1.3 + (Math.random() - 0.5) * 6 * U, vx: (Math.random() - 0.5) * 30 * U, vy: 0, amt: 1 });
       }
       d.elecPrev = pw;
     }
-    for (const pm of this.pumps) pm.pow = pow.has(pm) ? 1 : 0;
+    for (const pm of this.pumps) pm.pow = pow.has(pm) || (pm.manual && !this.isWired(pm)) ? 1 : 0;
+    for (const sw of this.sewers) if (this.isWired(sw)) sw.off = !pow.has(sw);   // a wired drain is open only with power
     const portLive = (o, k) => this.cables.some(c => c.live && c.hook.some(h => h && h.t === 'port' && h.o === o && h.k === k));
     const portWired = (o, k) => this.cables.some(c => c.hook.some(h => h && h.t === 'port' && h.o === o && h.k === k));
-    for (const b of this.belts) { const a = portLive(b, 0), z = portLive(b, 1); b.dir = a && !z ? -1 : (z && !a ? 1 : 0); }   // power at an end pulls things towards that end
+    for (const b of this.belts) { if (!this.isWired(b)) { b.dir = b.mdir || 0; continue; } const a = portLive(b, 0), z = portLive(b, 1); b.dir = a && !z ? -1 : (z && !a ? 1 : 0); }   // power at an end pulls things towards that end
     for (const p of this.pistons) {
       const wu = portWired(p, 0), wd = portWired(p, 1), u = portLive(p, 0), d = portLive(p, 1);
       if (wu && !wd) p.target = u ? 1 : 0; else if (wd && !wu) p.target = d ? 0 : 1; else if (wu && wd) { if (u && !d) p.target = 1; else if (d && !u) p.target = 0; }
@@ -4731,10 +4745,10 @@ let userStrokes = [];      // { mode: stone|wood|erase|toWood|toStone|burn, rN, 
 let mode = 'pour', liquid = 0;
 const tool = { pour: 1, wall: 1, wallMode: 'stone', wind: 1, mill: 1, fish: -1, fire: 1, bomb: 0, plast: 1, obj: 0, objSize: 1, cannon: 1, chain: 0, sewer: 1, gate: 0, elec: 0 };
 const ELEC_TYPES = ['cable', 'battery', 'switch', 'heat', 'water', 'press', 'burner', 'not', 'laser', 'bulb', 'pump', 'hand', 'delete',
-                    'and', 'or', 'timer', 'blinker', 'light', 'alarm', 'freezer', 'heater', 'belt', 'piston', 'boxmaker', 'feeder', 'radar'];
+                    'and', 'or', 'timer', 'blinker', 'light', 'alarm', 'freezer', 'heater', 'belt', 'piston', 'boxmaker', 'feeder', 'radar', 'fishgen'];
 const LOGIC_OUT = { not: 1, timer: 1, and: 2, or: 2 };                 // which socket is the output
 const SOURCES = new Set(['battery', 'heat', 'water', 'press', 'blinker', 'light', 'radar']);
-const ROTATABLE = new Set(['press', 'laser', 'burner', 'heat', 'water', 'bulb', 'light', 'alarm', 'radar', 'boxmaker', 'feeder']);
+const ROTATABLE = new Set(['press', 'laser', 'burner', 'heat', 'water', 'bulb', 'light', 'alarm', 'radar', 'boxmaker', 'feeder', 'fishgen']);
 const SEWER_SIZES = [{ r: 0.65, p: 0.3, c: 1.0 }, { r: 1, p: 0.55, c: 1.5 }, { r: 1.5, p: 1, c: 2.2 }];   // c: how many pipes' worth of water it swallows   // small / medium / large drain: size & suction
 let tiltOn = false;
 const grav = { x: 0, y: CFG.gravity }, gravTarget = { x: 0, y: 1 };
@@ -4796,7 +4810,7 @@ function rebuildWorld(cap, mask, keep) {   // keep: 'all' | 'creatures' | null
       const sc = o => ({ ...o, x: o.x * sx, y: o.y * sy });
       nw.pipes = old.pipes.map(sc); nw.sewers = old.sewers.map(sc); nw.mills = old.mills.map(sc);
       nw.devs = old.devs.map(d => ({ ...sc(d), pix: [] })); for (const d of nw.devs) nw.stampDev(d);
-      const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons' };
+      const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
       const remap = h => !h ? null : (h.t === 'cable' ? { t: 'cable', ci: old.cables.indexOf(h.o), i: h.i } : { t: 'port', kind: h.kind, k: h.k, oi: old[LST[h.kind]].indexOf(h.o) });
       nw._pendCables = old.cables.map(c => ({ pts: Array.from(c.p).map((v, i) => v * (i & 1 ? sy : sx)), hook: c.hook.map(remap) }));
       nw.bombs = old.bombs.filter(b => !b.dead).map(sc);
@@ -4806,7 +4820,7 @@ function rebuildWorld(cap, mask, keep) {   // keep: 'all' | 'creatures' | null
       for (const p of old.pistons) { const q = nw.addPiston(p.ax * sx, p.ay * sy, p.bx * sx, p.by * sy); q.e = q.target = p.target; nw.stampPiston(q); }
       for (const g of old.gates) { const ng = nw.addGate(g.ax * sx, g.ay * sy, g.bx * sx, g.by * sy, g.type); if (ng) { ng.o = ng.target = g.target; nw.stampGate(ng); } }
       if (nw._pendCables) {
-        const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons' };
+        const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
         nw.cables = nw._pendCables.map(c => nw.makeCable(c.pts, [null, null]));
         nw._pendCables.forEach((c, j) => { nw.cables[j].L = 4 * nw.U; nw.cables[j].hook = c.hook.map(h => !h ? null : (h.t === 'cable' ? (nw.cables[h.ci] ? { t: 'cable', o: nw.cables[h.ci], i: h.i } : null) : (nw[LST[h.kind]][h.oi] ? { t: 'port', kind: h.kind, k: h.k, o: nw[LST[h.kind]][h.oi] } : null))); });
         delete nw._pendCables;
@@ -5166,6 +5180,7 @@ function drawDev(d, time) {
   else if (t === 'heater') { x.strokeStyle = d.pow ? '#ff8a1a' : '#8b6a50'; x.lineWidth = R * 0.12; for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(k * R * 0.35, R * 0.4); x.quadraticCurveTo(k * R * 0.35 + R * 0.2, 0, k * R * 0.35, -R * 0.4); x.stroke(); } }
   else if (t === 'boxmaker') { x.fillStyle = '#c99a3a'; x.strokeStyle = '#6b4520'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-R * 0.6, -R * 0.4); x.lineTo(R * 0.6, -R * 0.4); x.lineTo(R * 0.35, R * 0.4); x.lineTo(-R * 0.35, R * 0.4); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#1f2430'; x.fillRect(-R * 0.35, R * 0.62, R * 0.7, R * 0.18); }
   else if (t === 'feeder') { x.fillStyle = '#8b95a5'; x.beginPath(); x.moveTo(-R * 0.6, -R * 0.45); x.lineTo(R * 0.6, -R * 0.45); x.lineTo(R * 0.2, R * 0.4); x.lineTo(-R * 0.2, R * 0.4); x.closePath(); x.fill(); for (const [a, b] of [[-0.25, -0.15], [0.1, -0.2], [0, 0.1]]) { x.beginPath(); x.arc(R * a, R * b, R * 0.12, 0, 7); x.fillStyle = '#c99a3a'; x.fill(); } }
+  else if (t === 'fishgen') { x.fillStyle = '#3fa9ff'; x.beginPath(); x.roundRect(-R * 0.6, -R * 0.45, R * 1.2, R * 0.9, R * 0.2); x.fill(); x.fillStyle = '#ff9a3a'; x.beginPath(); x.ellipse(-R * 0.05, 0, R * 0.32, R * 0.18, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(R * 0.25, 0); x.lineTo(R * 0.45, -R * 0.15); x.lineTo(R * 0.45, R * 0.15); x.fill(); }
   else if (t === 'radar') { x.fillStyle = d.out ? '#5be37d' : '#2e6a3c'; x.beginPath(); x.moveTo(0, R * 0.3); x.arc(0, R * 0.3, R * 0.7, -Math.PI * 0.75, -Math.PI * 0.25); x.closePath(); x.fill(); }
   else if (t === 'not') { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-R * 0.45, -R * 0.45); x.lineTo(-R * 0.45, R * 0.45); x.lineTo(R * 0.25, 0); x.closePath(); x.fill(); x.beginPath(); x.arc(R * 0.42, 0, R * 0.15, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = R * 0.1; x.stroke(); }
   else if (t === 'laser') { const f = d.face || 1; x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.6, -R * 0.3, R * 1.2, R * 0.6); x.fillStyle = d.pow ? '#ff2a2a' : '#5a1a1a'; x.beginPath(); x.arc(f * R * 0.85, 0, R * 0.22, 0, 7); x.fill(); }
@@ -5390,7 +5405,7 @@ function chip(html, on, fn) {
   b.addEventListener('click', () => { fn(); buildFlyout(); });
   return b;
 }
-function group(chips) { const g = document.createElement('div'); g.className = 'fgroup'; chips.forEach(c => g.appendChild(c)); return g; }
+function group(chips, t) { const g = document.createElement('div'); g.className = 'fgroup'; if (!t && !flyout.children.length) { const m = document.querySelector(`.tb[data-mode="${mode}"] small`); if (m) t = m.textContent; } if (t) g.dataset.t = t; chips.forEach(c => g.appendChild(c)); return g; }
 function sizeChips(key) {
   return group([0, 1, 2].map(i => chip(`<span class="dot" style="width:${7 + i * 6}px;height:${7 + i * 6}px"></span><small>${'SML'[i]}</small>`,
     tool[key] === i, () => tool[key] = i)));
@@ -5451,6 +5466,14 @@ const ELEC_CHIPS = [
   [SI('<path d="M9 17V8.5a2 2 0 0 1 4 0V15M13 14V6.5a2 2 0 0 1 4 0V14M17 14V7.5a2 2 0 0 1 4 0V16M21 15.5v-4a2 2 0 0 1 4 0V19c0 6-4 10-9 10-4 0-6-2-8-5l-3.5-6a2 2 0 0 1 3.4-2L9 18" fill="#ffd9b0" stroke="#28304a" stroke-width="2" stroke-linejoin="round"/>'), 'Move', 11],
   [SI('<path d="M8 10h16l-1.5 17h-13z" fill="#ff8a7a" stroke="#28304a" stroke-width="2" stroke-linejoin="round"/><path d="M6 10h20M13 10V6h6v4M13 14v9M19 14v9" stroke="#28304a" stroke-width="2" fill="none"/>'), 'Delete', 12],
 ];
+ELEC_CHIPS.push([EB('<rect x="9" y="11" width="14" height="10" rx="2" fill="#3fa9ff"/><ellipse cx="15" cy="16" rx="4" ry="2.4" fill="#ff9a3a"/><path d="M19 16l3-2v4z" fill="#ff9a3a"/>'), 'Fish', 26]);
+const ELEC_GROUPS = [
+  ['Wires', [0, 11, 12]],                    // wires & hands: cable, move, delete
+  ['Logic', [1, 2, 16, 15, 7, 13, 14]],      // power & logic: battery, switch, blinker, timer, NOT, AND, OR
+  ['Sensors', [3, 4, 5, 17, 25]],              // sensors: heat, water, press, beam, radar
+  ['Outputs', [9, 18, 6, 8, 19, 20]],          // outputs: light, alarm, burner, laser, freezer, heater
+  ['Machines', [10, 21, 22, 23, 24, 26]],       // machines: pump, belt, piston, boxes, food, fish
+];
 const GATE_CHIPS = [
   [SI('<rect x="2" y="12" width="8" height="9" rx="1.5" fill="#3a3f4c" stroke="#28304a" stroke-width="1.6"/><circle cx="6" cy="16.5" r="2.2" fill="#ffd23f"/><rect x="10" y="14.5" width="20" height="4" fill="#9aa3ad" stroke="#28304a" stroke-width="1.4"/><path d="M14 9l-4 0m0 0l2-2m-2 2l2 2" stroke="#28304a" stroke-width="1.6" fill="none"/>'), 'Side', 0],
   [SI('<rect x="1" y="12" width="7" height="9" rx="1.5" fill="#3a3f4c" stroke="#28304a" stroke-width="1.6"/><rect x="24" y="12" width="7" height="9" rx="1.5" fill="#3a3f4c" stroke="#28304a" stroke-width="1.6"/><circle cx="4.5" cy="16.5" r="2" fill="#ffd23f"/><rect x="8" y="14.5" width="7.5" height="4" fill="#9aa3ad" stroke="#28304a" stroke-width="1.4"/><rect x="16.5" y="14.5" width="7.5" height="4" fill="#9aa3ad" stroke="#28304a" stroke-width="1.4"/>'), 'Centre', 1],
@@ -5490,7 +5513,7 @@ function buildFlyout() {
     flyout.appendChild(group(OBJ_CHIPS.map(([ic, l, k, hn]) => chip(`${ic}<small>${l}</small>`, tool.obj === k, () => { tool.obj = k; hint(hn); }))));
     flyout.appendChild(sizeChips('objSize'));
   }
-  else if (mode === 'elec') flyout.appendChild(group(ELEC_CHIPS.map(([ic, l, k]) => chip(`${ic}<small>${l}</small>`, tool.elec === k, () => { tool.elec = k; }))));
+  else if (mode === 'elec') for (const [gt, g] of ELEC_GROUPS) flyout.appendChild(group(g.map(k => ELEC_CHIPS.find(c => c[2] === k)).filter(Boolean).map(([ic, l, k]) => chip(`${ic}<small>${l}</small>`, tool.elec === k, () => { tool.elec = k; buildFlyout(); })), gt));
   else if (mode === 'gate') flyout.appendChild(group(GATE_CHIPS.map(([ic, l, k]) => chip(`${ic}<small>${l}</small>`, tool.gate === k, () => { tool.gate = k; }))));
   else if (mode === 'chain') flyout.appendChild(group(CHAIN_CHIPS.map(([ic, l, k]) => chip(`${ic}<small>${l}</small>`, tool.chain === k, () => { tool.chain = k; }))));
   else if (mode === 'cannon') flyout.appendChild(group(CANNON_CHIPS.map(([ic, l, k, hn]) => chip(`${ic}<small>${l}</small>`, tool.cannon === k, () => { tool.cannon = k; hint(hn); }))));
@@ -5531,8 +5554,6 @@ function eraseThingAt(p) {
   i = world.ropes.findIndex(r => distToPath(r.pts, p) < 10 * U); if (i >= 0) { world.ropes.splice(i, 1); return true; }
   i = world.chains.findIndex(ch => distToPath(ch.p, p) < 9 * U); if (i >= 0) { world.chains.splice(i, 1); return true; }
   { const g = world.gates.find(g => distToPath([g.ax, g.ay, g.bx, g.by], p) < 10 * U); if (g) { world.removeGate(g); return true; } }
-  { const d = world.devAt(p.x, p.y); if (d) { world.removeDev(d); return true; } }
-  if (eraseElecAt(p)) return true;
   i = world.cannons.findIndex(c => Math.hypot(c.x - p.x, c.y - p.y) < 18 * U * OBJK()); if (i >= 0) { world.cannons.splice(i, 1); return true; }
   return false;
 }
@@ -5609,6 +5630,20 @@ function hookChainEnd(p, body, bomb) {          // dropped onto a free chain end
   if (bomb) best.ch.hook[best.e] = { t: 'bomb', o: bomb };
   else { const hx = best.ch.p[2 * best.li], hy = best.ch.p[2 * best.li + 1], dx = hx - body.x, dy = hy - body.y; best.ch.hook[best.e] = { t: 'body', o: body, lx: dx * body.c + dy * body.s, ly: -dx * body.s + dy * body.c }; }
   return true;
+}
+function tapPart(kind, o) {                         // a tap on an electric part: switches it by hand when no cable feeds it
+  const w = world, wired = w.isWired(o);
+  if (kind === 'gate') { if (!wired) o.target = o.target ? 0 : 1; return; }
+  if (kind === 'dev') {
+    if (o.type === 'battery' || o.type === 'switch' || o.type === 'blinker') { o.on = o.on ? 0 : 1; return; }
+    if (wired || SOURCES.has(o.type) || LOGIC_OUT[o.type] !== undefined) return;
+    if (o.type === 'boxmaker' || o.type === 'feeder' || o.type === 'fishgen') o.pulse = true; else o.manual = !o.manual;
+    return;
+  }
+  if (wired) return;
+  if (kind === 'pump') o.manual = !o.manual;
+  else if (kind === 'belt') o.mdir = o.mdir === 1 ? -1 : (o.mdir === -1 ? 0 : 1);   // right, left, stop
+  else if (kind === 'piston') o.target = o.target ? 0 : 1;
 }
 function eraseElecAt(p) {
   const d = world.devAt(p.x, p.y); if (d) { world.removeDev(d); return true; }
@@ -5756,20 +5791,34 @@ function ptrDown(pid, p) {
   const st = { start: p, last: p, vx: 0, vy: 0, moved: false, zone, tDown: performance.now() };
   if (pn !== 0 && NET.role === 'host' && NET.hostWalls && (mode === 'wall' || mode === 'gate' || (mode === 'object' && tool.obj === 4))) return;   // walls: host only
   {                                              // tap on a gate's box (any tool): open / close it
+    const inPower = mode === 'elec' && tool.elec !== 0 && tool.elec !== 12;       // only with the Power button: parts can be moved
+    const canTap = mode !== 'erase' && !(mode === 'elec' && (tool.elec === 0 || tool.elec === 12));
+    if (canTap) {                                  // line parts: tap = on/off, drag (Power) = move the start / turn an end
+      const K = OBJK(), R = 11 * U * K; let best = null, bd = R;
+      const look = (kind, o, part, x, y) => { const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = { kind, o, part }; } };
+      for (const o of world.pumps) { look('pump', o, 'all', o.ax, o.ay); look('pump', o, 'b', o.bx, o.by); }
+      for (const o of world.belts) { look('belt', o, 'a', o.ax, o.ay); look('belt', o, 'b', o.bx, o.by); }
+      for (const o of world.pistons) { look('piston', o, 'all', o.ax, o.ay); look('piston', o, 'b', o.bx, o.by); }
+      for (const o of world.gates) { look('gate', o, 'all', o.ax, o.ay); if (o.type === 1) look('gate', o, 'b', o.bx, o.by); }
+      if (!best) for (const o of world.belts) if (distToPath([o.ax, o.ay, o.bx, o.by], p) < 7 * U * K) { best = { kind: 'belt', o, part: 'all' }; break; }   // anywhere along the belt: all of it
+      if (best) { st.lineHit = best; if (inPower) st.lineDrag = { ...best, last: { x: p.x, y: p.y } }; pointers.set(pid, st); return; }
+    }
     const g = world.gateAt(p.x, p.y);
-    if (g && mode !== 'erase' && !(mode === 'elec' && (tool.elec === 0 || tool.elec >= 11))) { g.target = g.target ? 0 : 1; pointers.set(pid, st); return; }
-    const dv = world.devAt(p.x, p.y);              // tap a battery / switch: on-off
-    for (const d of world.devs) {                  // the knob under a device: drag it around to turn the device
+    if (g && canTap) { st.lineHit = { kind: 'gate', o: g }; pointers.set(pid, st); return; }
+    const placing = mode === 'elec' && tool.elec !== 0 && tool.elec !== 11 && tool.elec !== 12;
+    let dv = world.devAt(p.x, p.y);
+    if (dv && placing && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * 0.9) dv = null;   // placing: only right on a device picks it up, next to it a new one is made
+    if (inPower) for (const d of world.devs) {     // the knob under a device: drag it around to turn the device
       if (!ROTATABLE.has(d.type)) continue;
       const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * (R * 0.8 + 5 * U * OBJK()), ky = d.y - F.vy * (R * 0.8 + 5 * U * OBJK());
-      if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * OBJK() && mode !== 'erase' && !(mode === 'elec' && tool.elec === 12)) { st.devRot = d; pointers.set(pid, st); return; }
+      if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * OBJK()) { st.devRot = d; pointers.set(pid, st); return; }
     }
-    if (dv && (dv.type === 'battery' || dv.type === 'switch' || dv.type === 'blinker')) st.tapDev = dv;   // a tap (no drag) switches it
-    if (dv && mode !== 'erase' && !(mode === 'elec' && (tool.elec === 0 || tool.elec === 12))) {   // any other tool: drag moves it
-      st.devDrag = dv; st.devOff = { x: dv.x - p.x, y: dv.y - p.y }; pointers.set(pid, st); return;
+    if (dv && canTap) {                            // a tap switches it; with Power, a drag moves it
+      st.tapDev = dv; if (inPower) { st.devDrag = dv; st.devOff = { x: dv.x - p.x, y: dv.y - p.y }; }
+      pointers.set(pid, st); return;
     }
     const sw = world.sewers.find(q => Math.hypot(q.x - p.x, q.y - p.y) < CFG.sewerRadius * U * OBJK() * SEWER_SIZES[q.sz ?? 1].r + 4 * U);
-    if (sw && mode !== 'erase' && mode !== 'sewer') { st.tapSewer = sw; pointers.set(pid, st); return; }   // tap a drain: open / closed
+    if (sw && mode !== 'erase' && mode !== 'sewer' && !(mode === 'elec' && tool.elec === 0)) { st.tapSewer = sw; pointers.set(pid, st); return; }   // tap a drain: open / closed
   }
   if (cn && mode !== 'erase') {
     if (zone && cn.owner !== pn) { hint('That’s a friend’s cannon 🙂'); return; }
@@ -5867,7 +5916,7 @@ function ptrDown(pid, p) {
       if (tool.elec === 11 || tool.elec === 0) {                              // move / cable: grab a cable end, the cable, or a device
         let best = null, bd = 12 * U * K;
         for (const c of world.cables) for (let e = 0; e < 2; e++) {
-          if (tool.elec === 0 && c.hook[e]) continue;                         // Cable tool: a plugged-in end stays, a new cable starts there
+          if (c.hook[e]) continue;                                             // plugged-in ends stay (Cable starts a new cable there, Move moves parts)
           const li = e ? c.n - 1 : 0, d = Math.hypot(c.p[2 * li] - p.x, c.p[2 * li + 1] - p.y); if (d < bd) { bd = d; best = { c, e }; } }
         if (best) { st.cEnd = best; best.c.hook[best.e] = null; best.c.drag[best.e] = { x: p.x, y: p.y }; break; }
         if (tool.elec === 11) {
@@ -5878,7 +5927,7 @@ function ptrDown(pid, p) {
         st.cable = [p.x, p.y]; drawingCables.add(st.cable); break;
       }
       if (tool.elec === 10 || tool.elec === 21 || tool.elec === 22) { st.pumpLine = { ax: p.x, ay: p.y, bx: p.x, by: p.y, kind: tool.elec }; drawingPumps.add(st.pumpLine); break; }   // pump / belt / piston: drag a line
-      if (world.sdfAt(p.x, p.y) > Math.min(world.devR() * 0.8, SDF_CLAMP * 0.75)) {
+      if (world.sdfAt(p.x, p.y) > 2.5 * U) {                               // anywhere on free paper (also close to walls)
         const ca = world.cableAt(p.x, p.y, 9 * U * K), d = world.addDev(ELEC_TYPES[tool.elec], ca ? ca.c.p[2 * ca.i] : p.x, ca ? ca.c.p[2 * ca.i + 1] : p.y);
         if (d && ca) world.splitCableAt(ca.c, ca.i, d);                       // dropped on a cable: it is cut and plugged in
         if (d && d.type === 'radar') { d.range = 80 * U; st.radarSet = d; }   // drag now: how far (and where) it looks
@@ -5970,6 +6019,16 @@ function ptrMove(pid, p) {
     st.chainEnd.ch.drag[st.chainEnd.e] = { x: p.x, y: p.y };
   } else if (st.cEnd) { st.cEnd.c.drag[st.cEnd.e] = { x: p.x, y: p.y };
   } else if (st.cMid) { st.cMid.c.mid = { i: st.cMid.i, x: p.x, y: p.y };
+  } else if (st.lineDrag) {                          // move a pump / belt / piston / gate (or swing one end)
+    const L = st.lineDrag, o = L.o, dx = p.x - L.last.x, dy = p.y - L.last.y; L.last = { x: p.x, y: p.y };
+    if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 6 * world.U) st.lineMoved = true;
+    if (st.lineMoved) {
+      if (L.part !== 'b') { o.ax += dx; o.ay += dy; }
+      if (L.part !== 'a') { o.bx += dx; o.by += dy; }
+      if (L.kind === 'belt') world.stampSegs(o, [[o.ax, o.ay, o.bx, o.by, 4 * world.U * OBJK()]]);
+      else if (L.kind === 'piston') world.stampPiston(o);
+      else if (L.kind === 'gate') world.stampGate(o);
+    }
   } else if (st.radarSet) { const d = st.radarSet, L = Math.hypot(p.x - d.x, p.y - d.y);
     if (L > world.devR() * 1.5) { d.range = L; d.rot = Math.atan2(p.y - d.y, p.x - d.x) - Math.atan2(world.upY, world.upX); world.moveDev(d, d.x, d.y); }
   } else if (st.devRot) { const d = st.devRot, base = Math.atan2(world.upY, world.upX), fa = Math.atan2(p.y - d.y, p.x - d.x) + Math.PI;
@@ -6058,9 +6117,10 @@ function ptrEnd(pid) {
         else world.pumps.push({ ax: L.ax, ay: L.ay, bx: L.bx, by: L.by, acc: 0, pow: 0 });
       } }
     if (st.gateLine) { drawingGates.delete(st.gateLine); const L = st.gateLine; world.addGate(L.ax, L.ay, L.bx, L.by, tool.gate); }
-    const tapped = st.tapDev && Math.hypot(st.last.x - st.start.x, st.last.y - st.start.y) < 6 * world.U;
-    if (tapped) st.tapDev.on = st.tapDev.on ? 0 : 1;
-    if (st.tapSewer && Math.hypot(st.last.x - st.start.x, st.last.y - st.start.y) < 6 * world.U) st.tapSewer.off = !st.tapSewer.off;
+    const still = Math.hypot(st.last.x - st.start.x, st.last.y - st.start.y) < 6 * world.U, tapped = st.tapDev && still;
+    if (tapped) tapPart('dev', st.tapDev);
+    if (st.lineHit && still && !st.lineMoved) tapPart(st.lineHit.kind, st.lineHit.o);
+    if (st.tapSewer && still && !world.isWired(st.tapSewer)) st.tapSewer.off = !st.tapSewer.off;
     if (st.cable) {                               // a tiny cable is just a slip of the finger: drop it
       drawingCables.delete(st.cable); const c = st.cable; if (c.length < 4) c.push(st.last.x, st.last.y);
       let len = 0; for (let i = 2; i < c.length; i += 2) len += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
