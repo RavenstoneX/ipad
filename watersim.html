@@ -31,8 +31,7 @@
   #ui { position: fixed; z-index: 10; display: flex; gap: 9px; align-items: center; justify-content: flex-start; background: #252b3d; touch-action: none; scrollbar-width: none; }
   #ui::-webkit-scrollbar { display: none; }
   body.land #ui { overflow-y: auto; overflow-x: hidden; } body.port #ui { overflow-x: auto; overflow-y: hidden; }
-  body.land #ui > :first-child { margin-top: auto; } body.land #ui > :last-child { margin-bottom: auto; }   /* centred when it fits, scrollable when not */
-  body.port #ui > :first-child { margin-left: auto; } body.port #ui > :last-child { margin-right: auto; }
+  /* buttons start at the top (landscape) / left (portrait); the bar scrolls when they do not fit */
   body.port #ui { flex-direction: row; left: 0; right: 0; bottom: 0; padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); }
   body.land #ui { flex-direction: column; left: 0; top: 0; bottom: 0;
                   padding: calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px); }
@@ -236,7 +235,7 @@
     <button class="tb mode" data-mode="cannon"><div class="in"><span>💥</span><small>Cannon</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v11.7</div>
+  <div id="ver">v11.8</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
