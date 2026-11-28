@@ -243,7 +243,7 @@
     <button class="tb mode" data-mode="cannon"><div class="in"><span>💥</span><small>Cannon</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v12.3</div>
+  <div id="ver">v12.4</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -3458,16 +3458,17 @@ class World {
   stepBelts(dt) {                                  // a running belt carries what lies on it
     const U = this.U, K = OBJK(), sp = 55 * U * K, rb = this.bombR();
     for (const b of this.belts) {
-      if (!b.dir) continue;
-      const dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L * b.dir, uy = dy / L * b.dir, T = 4 * U * K;
-      b.ph = (b.ph + sp * dt) % (8 * U);
+      const dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L * (b.dir || 1), uy = dy / L * (b.dir || 1), T = 4 * U * K;
+      if (b.dir) b.ph = (b.ph + sp * dt) % (8 * U);
       const near = (x, y, R) => { const t = clamp(((x - b.ax) * dx + (y - b.ay) * dy) / (L * L), 0, 1); return Math.hypot(b.ax + dx * t - x, b.ay + dy * t - y) < R; };
       for (const o of this.bodies) {
         if (o.grab || !near(o.x, o.y, o.R + T + 3 * U)) continue;
         let touch = false; for (let k = 0; k < o.bnd.length && !touch; k += 2) { const wx = o.x + o.bnd[k] * o.c - o.bnd[k + 1] * o.s, wy = o.y + o.bnd[k] * o.s + o.bnd[k + 1] * o.c; if (near(wx, wy, T + 1.5 * U)) touch = true; }
         if (!touch) continue;
-        const vt = o.vx * ux + o.vy * uy; if (vt < sp) { const a = Math.min(sp - vt, 300 * U * dt); o.vx += ux * a; o.vy += uy * a; }
+        const vt = o.vx * ux + o.vy * uy, want = b.dir ? sp : 0, d = want - vt, g = 900 * U * dt;   // grip: no sliding, but a hard push still moves it
+        const a = Math.max(-g, Math.min(g, d)); o.vx += ux * a; o.vy += uy * a;
       }
+      if (!b.dir) continue;                      // stopped belt: only holds boxes
       for (const o of this.bombs) if (!o.dead && !o.held && near(o.x, o.y, rb + T + 2 * U)) { const vt = (o.vx || 0) * ux + (o.vy || 0) * uy; if (vt < sp) { o.vx = (o.vx || 0) + ux * Math.min(sp - vt, 300 * U * dt); o.vy = (o.vy || 0) + uy * Math.min(sp - vt, 300 * U * dt); } }
       for (const c of this.cannons) if (near(c.x, c.y, CANNON_R * U * K + T + 3 * U)) { c.x += ux * sp * dt; c.y += uy * sp * dt; }
       const { px, py } = this;
@@ -3569,7 +3570,7 @@ class World {
         if (c.mid) { p[2 * c.mid.i] = c.mid.x; p[2 * c.mid.i + 1] = c.mid.y; }
       }
     }
-    if (!this.cables.length && !this.devs.length) return;
+    if (!this.cables.length && !this.devs.length && !this.pumps.length && !this.belts.length && !this.pistons.length) return;
     // what every source puts out
     for (const d of this.devs) {
       const cell = this.cellOf(d.x, d.y);
@@ -3677,7 +3678,7 @@ class World {
       }
       d.elecPrev = pw;
     }
-    for (const pm of this.pumps) pm.pow = pow.has(pm) || (pm.manual && !this.isWired(pm)) ? 1 : 0;
+    for (const pm of this.pumps) pm.pow = pow.has(pm) || (!pm.off && !this.isWired(pm)) ? 1 : 0;   // like a sewer: runs until tapped closed
     for (const sw of this.sewers) if (this.isWired(sw)) sw.off = !pow.has(sw);   // a wired drain is open only with power
     const portLive = (o, k) => this.cables.some(c => c.live && c.hook.some(h => h && h.t === 'port' && h.o === o && h.k === k));
     const portWired = (o, k) => this.cables.some(c => c.hook.some(h => h && h.t === 'port' && h.o === o && h.k === k));
@@ -5641,7 +5642,7 @@ function tapPart(kind, o) {                         // a tap on an electric part
     return;
   }
   if (wired) return;
-  if (kind === 'pump') o.manual = !o.manual;
+  if (kind === 'pump') o.off = !o.off;
   else if (kind === 'belt') o.mdir = o.mdir === 1 ? -1 : (o.mdir === -1 ? 0 : 1);   // right, left, stop
   else if (kind === 'piston') o.target = o.target ? 0 : 1;
 }
@@ -5927,7 +5928,7 @@ function ptrDown(pid, p) {
         st.cable = [p.x, p.y]; drawingCables.add(st.cable); break;
       }
       if (tool.elec === 10 || tool.elec === 21 || tool.elec === 22) { st.pumpLine = { ax: p.x, ay: p.y, bx: p.x, by: p.y, kind: tool.elec }; drawingPumps.add(st.pumpLine); break; }   // pump / belt / piston: drag a line
-      if (world.sdfAt(p.x, p.y) > 2.5 * U) {                               // anywhere on free paper (also close to walls)
+      {                                                                   // anywhere (also on or inside walls)
         const ca = world.cableAt(p.x, p.y, 9 * U * K), d = world.addDev(ELEC_TYPES[tool.elec], ca ? ca.c.p[2 * ca.i] : p.x, ca ? ca.c.p[2 * ca.i + 1] : p.y);
         if (d && ca) world.splitCableAt(ca.c, ca.i, d);                       // dropped on a cable: it is cut and plugged in
         if (d && d.type === 'radar') { d.range = 80 * U; st.radarSet = d; }   // drag now: how far (and where) it looks
@@ -6980,7 +6981,7 @@ function netSanTool(tl) {
   const out = {};
   if (tl && typeof tl === 'object') for (const k in tool) {
     const v = tl[k];
-    if (typeof tool[k] === 'number' && Number.isFinite(+v)) out[k] = clamp(Math.round(+v), -2, 12);
+    if (typeof tool[k] === 'number' && Number.isFinite(+v)) out[k] = clamp(Math.round(+v), -2, 40);   // (power parts go up to 26)
     else if (k === 'wallMode' && WALL_MODES.some(w => w[0] === v)) out[k] = v;
   }
   return out;
