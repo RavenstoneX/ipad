@@ -236,7 +236,7 @@
     <button class="tb mode" data-mode="cannon"><div class="in"><span>💥</span><small>Cannon</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v11.6</div>
+  <div id="ver">v11.7</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -269,6 +269,7 @@
           <label class="ncheck"><input type="checkbox" id="netAllowClear"> Friends can use 🧹 Clear</label>
           <label class="ncheck"><input type="checkbox" id="netPause"> Pause friends (they can only watch)</label>
           <label class="ncheck"><input type="checkbox" id="netSplit"> ✂️ Split screen – everybody plays in their own part</label>
+          <label class="ncheck"><input type="checkbox" id="netHostSound"> 🔈 Sounds only on my iPad (friends' iPads stay quiet)</label>
           <label class="ncheck"><input type="checkbox" id="netHostWalls"> 🧱 Only I (host) can draw & erase walls</label>
           <label class="ncheck"><input type="checkbox" id="netHostAll"> 👑 Split screen: I (host) can play everywhere, friends share the parts</label>
         </div>
@@ -1074,8 +1075,10 @@ function sfxCtx() {
 }
 document.addEventListener('pointerdown', () => { if (CFG.sound) sfxCtx(); }, { capture: true, passive: true });   // iPad: sound may only start after a touch
 function noiseBuf(a, len) { const b = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
-function sfx(name, size = 1) {
-  const a = sfxCtx(); if (!a || NET.role === 'guest') return;
+function sfx(name, size = 1, remote) {
+  if (NET.role === 'host' && !NET.hostSoundOnly && !remote) netSendAll({ t: 'sfx', n: name, s: size });   // friends hear it too
+  if (NET.role === 'guest' && !remote) return;
+  const a = sfxCtx(); if (!a) return;
   const t = a.currentTime, out = a.createGain(); out.connect(a.destination);
   if (name === 'boom' || name === 'cannon') {
     if (name === 'boom') { if (t - SFX.lastBoom < 0.06) return; SFX.lastBoom = t; }
@@ -1092,7 +1095,8 @@ function sfx(name, size = 1) {
     o.connect(f); f.connect(out); o.start(t); o.stop(t + 0.45);
   }
 }
-function sfxAlarm(on) {                              // siren while any alarm has power
+function sfxAlarm(on, remote) {                      // siren while any alarm has power
+  if (NET.role === 'host' && !remote && SFX.alarmSent !== (on && !NET.hostSoundOnly)) { SFX.alarmSent = on && !NET.hostSoundOnly; netSendAll({ t: 'alarm', on: SFX.alarmSent }); }
   const a = on ? sfxCtx() : SFX.ctx; if (!a) return;
   if (on && !SFX.alarm) {
     const o = a.createOscillator(), l = a.createOscillator(), lg = a.createGain(), g = a.createGain();
@@ -7067,6 +7071,7 @@ function netApplyHostCfg(v) {
   applyLive();
   if (!$('settings').classList.contains('hidden')) buildSettings();
 }
+function netSendAll(msg) { for (const c of NET.conns.values()) if (c.open) { try { c.send(msg); } catch (_) {} } }
 function netSendPerm() { for (const c of NET.conns.values()) if (c.open) c.send({ t: 'perm', clear: NET.allowClear, paused: NET.paused }); }
 
 /* ---------------- guest ---------------- */
@@ -7125,6 +7130,8 @@ function netGuestRecv(m) {
     case 'players': NET.list = Array.isArray(m.list) ? m.list : []; NET.max = m.max | 0 || NET.max; netUI(); break;
     case 'perm': NET.perm = { clear: !!m.clear, paused: !!m.paused }; netUI(); break;
     case 'cfg': netApplyHostCfg(m.v); break;
+    case 'sfx': sfx(String(m.n), +m.s || 1, true); break;
+    case 'alarm': sfxAlarm(!!m.on && !!CFG.sound, true); break;
     case 'aspect': if (+m.a > 0) { NET.aspect = +m.a; layout(); } break;
     case 'hint': break;
     case 'full': netLeave(); netErr('That room is full (max ' + (m.max | 0) + ' players).'); netOpen(); break;
@@ -7226,7 +7233,7 @@ function netUI() {
     const ms = $('netMax'); ms.innerHTML = '';
     for (let n = 2; n <= 8; n++) { const b = document.createElement('button'); b.textContent = n; b.classList.toggle('on', n === NET.max);
       b.onclick = () => { NET.max = n; netSavePrefs(); netBroadcastPlayers(); }; ms.appendChild(b); }
-    $('netAllowClear').checked = NET.allowClear; $('netPause').checked = NET.paused; $('netSplit').checked = NET.split; $('netHostAll').checked = !!NET.hostAll; $('netHostWalls').checked = !!NET.hostWalls;
+    $('netAllowClear').checked = NET.allowClear; $('netPause').checked = NET.paused; $('netSplit').checked = NET.split; $('netHostAll').checked = !!NET.hostAll; $('netHostWalls').checked = !!NET.hostWalls; $('netHostSound').checked = !!NET.hostSoundOnly;
   }
 }
 function netOpen() { $('netName').value = NET.name; netUI(); $('netScr').classList.remove('hidden'); }
@@ -7239,6 +7246,7 @@ $('netCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('netJoi
 $('netLeave').addEventListener('click', () => { netLeave(); netErr(''); });
 $('netAllowClear').addEventListener('change', e => { NET.allowClear = e.target.checked; netSavePrefs(); netSendPerm(); });
 $('netHostWalls').addEventListener('change', e => { NET.hostWalls = e.target.checked; });
+$('netHostSound').addEventListener('change', e => { NET.hostSoundOnly = e.target.checked; });
 $('netHostAll').addEventListener('change', e => { NET.hostAll = e.target.checked; for (const pl of NET.players) if (pl.n) for (const i of [...pl.ptrs.keys()]) netRemoteUp(pl, i); netAnnounceZones(true); });
 $('netSplit').addEventListener('change', e => {
   NET.split = e.target.checked;
