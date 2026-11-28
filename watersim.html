@@ -243,7 +243,7 @@
     <button class="tb mode" data-mode="cannon"><div class="in"><span>💥</span><small>Cannon</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v12.4</div>
+  <div id="ver">v12.7</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -582,6 +582,7 @@ function applyStroke(A, MW, MH, ax, ay, bx, by, rad, mode, frame) {
     for (let x = x0; x <= x1; x++) {
       if (frame && (x < frame || y < frame || x >= MW - frame || y >= MH - frame)) continue;
       const px = x + 0.5, py = y + 0.5, i = y * MW + x;
+      if (A.gatePix && A.gatePix[i]) continue;          // gates & power parts: nothing paints or blasts them away
       if (mode === 'burn' || mode === 'blast') {
         if (!wall[i] || (mode === 'burn' && mat[i] !== 2)) continue;
         const rr = rad * (0.85 + 0.4 * vnoise(x * 0.35, y * 0.35));
@@ -599,6 +600,7 @@ function applyStroke(A, MW, MH, ax, ay, bx, by, rad, mode, frame) {
         case 'ice': if (!wall[i]) { wall[i] = 1; mat[i] = 3; burnt[i] = 0; } break;
         case 'melt': if (wall[i] && mat[i] === 3) wall[i] = 0; break;
         case 'erase': wall[i] = 0; break;
+        case 'acid': if (wall[i] && mat[i] <= 1) wall[i] = 0; break;          // acid: eats rock (drawn & photo stone), leaves wood, ice & coal
         case 'tubeWall': if (!A.hollow || !A.hollow[i]) { wall[i] = 1; mat[i] = 1; burnt[i] = 0; } break;   // pipe wall: never fills another pipe's inside
         case 'tubeHole': wall[i] = 0; if (A.hollow) A.hollow[i] = 1; break;
         case 'toWood': if (wall[i]) mat[i] = 2; break;
@@ -632,7 +634,7 @@ function blastOval(A, MW, MH, x, y, a, b, nx, ny, frame, onPix) {   // oval crat
   const y0 = Math.max(0, Math.floor(y - R)), y1 = Math.min(MH - 1, Math.ceil(y + R));
   for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) {
     if (frame && (xx < frame || yy < frame || xx >= MW - frame || yy >= MH - frame)) continue;
-    const i = yy * MW + xx; if (!wall[i]) continue;
+    const i = yy * MW + xx; if (!wall[i] || (A.gatePix && A.gatePix[i])) continue;
     const dx = xx + 0.5 - x, dy = yy + 0.5 - y, along = dx * -ny + dy * nx, into = dx * nx + dy * ny;
     const q = (along / a) ** 2 + (into / b) ** 2, rr = 0.8 + 0.35 * vnoise(xx * 0.3, yy * 0.3);
     if (q < rr * rr) { if (onPix) onPix(xx + 0.5, yy + 0.5, mat[i]); wall[i] = 0; burnt[i] = 1; }
@@ -665,10 +667,13 @@ function applyStrokeAll(A, MW, MH, s, frame) {
     for (let k = 0; k < pts.length; k += 2) { x0 = Math.min(x0, pts[k]); x1 = Math.max(x1, pts[k]); y0 = Math.min(y0, pts[k + 1]); y1 = Math.max(y1, pts[k + 1]); }
     const fm = s.fm || (s.m === 2 ? 'wood' : 'stone');
     polyFill(pts, MW, MH, (i, x, y) => {
+      if (A.gatePix && A.gatePix[i]) return;
       if (frame && (x < frame || y < frame || x >= MW - frame || y >= MH - frame)) return;
       if (fm === 'stone') { A.wall[i] = 1; A.mat[i] = 1; A.burnt[i] = 0; }
       else if (fm === 'wood') { A.wall[i] = 1; A.mat[i] = 2; A.burnt[i] = 0; }
       else if (fm === 'erase') A.wall[i] = 0;
+      else if (fm === 'acid') { if (A.wall[i] && A.mat[i] <= 1) A.wall[i] = 0; }
+      else if (fm === 'coal') { A.wall[i] = 1; A.mat[i] = 4; A.burnt[i] = 0; }
       else if (fm === 'toWood') { if (A.wall[i]) A.mat[i] = 2; }
       else if (fm === 'toStone') { if (A.wall[i]) A.mat[i] = A.photoWall && A.photoWall[i] ? 0 : 1; }
     });
@@ -677,7 +682,7 @@ function applyStrokeAll(A, MW, MH, s, frame) {
   if (s.mode === 'oval') { const p = s.pts; blastOval(A, MW, MH, p[0] * MW, p[1] * MH, s.a * MW, s.b * MW, s.n[0], s.n[1], frame); return; }
   if (s.mode === 'cutPoly') {
     const pts = s.pts.map((v, i) => v * (i & 1 ? MH : MW));
-    polyFill(pts, MW, MH, (i, x, y) => { if (!frame || !(x < frame || y < frame || x >= MW - frame || y >= MH - frame)) A.wall[i] = 0; });
+    polyFill(pts, MW, MH, (i, x, y) => { if (A.gatePix && A.gatePix[i]) return; if (!frame || !(x < frame || y < frame || x >= MW - frame || y >= MH - frame)) A.wall[i] = 0; });
     return;
   }
   const rad = s.rN * MW, p = s.pts;
@@ -2980,6 +2985,10 @@ class World {
         if (ny < edge) { s.x = nx; s.y = ny; continue; }   // above the picture: free flight (sides & bottom are walls)
         const d = this.sdfAt(nx, ny);
         if (d < r) { const g = this.sdfGrad(nx, ny); hit = { gx: g[0], gy: g[1], pen: r - d }; break; }
+        { const vl = Math.hypot(s.vx, s.vy) || 1, ex = s.vx / vl, ey = s.vy / vl; let gh = false;   // thin gate bars: test the pixels in front of the ball
+          for (let q2 = 0; q2 < 5 && !gh; q2++) { const a2 = (q2 - 2) * 0.6, sx2 = nx + (ex * Math.cos(a2) - ey * Math.sin(a2)) * r, sy2 = ny + (ex * Math.sin(a2) + ey * Math.cos(a2)) * r;
+            const ii = (sy2 | 0) * MW + (sx2 | 0); if (sx2 >= 0 && sy2 >= 0 && sx2 < MW && sy2 < MH && this.gatePix[ii] && this.wall[ii]) gh = true; }
+          if (gh) { hit = { gx: -ex, gy: -ey, pen: 1 }; break; } }
         for (const b of this.bodies) {
           if (Math.abs(b.x - nx) > b.R + r || Math.abs(b.y - ny) > b.R + r) continue;
           const db = sampleBody(b, nx, ny);
@@ -3478,7 +3487,7 @@ class World {
   stepPistons(dt) {
     const U = this.U;
     for (const p of this.pistons) {
-      if (p.e === p.target) continue;
+      if (Math.abs(p.e - p.target) < 1e-4) { p.e = p.target; p.moving = false; continue; }
       if (!p.moving) { p.moving = true; sfx('piston'); }
       const G = this.pistonGeom(p), old = p.e;
       p.e = p.target > p.e ? Math.min(1, p.e + dt * 0.9) : Math.max(0, p.e - dt * 0.9);
@@ -3685,7 +3694,8 @@ class World {
     for (const b of this.belts) { if (!this.isWired(b)) { b.dir = b.mdir || 0; continue; } const a = portLive(b, 0), z = portLive(b, 1); b.dir = a && !z ? -1 : (z && !a ? 1 : 0); }   // power at an end pulls things towards that end
     for (const p of this.pistons) {
       const wu = portWired(p, 0), wd = portWired(p, 1), u = portLive(p, 0), d = portLive(p, 1);
-      if (wu && !wd) p.target = u ? 1 : 0; else if (wd && !wu) p.target = d ? 0 : 1; else if (wu && wd) { if (u && !d) p.target = 1; else if (d && !u) p.target = 0; }
+      if (wu !== wd) p.target = (u || d) ? 1 : 0;                                   // one cable: power = out, no power = back in
+      else if (wu && wd) p.target = u && !d ? 1 : (d && !u ? 0 : p.e);              // two cables (like a belt): one pushes out, the other pulls in, none = stop
     }
   }
   /* ---- gates: a straight metal bar that slides into its box (side gate) or into two boxes (centre gate) ---- */
@@ -4976,8 +4986,22 @@ function drawSewer(s) {
   c.restore();
   c.beginPath(); c.arc(0, 0, R + 2.5, 0, Math.PI * 2); c.strokeStyle = '#555f6f'; c.lineWidth = 1.2; c.stroke();
   if (s.off) {                                     // closed: a lid on top
-    c.beginPath(); c.arc(0, 0, R + 1, 0, Math.PI * 2); c.fillStyle = '#9aa3ad'; c.fill(); c.strokeStyle = '#555f6f'; c.stroke();
-    c.beginPath(); c.arc(0, 0, R * 0.3, 0, Math.PI * 2); c.fillStyle = '#ff5a4a'; c.fill();
+    const L = R + 1.5, g = c.createRadialGradient(-L * 0.35, -L * 0.4, L * 0.1, 0, 0, L);   // a shiny metal manhole lid
+    g.addColorStop(0, '#d9dee5'); g.addColorStop(0.55, '#8f98a4'); g.addColorStop(1, '#5d6673');
+    c.beginPath(); c.arc(0, 0, L, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+    c.lineWidth = Math.max(1, L * 0.08); c.strokeStyle = '#3d4450'; c.stroke();
+    c.beginPath(); c.arc(0, 0, L * 0.78, 0, Math.PI * 2); c.lineWidth = Math.max(0.8, L * 0.05); c.strokeStyle = 'rgba(40,46,56,.55)'; c.stroke();
+    c.save(); c.beginPath(); c.arc(0, 0, L * 0.72, 0, Math.PI * 2); c.clip();               // diamond tread
+    c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = Math.max(0.7, L * 0.05);
+    for (let k = -2 * L; k <= 2 * L; k += L * 0.32) { c.beginPath(); c.moveTo(k, -L); c.lineTo(k + L, L); c.moveTo(k, L); c.lineTo(k + L, -L); c.stroke(); }
+    c.restore();
+    c.fillStyle = '#3d4450';                                                                   // four bolts
+    for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; c.beginPath(); c.arc(Math.cos(a) * L * 0.88, Math.sin(a) * L * 0.88, Math.max(0.8, L * 0.07), 0, 7); c.fill(); }
+    c.save(); c.rotate(-Math.PI / 4);                                                          // red valve wheel with a bar: closed
+    c.beginPath(); c.arc(0, 0, L * 0.36, 0, Math.PI * 2); c.fillStyle = '#e8402f'; c.fill(); c.lineWidth = Math.max(0.8, L * 0.06); c.strokeStyle = '#7a1a10'; c.stroke();
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-L * 0.26, -L * 0.07, L * 0.52, L * 0.14, L * 0.05); c.fill();
+    c.restore();
+    c.beginPath(); c.arc(-L * 0.1, -L * 0.14, L * 0.12, 0, 7); c.fillStyle = 'rgba(255,255,255,.35)'; c.fill();
   }
   c.restore();
 }
@@ -5269,7 +5293,9 @@ function drawCannon(c, time) {
   x.arc(-8 * U, 0, 7.5 * U, Math.PI / 2, Math.PI * 1.5); x.closePath(); x.fill(); x.stroke();
   x.fillStyle = '#4a505c'; x.fillRect(16 * U, -7.5 * U, 5 * U, 15 * U); x.strokeRect(16 * U, -7.5 * U, 5 * U, 15 * U);
   x.fillStyle = '#0d0e12'; x.fillRect(20.2 * U, -4 * U, 1.2 * U, 8 * U);
-  x.fillStyle = '#c99a3a'; x.fillRect(3 * U, -7 * U, 2.5 * U, 14 * U);            // brass band
+  const own = NET.role === 'host' && NET.players.length > 1 ? NET.players.find(q => q.n === (c.owner || 0)) : null;   // multiplayer: the owner's colour
+  if (own) { x.fillStyle = NET_COL[own.c] || '#fff'; x.fillRect(1 * U, -7.6 * U, 6.5 * U, 15.2 * U); x.strokeRect(1 * U, -7.6 * U, 6.5 * U, 15.2 * U); }
+  else { x.fillStyle = '#c99a3a'; x.fillRect(3 * U, -7 * U, 2.5 * U, 14 * U); }            // brass band
   x.beginPath(); x.arc(-15 * U, 0, 3 * U, 0, 7); x.fillStyle = '#3a3f4c'; x.fill(); x.stroke();
   x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(-6 * U, -5.5 * U, 20 * U, 1.6 * U);
   x.beginPath(); x.arc(-5 * U, -6.5 * U, 1.4 * U, 0, 7); x.fillStyle = c.rcool > 0 ? '#ffd23f' : '#ff7a1a'; x.fill();   // touch hole (rope)
@@ -5415,7 +5441,7 @@ function liquidChips() {
   return group(LIQUIDS.map((l, i) => chip(`${l.icon}<small>${l.name}</small>`, liquid === i, () => liquid = i)));
 }
 const WALL_MODES = [['stone', '🪨', 'Stone'], ['wood', '🪵', 'Wood'], ['erase', '🩹', 'Erase'],
-                    ['toWood', '🖌️', '→Wood'], ['toStone', '🖌️', '→Stone'], ['tube', '🟰', 'Tube'], ['coal', '⚫', 'Coal']];
+                    ['toWood', '🖌️', '→Wood'], ['toStone', '🖌️', '→Stone'], ['tube', '🟰', 'Tube'], ['coal', '⚫', 'Coal'], ['acid', '🧪', 'Acid']];
 const BI = (body, extra) => `<svg class="ic" viewBox="0 0 32 32"><circle cx="15" cy="19" r="10" fill="${body}" stroke="#28304a" stroke-width="2"/>` +
   `<rect x="12" y="6.5" width="6" height="4" rx="1" fill="#8b95a5" stroke="#28304a" stroke-width="1.6"/><path d="M18 8q5-5 9-2" fill="none" stroke="#b8925a" stroke-width="2.2" stroke-linecap="round"/>${extra}</svg>`;
 const BOMB_ICONS = [
@@ -5554,7 +5580,6 @@ function eraseThingAt(p) {
   const bb = world.bodyAt(p.x, p.y); if (bb) { world.bodies.splice(world.bodies.indexOf(bb), 1); return true; }
   i = world.ropes.findIndex(r => distToPath(r.pts, p) < 10 * U); if (i >= 0) { world.ropes.splice(i, 1); return true; }
   i = world.chains.findIndex(ch => distToPath(ch.p, p) < 9 * U); if (i >= 0) { world.chains.splice(i, 1); return true; }
-  { const g = world.gates.find(g => distToPath([g.ax, g.ay, g.bx, g.by], p) < 10 * U); if (g) { world.removeGate(g); return true; } }
   i = world.cannons.findIndex(c => Math.hypot(c.x - p.x, c.y - p.y) < 18 * U * OBJK()); if (i >= 0) { world.cannons.splice(i, 1); return true; }
   return false;
 }
@@ -5647,6 +5672,7 @@ function tapPart(kind, o) {                         // a tap on an electric part
   else if (kind === 'piston') o.target = o.target ? 0 : 1;
 }
 function eraseElecAt(p) {
+  { const g = world.gates.find(g => distToPath([g.ax, g.ay, g.bx, g.by], p) < 10 * world.U); if (g) { world.removeGate(g); return true; } }   // gates go only with Delete (not with Erase)
   const d = world.devAt(p.x, p.y); if (d) { world.removeDev(d); return true; }
   const ca = world.cableAt(p.x, p.y, 7 * world.U * OBJK()); if (ca) { world.cables.splice(world.cables.indexOf(ca.c), 1); return true; }
   const pi = world.pumps.findIndex(pm => distToPath([pm.ax, pm.ay, pm.bx, pm.by], p) < 8 * world.U); if (pi >= 0) { world.pumps.splice(pi, 1); return true; }
@@ -5985,7 +6011,7 @@ function ptrMove(pid, p) {
   if (!st.decided && (st.pendWall || st.rope || st.chain || st.obj || st.wind || st.cable)) {
     const need = (st.pendWall && st.pendWall.mode === 'tube' ? 10 : 3) * world.U;
     if (Math.hypot(p.x - st.start.x, p.y - st.start.y) < need) return;
-    st.decided = true; st.straight = performance.now() - st.tDown > 450;
+    st.decided = true; st.straight = (st.start.t != null && p.t != null ? p.t - st.start.t : performance.now() - st.tDown) > 450;
     if (st.pendWall && !st.straight) {
       const s0 = st.start;
       st.stroke = { mode: st.pendWall.mode, rN: st.pendWall.rN, pts: [s0.x / world.MW, s0.y / world.MH] }; userStrokes.push(st.stroke);
@@ -6060,8 +6086,14 @@ function ptrMove(pid, p) {
   } else if (st.stroke) {
     const n = st.stroke.pts.length, lx = st.stroke.pts[n - 2] * world.MW, ly = st.stroke.pts[n - 1] * world.MH;
     if (st.stroke.mode === 'tube') {               // pipe: follow a smoothed finger, in even steps -> clean bends
-      st.sm.x += (p.x - st.sm.x) * 0.35; st.sm.y += (p.y - st.sm.y) * 0.35;
-      if (Math.hypot(st.sm.x - lx, st.sm.y - ly) > 5 * world.U) { const q = { x: st.sm.x, y: st.sm.y }; wallSegment(st, { x: lx, y: ly }, q); st.stroke.pts.push(q.x / world.MW, q.y / world.MH); }
+      const rw = st.raw || st.start, nS = Math.max(1, Math.ceil(Math.hypot(p.x - rw.x, p.y - rw.y) / (3 * world.U)));   // far jumps (friends over the network): smooth in small steps
+      let qx = lx, qy = ly;
+      for (let k = 1; k <= nS; k++) {
+        const fx = rw.x + (p.x - rw.x) * k / nS, fy = rw.y + (p.y - rw.y) * k / nS;
+        st.sm.x += (fx - st.sm.x) * 0.35; st.sm.y += (fy - st.sm.y) * 0.35;
+        if (Math.hypot(st.sm.x - qx, st.sm.y - qy) > 5 * world.U) { const q = { x: st.sm.x, y: st.sm.y }; wallSegment(st, { x: qx, y: qy }, q); st.stroke.pts.push(q.x / world.MW, q.y / world.MH); qx = q.x; qy = q.y; }
+      }
+      st.raw = { x: p.x, y: p.y };
     } else if (Math.hypot(p.x - lx, p.y - ly) > 1.5) {
       wallSegment(st, { x: lx, y: ly }, p);
       st.stroke.pts.push(p.x / world.MW, p.y / world.MH);
@@ -6884,8 +6916,10 @@ function netHostRecv(conn, m) {
   const pl = NET.players.find(p => p.id === conn.peer);
   if (m.t === 'hello') {
     if (pl) return;
+    const old = NET.players.find(q => q.n && ((m.uid && q.uid === m.uid) || (!m.uid && q.name === netClean(m.name))));   // came back: the old seat is replaced
+    let reuse = null; if (old) { reuse = { n: old.n, c: old.c }; const oc = old.conn; netDrop(old.id, true); try { oc && oc.close(); } catch (_) {} }
     if (NET.players.length >= NET.max) { conn.send({ t: 'full', max: NET.max }); setTimeout(() => conn.close(), 400); return; }
-    const p = { n: NET.nextN++, id: conn.peer, conn, name: netClean(m.name), c: netFreeColor(), ptrs: new Map(), mode: 'pour', liquid: 0, tool: {} };
+    const p = { n: reuse ? reuse.n : NET.nextN++, id: conn.peer, conn, uid: typeof m.uid === 'string' ? m.uid.slice(0, 40) : '', seen: performance.now(), name: netClean(m.name), c: reuse ? reuse.c : netFreeColor(), ptrs: new Map(), mode: 'pour', liquid: 0, tool: {} };
     NET.players.push(p); NET.conns.set(conn.peer, conn);
     conn.send({ t: 'welcome', n: p.n, c: p.c, a: world ? world.MW / world.MH : 1.5, code: NET.code });
     conn.send({ t: 'perm', clear: NET.allowClear, paused: NET.paused });
@@ -6895,6 +6929,7 @@ function netHostRecv(conn, m) {
     return;
   }
   if (!pl) return;
+  pl.seen = performance.now();
   switch (m.t) {
     case 'd': netRemoteDown(pl, m); break;
     case 'M': {                                    // batched moves: [i, x, y, ts, i, x, y, ts, ...]
@@ -6962,12 +6997,12 @@ function netBroadcastPlayers() {
   netUI();
 }
 function netHintTo(pl, text) { if (pl.conn && pl.conn.open) pl.conn.send({ t: 'hint', s: String(text) }); }
-function netDrop(id) {
+function netDrop(id, quiet) {
   const pl = NET.players.find(p => p.id === id); if (!pl) return;
   for (const i of [...pl.ptrs.keys()]) netRemoteUp(pl, i);
   try { pl.call && pl.call.close(); } catch (_) {}
   NET.players = NET.players.filter(p => p !== pl); NET.conns.delete(id);
-  hint(pl.name + ' left', 1600);
+  if (!quiet) hint(pl.name + ' left', 1600);
   netBroadcastPlayers();
 }
 function netKick(n) {
@@ -7157,7 +7192,7 @@ function netJoin(code, attempt = 0) {
   peer.on('open', () => {
     NET.code = code;
     const c = NET.hostConn = peer.connect(NET_PREFIX + code, { reliable: true, label: 'c' });
-    c.on('open', () => c.send({ t: 'hello', name: NET.name }));
+    c.on('open', () => c.send({ t: 'hello', name: NET.name, uid: netUid() }));
     c.on('data', netGuestRecv);
     c.on('close', () => { if (NET.hostConn === c && (NET.role === 'guest' || NET.role === 'joining')) { netLeave(); netErr('The room was closed.'); netOpen(); } });
   });
@@ -7244,6 +7279,11 @@ function guestFrame(t) {
 }
 
 /* ---------------- shared ---------------- */
+function netUid() { let u = ''; try { u = localStorage.getItem('paperSplash.uid') || ''; if (!u) { u = Math.random().toString(36).slice(2, 12); localStorage.setItem('paperSplash.uid', u); } } catch (_) { u = NET.uidMem = NET.uidMem || Math.random().toString(36).slice(2, 12); } return u; }
+setInterval(() => {                                 // heartbeat: friends say hello every 2 s; the host lets go of silent ones
+  if (NET.role === 'guest' && NET.hostConn && NET.hostConn.open) { try { NET.hostConn.send({ t: 'hb' }); } catch (_) {} }
+  if (NET.role === 'host') { const now = performance.now(); for (const p of [...NET.players]) if (p.n && p.seen && now - p.seen > 12000) { netDrop(p.id); try { p.conn && p.conn.close(); } catch (_) {} } }
+}, 2000);
 function netLeave() {
   const p = NET.peer, wasHost = NET.role === 'host';
   clearTimeout(NET.joinTimer);
