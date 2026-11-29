@@ -244,7 +244,7 @@
     <button class="tb mode" data-mode="cannon"><div class="in"><span>💥</span><small>Cannon</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v17.2</div>
+  <div id="ver">v17.8</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -1117,6 +1117,12 @@ function sfx(name, size = 1, remote) {
     src.connect(f); f.connect(out); src.start(t); src.stop(t + len);
     const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(name === 'boom' ? 90 : 140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.3);
     g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + 0.4);
+  } else if (name === 'hiss') {                  // acid on lava: a short sizzle
+    if (t - (SFX.lastHiss || 0) < 0.18) return; SFX.lastHiss = t;
+    const len = 0.45, src = a.createBufferSource(); src.buffer = noiseBuf(a, len);
+    const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500;
+    out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(0.16 * Math.min(1.5, size), t + 0.03); out.gain.exponentialRampToValueAtTime(0.001, t + len);
+    src.connect(f); f.connect(out); src.start(t); src.stop(t + len);
   } else if (name === 'piston') {
     const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(90, t); o.frequency.linearRampToValueAtTime(70, t + 0.35);
     const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500;
@@ -1449,7 +1455,7 @@ class World {
     const vmax = CFG.vmax * this.U, vmax2 = vmax * vmax, thr = this.r * 0.5;
     const irest = 1 / this.restDensity, oilLift = CFG.oilLift, foamLift = CFG.foamLift;
     const wSpeed = CFG.windSpeed * this.U, wAcc = CFG.windAccel * this.U * dt;
-    const sldamp = Math.exp(-1.2 * dt), gdamp = Math.exp(-2 * dt), sdamp = Math.exp(-4 * dt), ldamp = Math.exp(-7 * dt), denL = this.denL, hasWind = this.winds.length > 0, hasOil = this.oilCount > 0, fdamp = Math.max(0, 1 - 1.5 * dt), hasSand = this.sandN > 0, denS = this.denS;
+    const sldamp = Math.exp(-2.5 * dt), gdamp = Math.exp(-2 * dt), sdamp = Math.exp(-4 * dt), ldamp = Math.exp(-7 * dt), denL = this.denL, hasWind = this.winds.length > 0, hasOil = this.oilCount > 0, fdamp = Math.max(0, 1 - 1.5 * dt), hasSand = this.sandN > 0, denS = this.denS;
     // slip (drift-flux) velocity: lighter liquids move up relative to the mixture
     const gl = Math.sqrt(gx * gx + gy * gy), ux0 = gl > 1 ? -gx / gl : 0, uy0 = gl > 1 ? -gy / gl : 0;
     const oilSlip = CFG.oilLift * 60 * this.U * dt * (gl / (CFG.gravity * this.U) || 0);
@@ -1581,7 +1587,7 @@ class World {
           }
           if (pt[i] === 3 || pt[i] >= 5) {   // sand grips walls; acid gel & slime stick to them
             const dx = x - ox[i], dy = y - oy[i], dn = dx * gx + dy * gy, tx = dx - dn * gx, ty = dy - dn * gy;
-            const k = pt[i] === 6 ? (tx * tx + ty * ty < 0.5 ? 0.97 : 0.75) : pt[i] === 5 ? (tx * tx + ty * ty < 0.36 ? 0.9 : 0.55) : (tx * tx + ty * ty < 0.25 ? 1 : 0.6 * CFG.sandFriction + 0.2);   // static, then kinetic friction
+            const k = pt[i] === 6 ? (tx * tx + ty * ty < 0.3 ? 0.7 : 0.3) : pt[i] === 5 ? (tx * tx + ty * ty < 0.36 ? 0.9 : 0.55) : (tx * tx + ty * ty < 0.25 ? 1 : 0.6 * CFG.sandFriction + 0.2);   // static, then kinetic friction
             x -= tx * k; y -= ty * k;
           }
         } else if (d < 0) {                  // on a wall's centre line (no gradient): step back to last free spot
@@ -1622,8 +1628,8 @@ class World {
       this.tpx = px; this.tpy = py; this.tvx = vx; this.tvy = vy; this.tpt = pt; this.tpl = pl; this.tox = ox; this.toy = oy; this.tps = ps; this.ps = tps;
       this.px = px = tpx; this.py = py = tpy; this.vx = tvx; this.vy = tvy; this.pt = tpt; this.pl = tpl; this.ox = tox; this.oy = toy;
     }
-    const { pt, ox, oy } = this, hasSand = this.sandN > 0 && !CFG.sandLiquid, fr = CFG.sandFriction * 0.5, sw = CFG.sandWeight;
-    const minDist = 2 * this.r, minDist2 = minDist * minDist;
+    const { pt, ox, oy } = this, vx = this.vx, vy = this.vy, hasSand = this.sandN > 0 && !CFG.sandLiquid, fr = CFG.sandFriction * 0.5, sw = CFG.sandWeight;
+    const minDist = 2 * this.r, minDist2 = minDist * minDist, hasSlime = this.slimeN > 0, cohR = minDist * 1.6, cohR2 = cohR * cohR;
     for (let it = 0; it < CFG.separateIters; it++) {
       for (let cy = 0; cy < pNY; cy++) {
         for (let cx = 0; cx < pNX; cx++) {
@@ -1641,7 +1647,16 @@ class World {
               for (let j = a; j < e; j++) {
                 let dx = px[j] - xi, dy = py[j] - yi;
                 const d2 = dx * dx + dy * dy;
-                if (d2 > minDist2 || d2 === 0) continue;
+                if (hasSlime && d2 < cohR2 && pt[i] === 6 && pt[j] === 6) {   // slime drops move together (thick, no splashing apart)
+                  const mvx = (vx[i] + vx[j]) * 0.5, mvy = (vy[i] + vy[j]) * 0.5;
+                  vx[i] += (mvx - vx[i]) * 0.3; vy[i] += (mvy - vy[i]) * 0.3; vx[j] += (mvx - vx[j]) * 0.3; vy[j] += (mvy - vy[j]) * 0.3;
+                }
+                if (d2 > minDist2 || d2 === 0) {
+                  if (hasSlime && d2 < cohR2 && pt[i] === 6 && pt[j] === 6) {   // slime drops pull each other back: it holds together and stretches into strings
+                    const d = Math.sqrt(d2), k = 0.22 * (d - minDist) / d; dx *= k; dy *= k; xi += dx; yi += dy; px[j] -= dx; py[j] -= dy;
+                  }
+                  continue;
+                }
                 const d = Math.sqrt(d2), s = 0.5 * (minDist - d) / d;
                 if (si && pt[j] === 3) {     // grain-grain static friction: cancel relative sliding
                   const nx = dx / d, ny = dy / d;
@@ -1942,7 +1957,7 @@ class World {
   g2p() {
     const { NX, NY, h, inv, u, v, prevU, prevV, validU, validV, px, py, vx, vy, pt } = this;
     const N = this.N, h2 = h * 0.5;
-    const FL = [CFG.flipRatio, CFG.oilFlip, 0.4, CFG.sandLiquid ? 0.2 : -1, 0.25, 0.35, 0.75];   // (5 = acid: gel - mostly averaged, no splashing · 6 = slime: bouncy)
+    const FL = [CFG.flipRatio, CFG.oilFlip, 0.4, CFG.sandLiquid ? 0.2 : -1, 0.25, 0.35, 0.3];   // (5 = acid: gel - mostly averaged, no splashing · 6 = slime: bouncy)
     const lo = h, hx = (NX - 1) * h, hy = (NY - 1) * h;
     for (let i = 0; i < N; i++) {
       const flip = FL[pt[i]], pic = 1 - flip;
@@ -3621,6 +3636,13 @@ class World {
       if (p.e === p.target) p.moving = false;
     }
   }
+  fizz(c, x, y) {                                   // acid meets lava: big puff of smoke & steam, spitting sparks, a sizzle
+    const NX = this.NX, n = this.smokeSrc.length, U = this.U;
+    for (const o of [0, -1, 1, -NX, NX]) { const q = c + o; if (q >= 0 && q < n) { this.smokeSrc[q] = 1; this.steamSrc[q] = 1; } }
+    this.hot = true; this.fxLinger = 3;
+    for (let k = 0; k < 2; k++) if (Math.random() < 0.6) this.spawnEmber(x, y, (Math.random() - 0.5) * 160 * U, this.upY * (60 + Math.random() * 120) * U, 0.25 + Math.random() * 0.45, 2);
+    if (Math.random() < 0.15) sfx('hiss', 1);
+  }
   stepAcid(dt) {                                   // acid: bite by bite eats rock walls (drawn & photo stone); one bite uses a drop up
     if (this.acidQ && this.acidQ.size) {          // redraw a few changed tiles per step (spread out: no stutter) - acid bites & lava melting ice
       let k = 0; for (const [key, b] of this.acidQ) { this.acidQ.delete(key); this.refreshWalls(b, true); if (typeof renderBG === 'function') renderBG(b[0], b[1], b[2], b[3]); if (++k >= 2) break; } }
@@ -3628,19 +3650,20 @@ class World {
     this.reactT = (this.reactT || 0) + dt;
     if (this.stepCount % 3 === 0) {                 // reactions, only where acid touches something (one cheap pass, every 3rd step)
       const dt = this.reactT; this.reactT = 0;
-      const { px, py, pt, pl, denL, denO, denA } = this, th = this.restDensity * 0.25, U = this.U, CN = this.cannons, Rc = CANNON_R * U * OBJK();
+      const { px, py, pt, pl, denL, denO, denA } = this, th = this.restDensity * 0.15, NX = this.NX, nC = denL.length, dn = Math.abs(this.upX) > Math.abs(this.upY) ? (this.upX > 0 ? -1 : 1) : (this.upY > 0 ? -NX : NX), U = this.U, CN = this.cannons, Rc = CANNON_R * U * OBJK();
       for (let i = this.N - 1; i >= 0; i--) {
         const t = pt[i]; if (t !== 5 && t !== 4 && t !== 1) continue;
         const c = this.cellOf(px[i], py[i]);
         if (t === 5) {
-          if (denL[c] > th && Math.random() < 3 * dt) {          // acid + lava: a hissing puff of toxic smoke, the acid is gone
-            this.smokeSrc[c] = 1; this.steamSrc[c] = 1; this.hot = true; this.fxLinger = 3;
+          const cd = c + dn, cd2 = cd + dn, Lnear = denL[c] > th || (cd >= 0 && cd < nC && denL[cd] > th) || (cd2 >= 0 && cd2 < nC && denL[cd2] > th);   // lava here or just below
+          if (Lnear && Math.random() < 2 * dt) {          // acid + lava: a hissing puff of toxic smoke, the acid is gone
+            this.fizz(c, px[i], py[i]);
             this.removeAt(i); continue;
           }
           if (denO[c] > th && Math.random() < 2 * dt) { pt[i] = 2; pl[i] = CFG.foamLife * (0.7 + 0.6 * Math.random()); continue; }   // acid + oil: bubbles up into foam
           for (const cn of CN) if (!cn.dead && Math.abs(cn.x - px[i]) < Rc && Math.abs(cn.y - py[i]) < Rc && Math.hypot(cn.x - px[i], cn.y - py[i]) < Rc * 1.1) {   // acid eats tanks
             if (Math.random() < 6 * dt) { this.damageCannon(cn, 1.5); this.removeAt(i); } break; }
-        } else if (t === 4) { if (denA[c] > th && Math.random() < 0.6 * dt) { this.smokeSrc[c] = 1; this.removeAt(i); } }       // lava also fizzles away a little
+        } else if (t === 4) { const cu = c - dn; if ((denA[c] > th || (cu >= 0 && cu < nC && denA[cu] > th)) && Math.random() < 1.8 * dt) { this.fizz(c, px[i], py[i]); this.removeAt(i); } }   // lava eaten by acid: fizzles away (no stone)
         else if (denA[c] > th && Math.random() < 1.5 * dt) { pt[i] = 2; pl[i] = CFG.foamLife * (0.7 + 0.6 * Math.random()); }   // oil + acid: foam
       }
     }
@@ -4245,7 +4268,7 @@ void main(){
   if (aP.w < 3.5 || aP.w > 6.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; vH = 0.0; return; }
   vec2 c = aP.xy * uInvDomain;
   gl_Position = vec4(c.x * 2.0 - 1.0, 1.0 - c.y * 2.0, 0.0, 1.0);
-  gl_PointSize = uSize; vH = aP.z;
+  gl_PointSize = uSize * (vA > 1.5 ? 1.3 : 1.0); vH = aP.z;   // slime: bigger, rounder blobs
 }`;
 const FS_LAVA = `#version 300 es
 precision mediump float; in float vH; in float vA; uniform float uW; out vec4 o;
@@ -4263,7 +4286,7 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 const float T = 0.22;
 void main(){
   vec4 D4 = texture(uDen, vUv); float d = D4.r, da = D4.b, ds = D4.a;
-  if (d < T - 0.05 && da < T - 0.05 && ds < T - 0.05) discard;
+  if (d < T - 0.05 && da < T - 0.05 && ds < 0.09) discard;
   vec2 e = uTexel * 2.0;
   vec4 xp = texture(uDen, vUv + vec2(e.x, 0.0)), xm = texture(uDen, vUv - vec2(e.x, 0.0)), yp = texture(uDen, vUv + vec2(0.0, e.y)), ym = texture(uDen, vUv - vec2(0.0, e.y));
   vec3 Ld = normalize(vec3(-0.45, 0.55, 0.75));
@@ -4293,13 +4316,17 @@ void main(){
     aA = smoothstep(T - 0.05, T + 0.03, da) * mix(0.72, 0.9, thick);
   }
   vec3 cS = vec3(0.0); float aS = 0.0;
-  if (ds >= T - 0.05) {                                 // slime: glossy purple jelly
-    vec3 n = normalize(vec3(-(xp.a - xm.a) * 2.2, -(yp.a - ym.a) * 2.2, 1.0));
-    float thick = clamp((ds - T) * 1.4, 0.0, 1.0);
-    cS = mix(vec3(0.86, 0.5, 1.0), vec3(0.5, 0.15, 0.75), thick);
-    cS *= 0.78 + 0.32 * dot(n, Ld);
-    cS += pow(max(dot(n, normalize(vec3(-0.2, 0.3, 1.0))), 0.0), 50.0) * 0.8;
-    aS = smoothstep(T - 0.05, T + 0.03, ds) * mix(0.82, 0.95, thick);
+  const float TS = 0.13;                                // slime: lower threshold -> drops melt together into gooey strings
+  if (ds >= TS - 0.04) {                                // slime: thick, opaque, wet-glossy goo with a dark outline
+    vec3 n = normalize(vec3(-(xp.a - xm.a) * 3.0, -(yp.a - ym.a) * 3.0, 1.0));
+    float thick = clamp((ds - TS) * 1.6, 0.0, 1.0);
+    cS = mix(vec3(0.98, 0.45, 0.95), vec3(0.62, 0.08, 0.72), thick);                  // light pink edges, deep violet body
+    float L = dot(n, Ld); cS *= 0.6 + 0.55 * L;
+    cS += pow(max(dot(n, normalize(vec3(-0.35, 0.45, 0.82))), 0.0), 24.0) * 0.9;      // big wet highlight
+    cS += pow(max(dot(n, normalize(vec3(0.3, -0.2, 0.93))), 0.0), 80.0) * 0.5;       // second small glint
+    float rim = 1.0 - smoothstep(TS - 0.02, TS + 0.06, ds);
+    cS = mix(cS, vec3(0.22, 0.0, 0.3), rim * 0.85);                                   // dark gooey outline
+    aS = smoothstep(TS - 0.04, TS + 0.02, ds);                                        // opaque
   }
   float a = aA + aL * (1.0 - aA);
   vec3 cm = a > 0.001 ? (cA * aA + cL * aL * (1.0 - aA)) / a : vec3(0.0);   // acid lies over lava
