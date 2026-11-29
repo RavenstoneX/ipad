@@ -27,7 +27,8 @@
 
   /* ---------- UI strip: its own area, never over the drawing ---------- */
   :root { --rot: 0deg; }
-  :root { --b: 46px; --g: 4px; }
+  :root { --b: 46px; --g: 4px; --br: 13px; }
+  @media (max-width: 900px), (max-height: 520px) { :root { --br: 8px; } }   /* small screens (iPhone): less round buttons */
   #ui { position: fixed; z-index: 10; display: flex; gap: 9px; align-items: center; justify-content: flex-start; background: #252b3d; touch-action: none; scrollbar-width: none; }
   #ui::-webkit-scrollbar { display: none; }
   body.land #ui { overflow-y: auto; overflow-x: hidden; } body.port #ui { overflow-x: auto; overflow-y: hidden; }
@@ -60,7 +61,7 @@
   .tb .ic { width: calc(var(--b) * 0.7); height: calc(var(--b) * 0.7); display: block; }
   .tb.on .ic, .tb.live .ic { filter: drop-shadow(0 1px 0 rgba(255,255,255,.6)); }
   .tb {
-    width: var(--b); height: var(--b); border-radius: 13px; border: none; padding: 0;
+    width: var(--b); height: var(--b); border-radius: var(--br); border: none; padding: 0;
     background: rgba(255,255,255,.93); color: #223; font-size: 20px; line-height: 1;
     box-shadow: 0 3px 0 rgba(0,0,0,.3); transition: background .15s;
   }
@@ -74,7 +75,7 @@
   .tb.toggle.on { background: #5be37d; box-shadow: 0 3px 0 #2b9a48, 0 0 0 3px #fff; }
   .tb.toggle.on small { color: #10551f; }
   .chip {
-    width: var(--b); height: var(--b); border-radius: 13px; border: none; padding: 0;
+    width: var(--b); height: var(--b); border-radius: var(--br); border: none; padding: 0;
     background: rgba(255,255,255,.88); color: #223; font-size: 21px; line-height: 1;
     box-shadow: 0 3px 0 rgba(0,0,0,.3);
   }
@@ -243,7 +244,7 @@
     <button class="tb mode" data-mode="cannon"><div class="in"><span>💥</span><small>Cannon</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v16.9</div>
+  <div id="ver">v17.2</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -491,6 +492,7 @@ const LIQUIDS = [
   { name: 'Sand',  icon: '🏖️', color: '#e6c35a' },
   { name: 'Lava',  icon: '🌋', color: '#ff5a1a' },
   { name: 'Acid',  icon: '🧪', color: '#7be33a' },
+  { name: 'Slime', icon: '🟣', color: '#c04bff' },
 ];
 const SDF_CLAMP = 12;
 const MAX_EMBERS = 1500;
@@ -1279,7 +1281,7 @@ class World {
     // every field a world ever gets is created here, in the same order: all worlds share one shape, so Safari keeps the fast code
     // (fields added later, in a different order each time, made a new world run slowly for ~30 s after Settings / a new scene)
     this._cset = null; this._pc = null; this._wired = null; this._wiredNow = null; this.acidN = 0; this.acidQ = null; this.alarmOn = false;
-    this.fireDt = 0; this.lavaDt = 0; this.iceDrops = null; this.nearL = null; this.nearT = null; this.nearW = null;
+    this.slimeN = 0; this.reactT = 0; this.fireDt = 0; this.lavaDt = 0; this.iceDrops = null; this.nearL = null; this.nearT = null; this.nearW = null;
     this.pAcc = null; this.pB = null; this.pK = null; this.pM = null; this.pPar = null; this.pPrev = null; this.sDyn = null; this.sandSolid = false;
     this.onBurn = null; this.onBg = null; this.onDropBox = null; this.onDots = null; this.onHole = null; this.hollow = this.hollow || null;
   }
@@ -1447,7 +1449,7 @@ class World {
     const vmax = CFG.vmax * this.U, vmax2 = vmax * vmax, thr = this.r * 0.5;
     const irest = 1 / this.restDensity, oilLift = CFG.oilLift, foamLift = CFG.foamLift;
     const wSpeed = CFG.windSpeed * this.U, wAcc = CFG.windAccel * this.U * dt;
-    const gdamp = Math.exp(-2 * dt), sdamp = Math.exp(-4 * dt), ldamp = Math.exp(-7 * dt), denL = this.denL, hasWind = this.winds.length > 0, hasOil = this.oilCount > 0, fdamp = Math.max(0, 1 - 1.5 * dt), hasSand = this.sandN > 0, denS = this.denS;
+    const sldamp = Math.exp(-1.2 * dt), gdamp = Math.exp(-2 * dt), sdamp = Math.exp(-4 * dt), ldamp = Math.exp(-7 * dt), denL = this.denL, hasWind = this.winds.length > 0, hasOil = this.oilCount > 0, fdamp = Math.max(0, 1 - 1.5 * dt), hasSand = this.sandN > 0, denS = this.denS;
     // slip (drift-flux) velocity: lighter liquids move up relative to the mixture
     const gl = Math.sqrt(gx * gx + gy * gy), ux0 = gl > 1 ? -gx / gl : 0, uy0 = gl > 1 ? -gy / gl : 0;
     const oilSlip = CFG.oilLift * 60 * this.U * dt * (gl / (CFG.gravity * this.U) || 0);
@@ -1491,6 +1493,8 @@ class World {
             const wu = clamp((u[c] + u[c + 1]) * 0.5, -lim, lim), wv = clamp((v[c] + v[c + NX]) * 0.5, -lim, lim);
             ux += (wu - ux) * a; uy += (wv - uy) * a;
           }
+        } else if (t === 6) {                // slime: thick and sticky, but springy (keeps its bounce)
+          ux *= sldamp; uy *= sldamp;
         } else if (t === 5) {                // acid: a thick gel - heavier than water (sinks under it), lighter than lava
           ux *= gdamp; uy *= gdamp;
           let f = (denW[c] + denO[c] + denF[c]) * irest; if (f > 1) f = 1;
@@ -1575,9 +1579,9 @@ class World {
               if (sdf[(qy | 0) * MW + (qx | 0)] < -0.3) { x = ox[i]; y = oy[i]; vx[i] *= 0.3; vy[i] *= 0.3; break; }
             }
           }
-          if (pt[i] === 3 || pt[i] === 5) {  // sand grips walls; acid gel sticks to them
+          if (pt[i] === 3 || pt[i] >= 5) {   // sand grips walls; acid gel & slime stick to them
             const dx = x - ox[i], dy = y - oy[i], dn = dx * gx + dy * gy, tx = dx - dn * gx, ty = dy - dn * gy;
-            const k = pt[i] === 5 ? (tx * tx + ty * ty < 0.36 ? 0.9 : 0.55) : (tx * tx + ty * ty < 0.25 ? 1 : 0.6 * CFG.sandFriction + 0.2);   // static, then kinetic friction
+            const k = pt[i] === 6 ? (tx * tx + ty * ty < 0.5 ? 0.97 : 0.75) : pt[i] === 5 ? (tx * tx + ty * ty < 0.36 ? 0.9 : 0.55) : (tx * tx + ty * ty < 0.25 ? 1 : 0.6 * CFG.sandFriction + 0.2);   // static, then kinetic friction
             x -= tx * k; y -= ty * k;
           }
         } else if (d < 0) {                  // on a wall's centre line (no gradient): step back to last free spot
@@ -1816,7 +1820,7 @@ class World {
     density.fill(0); denW.fill(0); denO.fill(0); denF.fill(0); denS.fill(0); denL.fill(0); this.denA.fill(0);
     for (let c = 0; c < n; c++) type[c] = solid[c] ? SOLID : AIR;
     const lo = h, hx = (NX - 1) * h, hy = (NY - 1) * h;
-    let oil = 0, sand = 0, lava = 0, acid = 0; const SL = !!CFG.sandLiquid;
+    let oil = 0, sand = 0, lava = 0, acid = 0, slime = 0; const SL = !!CFG.sandLiquid;
     for (let i = 0; i < N; i++) {           // one pass: cell types, liquid densities (cell centres) and u / v splats
       const x = clamp(px[i], lo, hx), y = clamp(py[i], lo, hy), t = pt[i];
       {
@@ -1827,7 +1831,7 @@ class World {
         density[c] += w0; density[c + 1] += w1; density[c + NX] += w2; density[c + NX + 1] += w3;
         if (t !== 3) { const d = t === 0 ? denW : (t === 1 ? denO : (t === 4 ? denL : (t === 5 ? this.denA : denF)));   // acid: its own layer (no home for fish, does not smother fire)
         d[c] += w0; d[c + 1] += w1; d[c + NX] += w2; d[c + NX + 1] += w3; }
-        if (t === 1) oil++; else if (t === 4) lava++; else if (t === 5) acid++;
+        if (t === 1) oil++; else if (t === 4) lava++; else if (t === 5) acid++; else if (t === 6) slime++;
       }
       { const c = ((y * inv) | 0) * NX + ((x * inv) | 0); if (type[c] === AIR) type[c] = FLUID; }
       let fx = x * inv, fy = (y - h2) * inv;
@@ -1849,7 +1853,7 @@ class World {
       w = sx * ty; v[c + NX] += pv * w; dv[c + NX] += w;
       w = tx * ty; v[c + NX + 1] += pv * w; dv[c + NX + 1] += w;
     }
-    this.oilCount = oil; this.sandN = sand; this.lavaN = lava; this.acidN = acid;
+    this.oilCount = oil; this.sandN = sand; this.lavaN = lava; this.acidN = acid; this.slimeN = slime;
     // packed sand behaves like ground for the liquids: those cells are solid for this step (water lies on top)
     if (!this.sDyn || this.sDyn.length !== n) this.sDyn = new Float32Array(n);
     this.sandSolid = false;
@@ -1871,7 +1875,7 @@ class World {
 
   computeDensity() {
     const { NX, h, inv, density, denW, denO, denF, denS, px, py, pt } = this, N = this.N, h2 = h * 0.5;
-    let oil = 0, sand = 0, lava = 0, acid = 0;
+    let oil = 0, sand = 0, lava = 0, acid = 0, slime = 0;
     const denL = this.denL; denS.fill(0); denL.fill(0);
     density.fill(0); denW.fill(0); denO.fill(0); denF.fill(0); this.denA.fill(0);
     const lo = h, hx = (NX - 1) * h, hy = (this.NY - 1) * h;
@@ -1886,9 +1890,9 @@ class World {
       const t = pt[i]; if (t === 3) continue;
       const d = t === 0 ? denW : (t === 1 ? denO : (t === 4 ? denL : (t === 5 ? this.denA : denF)));   // acid: its own layer (no home for fish, does not smother fire)
       { d[c] += w0; d[c + 1] += w1; d[c + NX] += w2; d[c + NX + 1] += w3; }
-      if (t === 1) oil++; else if (t === 4) lava++; else if (t === 5) acid++;
+      if (t === 1) oil++; else if (t === 4) lava++; else if (t === 5) acid++; else if (t === 6) slime++;
     }
-    this.oilCount = oil; this.sandN = sand; this.lavaN = lava; this.acidN = acid;
+    this.oilCount = oil; this.sandN = sand; this.lavaN = lava; this.acidN = acid; this.slimeN = slime;
   }
 
   /* ---- pressure projection (Gauss-Seidel + SOR, drift compensation) ---- */
@@ -1938,7 +1942,7 @@ class World {
   g2p() {
     const { NX, NY, h, inv, u, v, prevU, prevV, validU, validV, px, py, vx, vy, pt } = this;
     const N = this.N, h2 = h * 0.5;
-    const FL = [CFG.flipRatio, CFG.oilFlip, 0.4, CFG.sandLiquid ? 0.2 : -1, 0.25, 0.35];   // (5 = acid: gel - mostly averaged, no splashing)
+    const FL = [CFG.flipRatio, CFG.oilFlip, 0.4, CFG.sandLiquid ? 0.2 : -1, 0.25, 0.35, 0.75];   // (5 = acid: gel - mostly averaged, no splashing · 6 = slime: bouncy)
     const lo = h, hx = (NX - 1) * h, hy = (NY - 1) * h;
     for (let i = 0; i < N; i++) {
       const flip = FL[pt[i]], pic = 1 - flip;
@@ -2410,9 +2414,9 @@ class World {
     if (b.dead) return;
     b.dead = true;
     sfx('boom', b.kind === 7 ? 0.4 : (b.kind === 5 || b.kind === 6 ? 1.3 : 1));
-    const U = this.U, fire = b.kind === 1, fat = b.kind === 5, boomC = b.kind === 6, small = b.kind === 7, hole = fat || boomC || small || b.kind === 0;
-    const R = CFG.bombRadius * U * (fire ? 0.7 : (fat ? 0.9 : (boomC ? 0.72 : (small ? 0.65 : 1)))), R2 = 4 * R * R;
-    const P = (fire ? 700 : (small ? 900 : 1500)) * U * (b.wMul || 1);
+    const U = this.U, acidB = b.kind === 8, fire = b.kind === 1, fat = b.kind === 5, boomC = b.kind === 6, small = b.kind === 7, hole = fat || boomC || small || b.kind === 0;
+    const R = CFG.bombRadius * U * (fire || acidB ? 0.7 : (fat ? 0.9 : (boomC ? 0.72 : (small ? 0.65 : 1)))), R2 = 4 * R * R;
+    const P = (fire || acidB ? 700 : (small ? 900 : 1500)) * U * (b.wMul || 1);
     const { px, py, vx, vy } = this;
     for (let i = 0; i < this.N; i++) {
       const dx = px[i] - b.x, dy = py[i] - b.y, d2 = dx * dx + dy * dy;
@@ -2435,7 +2439,7 @@ class World {
       if (d > RR) continue;
       const q = 1 - d / RR;
       c.vx = (c.vx || 0) + dx / d * P * 0.22 * q; c.vy = (c.vy || 0) + dy / d * P * 0.22 * q;
-      this.damageCannon(c, (fat ? 55 : (fire ? 40 : (boomC ? 70 : (small ? 40 : 85)))) * (b.dmgMul || 1) * Math.min(1, q * 1.4));
+      this.damageCannon(c, (fat ? 55 : (fire || acidB ? 40 : (boomC ? 70 : (small ? 40 : 85)))) * (b.dmgMul || 1) * Math.min(1, q * 1.4));
     }
     for (const c of this.creatures) {          // gentle: knocked around, scared
       const dx = c.x - b.x, dy = c.y - b.y, d = Math.hypot(dx, dy) + 0.5;
@@ -2480,6 +2484,10 @@ class World {
                           life: 3 + Math.random() * 3, stuck: false });
       }
       this.stampHeat(b.x, b.y, R * 0.5, 1.3, 1);
+    }
+    if (acidB) for (let k = 0; k < 260; k++) {     // acid bomb: a splash of acid in every direction
+      const a = Math.random() * 6.283, s = (120 + Math.random() * 420) * U, d = Math.random() * R * 0.4;
+      this.add(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d, Math.cos(a) * s + this.upX * 150 * U, Math.sin(a) * s + this.upY * 150 * U, 5);
     }
     for (const o of this.bombs) {
       if (o.dead || o === b) continue;
@@ -2661,7 +2669,7 @@ class World {
     this.pushFromBodies();
   }
   pushFromBodies() {
-    const { px, py, vx, vy, pt } = this, N = this.N, r = this.r, pa = 2 * Math.sqrt(3) * r * r, MPT = [1, 0.8, 0.1, 2 * CFG.sandWeight, 2.4, 1.1];
+    const { px, py, vx, vy, pt } = this, N = this.N, r = this.r, pa = 2 * Math.sqrt(3) * r * r, MPT = [1, 0.8, 0.1, 2 * CFG.sandWeight, 2.4, 1.1, 1.0];
     for (const b of this.bodies) {
       const R = b.R + r;
       let jx = 0, jy = 0, jt = 0, cx = 0, cy = 0;
@@ -2885,7 +2893,26 @@ class World {
     this.lavaDt = (this.lavaDt || 0) + dt; if (this.stepCount & 1) return;   // runs every second step (cheaper)
     dt = this.lavaDt; this.lavaDt = 0;
     const { NX, denW, denS, denL, heat, pt, px, py, steamSrc, smokeSrc } = this, rest = this.restDensity, n = NX * this.NY, lt = rest * 0.15;
-    for (let c = 0; c < n; c++) if (denL[c] > lt && heat[c] < 0.7) heat[c] = 0.7;
+    for (let c = 0; c < n; c++) if (denL[c] > lt) {
+      if (heat[c] < 0.7) heat[c] = 0.7;
+      const cn = this.coalN; if (cn[c - 1] || cn[c + 1] || cn[c - NX] || cn[c + NX]) { if (cn[c - 1]) this.burn[c - 1] = 1; if (cn[c + 1]) this.burn[c + 1] = 1; if (cn[c - NX]) this.burn[c - NX] = 1; if (cn[c + NX]) this.burn[c + NX] = 1; }   // lava lights coal
+    }
+    {                                               // lava melts ice walls it touches: water + steam
+      const { wall, mat, MW, MH } = this, pl = this.pl, f = this.frame || 0, R = 2.5 * this.U, Q = this.acidQ || (this.acidQ = new Map());
+      let melts = 0;
+      for (let i = this.N - 1; i >= 0 && melts < 25; i--) {
+        if (pt[i] !== 4 || pl[i] <= -1 || Math.random() > 3 * dt) continue;
+        const sd = this.sdfAt(px[i], py[i]); if (sd > this.r * 1.8) continue;
+        const g = this.sdfGrad(px[i], py[i]), x = px[i] - g[0] * (Math.max(0, sd) + R * 0.6), y = py[i] - g[1] * (Math.max(0, sd) + R * 0.6);
+        if (x < f + 2 || y < f + 2 || x >= MW - f - 2 || y >= MH - f - 2) continue;
+        const j = (y | 0) * MW + (x | 0); if (!wall[j] || mat[j] !== 3) continue;
+        applyStroke(this, MW, MH, x, y, x, y, R, 'melt', this.frame); melts++;
+        this.add(x, y, 0, 0, 0); steamSrc[this.cellOf(x, y)] = 1;
+        if (this.onDots) this.onDots({ mode: 'dots', dm: 'melt', rN: R / MW, pts: [x / MW, y / MH] });
+        const tk = ((y / 64) | 0) * 4096 + ((x / 64) | 0), E = R + 3, b = [Math.max(0, Math.floor(x - E)), Math.max(0, Math.floor(y - E)), Math.min(MW, Math.ceil(x + E)), Math.min(MH, Math.ceil(y + E))], o = Q.get(tk);
+        Q.set(tk, o ? [Math.min(o[0], b[0]), Math.min(o[1], b[1]), Math.max(o[2], b[2]), Math.max(o[3], b[3])] : b);
+      }
+    }
     if (!this.nearW || this.nearW.length !== n) { this.nearW = new Float32Array(n); this.nearL = new Float32Array(n); this.nearT = new Float32Array(n); }
     if (CFG.lavaStone) this.maxNear(denW, this.nearW, this.nearT); if (this.sandN && CFG.sandStone) this.maxNear(denL, this.nearL, this.nearT);   // only needed when lava / sand can turn to stone
     const NW = this.nearW, NL = this.nearL, pts = [];
@@ -3345,7 +3372,7 @@ class World {
 
   /* ---- rope fuses: burn along their length, light what is at the end ---- */
   /* ---- electricity: cables join sources (battery, sensors, mills) to users (gates, burners, water taps) ---- */
-  devR() { return 12 * this.U * OBJK(); }
+  devR() { return 14.4 * this.U * OBJK(); }
   devAt(x, y) { const R = this.devR() * 1.5; for (const d of this.devs) if (Math.hypot(d.x - x, d.y - y) < R) return d; return null; }
   addDev(type, x, y) {
     if (this.devs.length >= 80) return null;
@@ -3398,7 +3425,7 @@ class World {
   portsOf(kind, o) {
     const U = this.U, K = OBJK();
     if (kind === 'dev') {
-      const R = this.devR(), F = this.devFrame(o), ax = F.ax, ay = F.ay, off = R * 1.25;
+      const R = this.devR(), F = this.devFrame(o), ax = F.ax, ay = F.ay, off = R * 1.75;   // sockets a bit away from the box: easy to hit
       if (o.type === 'laser') { const f = o.face || 1; return [[o.x - ax * off * f, o.y - ay * off * f]]; }
       if (o.type === 'and' || o.type === 'or' || o.type === 'memory') { const F = this.devFrame(o), up = R * 0.42; return [[o.x - ax * off + F.vx * up, o.y - ay * off + F.vy * up], [o.x - ax * off - F.vx * up, o.y - ay * off - F.vy * up], [o.x + ax * off, o.y + ay * off]]; }
       return o.type === 'switch' || o.type === 'not' || o.type === 'timer' || o.type === 'pulser' ? [[o.x - ax * off, o.y - ay * off], [o.x + ax * off, o.y + ay * off]] : [[o.x + ax * off, o.y + ay * off]];
@@ -3595,9 +3622,28 @@ class World {
     }
   }
   stepAcid(dt) {                                   // acid: bite by bite eats rock walls (drawn & photo stone); one bite uses a drop up
-    if (this.acidQ && this.acidQ.size) {          // redraw a few changed tiles per step (spread out: no stutter)
+    if (this.acidQ && this.acidQ.size) {          // redraw a few changed tiles per step (spread out: no stutter) - acid bites & lava melting ice
       let k = 0; for (const [key, b] of this.acidQ) { this.acidQ.delete(key); this.refreshWalls(b, true); if (typeof renderBG === 'function') renderBG(b[0], b[1], b[2], b[3]); if (++k >= 2) break; } }
     if (!this.acidN) return;
+    this.reactT = (this.reactT || 0) + dt;
+    if (this.stepCount % 3 === 0) {                 // reactions, only where acid touches something (one cheap pass, every 3rd step)
+      const dt = this.reactT; this.reactT = 0;
+      const { px, py, pt, pl, denL, denO, denA } = this, th = this.restDensity * 0.25, U = this.U, CN = this.cannons, Rc = CANNON_R * U * OBJK();
+      for (let i = this.N - 1; i >= 0; i--) {
+        const t = pt[i]; if (t !== 5 && t !== 4 && t !== 1) continue;
+        const c = this.cellOf(px[i], py[i]);
+        if (t === 5) {
+          if (denL[c] > th && Math.random() < 3 * dt) {          // acid + lava: a hissing puff of toxic smoke, the acid is gone
+            this.smokeSrc[c] = 1; this.steamSrc[c] = 1; this.hot = true; this.fxLinger = 3;
+            this.removeAt(i); continue;
+          }
+          if (denO[c] > th && Math.random() < 2 * dt) { pt[i] = 2; pl[i] = CFG.foamLife * (0.7 + 0.6 * Math.random()); continue; }   // acid + oil: bubbles up into foam
+          for (const cn of CN) if (!cn.dead && Math.abs(cn.x - px[i]) < Rc && Math.abs(cn.y - py[i]) < Rc && Math.hypot(cn.x - px[i], cn.y - py[i]) < Rc * 1.1) {   // acid eats tanks
+            if (Math.random() < 6 * dt) { this.damageCannon(cn, 1.5); this.removeAt(i); } break; }
+        } else if (t === 4) { if (denA[c] > th && Math.random() < 0.6 * dt) { this.smokeSrc[c] = 1; this.removeAt(i); } }       // lava also fizzles away a little
+        else if (denA[c] > th && Math.random() < 1.5 * dt) { pt[i] = 2; pl[i] = CFG.foamLife * (0.7 + 0.6 * Math.random()); }   // oil + acid: foam
+      }
+    }
     let bites = 0;
     const { px, py, pt, pl, wall, mat, gatePix, MW, MH } = this, U = this.U, R = 1.85 * U, reach = this.r * 1.8, f = this.frame || 0;
     const pts = [], specks = [], tiles = new Map();   // changed spots, grouped in 64 px tiles: only small areas get redrawn
@@ -4195,8 +4241,8 @@ void main(){
 const VS_LAVA = `#version 300 es
 in vec4 aP; uniform vec2 uInvDomain; uniform float uSize; out float vH; out float vA;
 void main(){
-  vA = step(4.5, aP.w);
-  if (aP.w < 3.5 || aP.w > 5.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; vH = 0.0; return; }
+  vA = step(4.5, aP.w) + step(5.5, aP.w);
+  if (aP.w < 3.5 || aP.w > 6.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; vH = 0.0; return; }
   vec2 c = aP.xy * uInvDomain;
   gl_Position = vec4(c.x * 2.0 - 1.0, 1.0 - c.y * 2.0, 0.0, 1.0);
   gl_PointSize = uSize; vH = aP.z;
@@ -4207,7 +4253,7 @@ void main(){
   vec2 q = gl_PointCoord * 2.0 - 1.0; float r2 = dot(q, q);
   if (r2 > 1.0) discard;
   float w = 1.0 - r2; w = w * w * w * uW;
-  o = vA > 0.5 ? vec4(0.0, 0.0, w, 0.0) : vec4(w, w * vH, 0.0, 0.0);   // lava: r = amount, g = cooling · acid: b = amount
+  o = vA > 1.5 ? vec4(0.0, 0.0, 0.0, w) : (vA > 0.5 ? vec4(0.0, 0.0, w, 0.0) : vec4(w, w * vH, 0.0, 0.0));   // lava: r = amount, g = cooling · acid: b · slime: a
 }`;
 const FS_LAVA_COMP = `#version 300 es
 precision highp float; in vec2 vUv; uniform sampler2D uDen; uniform vec2 uTexel; uniform float uTime; out vec4 o;
@@ -4216,8 +4262,8 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }
 const float T = 0.22;
 void main(){
-  vec4 D4 = texture(uDen, vUv); float d = D4.r, da = D4.b;
-  if (d < T - 0.05 && da < T - 0.05) discard;
+  vec4 D4 = texture(uDen, vUv); float d = D4.r, da = D4.b, ds = D4.a;
+  if (d < T - 0.05 && da < T - 0.05 && ds < T - 0.05) discard;
   vec2 e = uTexel * 2.0;
   vec4 xp = texture(uDen, vUv + vec2(e.x, 0.0)), xm = texture(uDen, vUv - vec2(e.x, 0.0)), yp = texture(uDen, vUv + vec2(0.0, e.y)), ym = texture(uDen, vUv - vec2(0.0, e.y));
   vec3 Ld = normalize(vec3(-0.45, 0.55, 0.75));
@@ -4246,9 +4292,20 @@ void main(){
     cA = mix(cA, vec3(0.85, 1.0, 0.4), (1.0 - smoothstep(T - 0.02, T + 0.08, da)) * 0.5);
     aA = smoothstep(T - 0.05, T + 0.03, da) * mix(0.72, 0.9, thick);
   }
+  vec3 cS = vec3(0.0); float aS = 0.0;
+  if (ds >= T - 0.05) {                                 // slime: glossy purple jelly
+    vec3 n = normalize(vec3(-(xp.a - xm.a) * 2.2, -(yp.a - ym.a) * 2.2, 1.0));
+    float thick = clamp((ds - T) * 1.4, 0.0, 1.0);
+    cS = mix(vec3(0.86, 0.5, 1.0), vec3(0.5, 0.15, 0.75), thick);
+    cS *= 0.78 + 0.32 * dot(n, Ld);
+    cS += pow(max(dot(n, normalize(vec3(-0.2, 0.3, 1.0))), 0.0), 50.0) * 0.8;
+    aS = smoothstep(T - 0.05, T + 0.03, ds) * mix(0.82, 0.95, thick);
+  }
   float a = aA + aL * (1.0 - aA);
-  if (a < 0.002) discard;
-  o = vec4((cA * aA + cL * aL * (1.0 - aA)) / a, a);     // acid lies over lava
+  vec3 cm = a > 0.001 ? (cA * aA + cL * aL * (1.0 - aA)) / a : vec3(0.0);   // acid lies over lava
+  float a2 = aS + a * (1.0 - aS);
+  if (a2 < 0.002) discard;
+  o = vec4((cS * aS + cm * a * (1.0 - aS)) / a2, a2);   // slime over both
 }`;
 const FS_POINTS = `#version 300 es
 precision mediump float;
@@ -4917,7 +4974,7 @@ class Renderer {
       gl.bindVertexArray(this.sandVao);
       gl.drawArrays(gl.POINTS, 0, N);
     }
-    if ((world.lavaN > 0 || world.acidN > 0) && this.lavaFbo && CFG.dbgLavaAcid) {   // lava & acid share one layer: lava in red/green, acid in blue
+    if ((world.lavaN > 0 || world.acidN > 0 || world.slimeN > 0) && this.lavaFbo && CFG.dbgLavaAcid) {   // lava & acid share one layer: lava in red/green, acid in blue
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.lavaFbo); gl.viewport(0, 0, this.dw, this.dh);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
@@ -4988,8 +5045,8 @@ function layout() {
   let w, h;
   if (a.w / a.h > A) { h = a.h; w = a.h * A; } else { w = a.w; h = a.w / A; }
   const dpr = Math.min(window.devicePixelRatio || 1, CFG.dprCap);
-  view = { x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) / 2, w, h, dpr };
-  Object.assign($('stageClip').style, { left: view.x + 'px', top: view.y + 'px', width: w + 'px', height: h + 'px' });
+  view = { x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) / 2, w, h, dpr, aw: a.w, ah: a.h };
+  Object.assign($('stageClip').style, { left: a.x + 'px', top: a.y + 'px', width: a.w + 'px', height: a.h + 'px' });   // the whole free area: zooming in fills all of it
   Object.assign(stage.style, { left: '0px', top: '0px', width: w + 'px', height: h + 'px' });
   applyZoom();
   glc.width = Math.round(w * dpr); glc.height = Math.round(h * dpr);
@@ -5364,7 +5421,18 @@ function drawPump(pm, time) {
 function drawPorts() {                                   // the small sockets on everything that can take a cable
   const x = octx, U = world.U, K = OBJK();
   x.save();
+  const R = world.devR();
   for (const P of world.allPorts()) {
+    if (P.kind === 'dev') {                                   // a short lead from the box to its socket; logic parts show which way the power goes
+      const o = P.o, dx = P.x - o.x, dy = P.y - o.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, e = R * 0.85;
+      x.strokeStyle = '#1f2430'; x.lineWidth = 2.2 * U * K; x.beginPath(); x.moveTo(o.x + ux * e, o.y + uy * e); x.lineTo(P.x, P.y); x.stroke();
+      const out = LOGIC_OUT[o.type], isIn = out !== undefined && P.k !== out;
+      if (out !== undefined) {
+        const mx = (o.x + ux * e + P.x) / 2, my = (o.y + uy * e + P.y) / 2, s = (isIn ? -1 : 1) * 3.2 * U * K, nx = -uy, ny = ux;
+        x.beginPath(); x.moveTo(mx + ux * s, my + uy * s); x.lineTo(mx - ux * s + nx * 2.6 * U * K, my - uy * s + ny * 2.6 * U * K); x.lineTo(mx - ux * s - nx * 2.6 * U * K, my - uy * s - ny * 2.6 * U * K); x.closePath();
+        x.fillStyle = isIn ? '#7fd3ff' : '#ffd23f'; x.fill(); x.lineWidth = 0.8 * U * K; x.stroke();
+      }
+    }
     x.beginPath(); x.arc(P.x, P.y, 2.6 * U * K, 0, 7); x.fillStyle = '#2a2e36'; x.fill();
     x.strokeStyle = '#c4cbd4'; x.lineWidth = 1.2 * U * K; x.stroke();
     x.beginPath(); x.arc(P.x, P.y, 1 * U * K, 0, 7); x.fillStyle = '#ffd23f'; x.fill();
@@ -5423,8 +5491,8 @@ function drawDev(d, time) {
   else if (t === 'laser') { const f = d.face || 1; x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.6, -R * 0.3, R * 1.2, R * 0.6); x.fillStyle = d.pow ? '#ff2a2a' : '#5a1a1a'; x.beginPath(); x.arc(f * R * 0.85, 0, R * 0.22, 0, 7); x.fill(); }
   else if (t === 'burner') { x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.25, -R * 1.25, R * 0.5, R * 0.5); x.fillStyle = d.pow ? '#ff8a1a' : '#555'; x.beginPath(); x.arc(0, 0, R * 0.35, 0, 7); x.fill(); }
   if (ROTATABLE.has(t)) {                           // holder knob underneath: drag it to turn the device
-    x.strokeStyle = '#1f2430'; x.lineWidth = 2 * U; x.beginPath(); x.moveTo(0, R * 0.8); x.lineTo(0, R * 0.8 + 5 * U * OBJK()); x.stroke();
-    x.beginPath(); x.arc(0, R * 0.8 + 5 * U * OBJK(), 3 * U * OBJK(), 0, 7); x.fillStyle = '#c99a3a'; x.fill(); x.lineWidth = 1.2; x.stroke();
+    x.strokeStyle = '#1f2430'; x.lineWidth = 2 * U; x.beginPath(); x.moveTo(0, R * 0.8); x.lineTo(0, R * 0.8 + 12 * U * OBJK()); x.stroke();
+    x.beginPath(); x.arc(0, R * 0.8 + 12 * U * OBJK(), 3.5 * U * OBJK(), 0, 7); x.fillStyle = '#c99a3a'; x.fill(); x.lineWidth = 1.2; x.stroke();
   }
   const onLight = t === 'switch' ? d.on : (t === 'not' ? d.out : live);
   x.beginPath(); x.arc(R * 0.72, -R * 0.5, R * 0.16, 0, 7); x.fillStyle = onLight ? '#5be37d' : (t === 'switch' ? '#ff4a3a' : '#2a2e36'); x.fill();   // status light (switch: green on / red off)
@@ -5566,7 +5634,7 @@ function drawShot(s, time) {
   x.restore();
 }
 function drawBomb(b, time) {
-  const c = octx, rb = world.bombR(), fire = b.kind === 1, sticky = b.kind === 2;
+  const c = octx, rb = world.bombR(), fire = b.kind === 1, sticky = b.kind === 2, acidB = b.kind === 8;
   c.save(); c.translate(b.x, b.y); c.rotate(world.upAng);
   c.beginPath(); c.ellipse(rb * 0.15, rb * 0.95, rb * 0.9, rb * 0.25, 0, 0, 7); c.fillStyle = 'rgba(0,0,0,.2)'; c.fill();
   // fuse rope (shortens while burning) with a knot at the end
@@ -5590,6 +5658,7 @@ function drawBomb(b, time) {
   const g = c.createRadialGradient(-rb * 0.35, -rb * 0.35, rb * 0.1, 0, 0, rb);
   if (fire) { g.addColorStop(0, '#ff9a6a'); g.addColorStop(1, '#9e1a0c'); }
   else if (sticky) { g.addColorStop(0, '#b8f07a'); g.addColorStop(1, '#2e7a18'); }
+  else if (acidB) { g.addColorStop(0, '#d8ff8a'); g.addColorStop(1, '#3c8f12'); }
   else { g.addColorStop(0, '#6a6f7a'); g.addColorStop(1, '#14161c'); }
   c.fillStyle = g; c.beginPath(); c.arc(0, 0, rb, 0, 7); c.fill();
   if (sticky) {          // sticky spikes all around, each with a blob of glue on the tip
@@ -5662,12 +5731,14 @@ const BOMB_ICONS = [
   `<svg class="ic" viewBox="0 0 32 32"><path d="M6 18c-3-6 3-12 9-9 4-5 13-1 11 6 5 3 2 11-4 10-3 5-11 4-12-1-4 1-7-2-4-6z" fill="#a050e0" stroke="#28304a" stroke-width="2" stroke-linejoin="round"/><ellipse cx="13" cy="14" rx="3" ry="2" fill="#fff" opacity=".4"/></svg>`,
   `<svg class="ic" viewBox="0 0 32 32"><path d="M4 26c6 0 4-8 10-8s4 8 10 8 4-12 0-14-8 6-12 2 0-8 6-8" fill="none" stroke="#7a5a2e" stroke-width="4" stroke-linecap="round"/><path d="M4 26c6 0 4-8 10-8s4 8 10 8 4-12 0-14-8 6-12 2 0-8 6-8" fill="none" stroke="#e0c080" stroke-width="2" stroke-dasharray="2 2" stroke-linecap="round"/><path d="M18 4l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#ff9a1a"/></svg>`,
 ];
+BOMB_ICONS[8] = BI('#5fc22a', '<path d="M10 20q3-4 5 0t5 0" fill="none" stroke="#e8ffb0" stroke-width="1.8"/><circle cx="12" cy="15" r="1.6" fill="#e8ffb0"/><circle cx="18" cy="14" r="1.1" fill="#e8ffb0"/>');
 const BOMB_CHIPS = [
   ['💣', 'Bomb', 0, 'Tap to place a bomb · tap a bomb to explode it'],
   ['🔥', 'Fire', 1, 'Fire bomb – sprays burning blobs'],
   ['🟢', 'Sticky', 2, 'Sticky bomb – falls and sticks where it lands'],
   ['🟣', 'Paint', 3, 'Paint plasteline 🟣 (not through walls) · tap it to blow it up'],
   ['🪢', 'Rope', 4, 'Draw a rope fuse – fire runs along it'],
+  ['🧪', 'Acid', 8, 'Acid bomb – splashes acid all around'],
 ];
 const SI = (inner) => `<svg class="ic" viewBox="0 0 32 32">${inner}</svg>`;
 const CANNON_CHIPS = [
@@ -6001,10 +6072,11 @@ function finishLasso(pts) {
 /* ---- two-finger zoom & pan of the picture ---- */
 const ZOOM = { z: 1, x: 0, y: 0, touches: new Map(), pinch: null };
 function applyZoom() {
-  const w = view.w, h = view.h;
+  const w = view.w, h = view.h, AW = view.aw || w, AH = view.ah || h;
   ZOOM.z = clamp(ZOOM.z, 1, 4);
-  ZOOM.x = clamp(ZOOM.x, w * (1 - ZOOM.z), 0); ZOOM.y = clamp(ZOOM.y, h * (1 - ZOOM.z), 0);
-  stage.style.transform = ZOOM.z === 1 ? '' : `translate(${ZOOM.x}px, ${ZOOM.y}px) scale(${ZOOM.z})`;
+  const zw = w * ZOOM.z, zh = h * ZOOM.z;          // smaller than the area: centred; bigger: can be panned edge to edge
+  ZOOM.x = zw <= AW ? (AW - zw) / 2 : clamp(ZOOM.x, AW - zw, 0); ZOOM.y = zh <= AH ? (AH - zh) / 2 : clamp(ZOOM.y, AH - zh, 0);
+  stage.style.transform = `translate(${ZOOM.x}px, ${ZOOM.y}px) scale(${ZOOM.z})`;
 }
 function pinchStart() {
   const [a, b] = [...ZOOM.touches.values()], cr = $('stageClip').getBoundingClientRect();
@@ -6061,7 +6133,7 @@ function ptrDown(pid, p) {
     if (dv && mode === 'elec' && tool.elec === 11 && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * 0.75) dv = null;   // Move near a socket: the cable end there is picked up
     if (inPower) for (const d of world.devs) {     // the knob under a device: drag it around to turn the device
       if (!ROTATABLE.has(d.type)) continue;
-      const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * (R * 0.8 + 5 * U * OBJK()), ky = d.y - F.vy * (R * 0.8 + 5 * U * OBJK());
+      const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * (R * 0.8 + 12 * U * OBJK()), ky = d.y - F.vy * (R * 0.8 + 12 * U * OBJK());
       if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * OBJK()) { st.devRot = d; pointers.set(pid, st); return; }
     }
     if (dv && canTap) {                            // a tap switches it; with Power, a drag moves it
@@ -7066,7 +7138,7 @@ function warmUp() {                              // run a tiny hidden world with
     const MW = 320, MH = 220, N = MW * MH, A = { wall: new Uint8Array(N), mat: new Uint8Array(N), burnt: new Uint8Array(N), photoWall: new Uint8Array(N), hollow: new Uint8Array(N) };
     for (let y = 150; y < 156; y++) for (let x = 60; x < 260; x++) { A.wall[y * MW + x] = 1; A.mat[y * MW + x] = 2; }   // wood only: acid must not bite (it would redraw the real picture)
     const w = new World(MW, MH, A), r = w.r, G = CFG.gravity * w.U;
-    for (let t = 0; t < 6; t++) for (let k = 0; k < 160; k++) w.add(20 + (t * 48) + (k % 12) * 2 * r, 20 + ((k / 12) | 0) * 2 * r, 0, 0, t);
+    for (let t = 0; t < 7; t++) for (let k = 0; k < 140; k++) w.add(14 + (t * 42) + (k % 12) * 2 * r, 20 + ((k / 12) | 0) * 2 * r, 0, 0, t);
     for (let i = 0; i < 90; i++) w.step(1 / 60, 0, G);
   } catch (e) { console.warn('warm-up', e); }
 }
