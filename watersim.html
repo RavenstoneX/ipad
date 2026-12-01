@@ -228,6 +228,7 @@
   #startLogo { display: flex; align-items: center; gap: 14px; }
   #startLogo .logo { width: 72px; height: 72px; }
   #startLogo h1 { margin: 0; font-size: 46px; font-weight: 900; color: #28304a; letter-spacing: -1px; }
+  #startVer { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 12px); left: 0; right: 0; text-align: center; font: 600 13px ui-monospace, Menlo, monospace; color: rgba(40,48,74,.55); }
   #startBtns { display: grid; grid-template-columns: repeat(2, 200px); justify-content: center; gap: 22px; }
   .stBtn { width: 200px; height: 210px; border: 3px solid #28304a; border-radius: 26px; background: #fff; color: #28304a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 0 #28304a; padding: 10px; }
   .stBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #28304a; }
@@ -308,7 +309,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v23.1</div>
+  <div id="ver">v24.8</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -418,6 +419,7 @@
       <button class="stBtn hidden" id="stResume"><svg class="ic" viewBox="0 0 32 32"></svg><b>Continue</b><small>Back to my scene</small></button>
     </div>
   </div>
+  <div id="startVer"></div>
 </div>
 <div id="clrScr" class="screen hidden"><div id="clrBox"><h2>What should be cleaned?</h2><div id="clrList"></div>
   <div class="nrow" style="justify-content:flex-end;margin-top:16px;gap:10px"><button class="pill" id="clrNo">Cancel</button><button class="pill go" id="clrYes">OK</button></div></div></div>
@@ -456,6 +458,7 @@ const DEFAULTS = {
   dbgLiquid: 1, dbgSand: 1, dbgLavaAcid: 1, dbgSprites: 1, dbgOverlay: 1,
   fireFx: 1, fireRes: 3, bgBright: 0.5, sandWeight: 2, objScale: 50,
   dprCap: 2, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1,
+  physSub: 8, physHz: 15, physPush: 100, physFriction: 1, physBounce: 1, physSleep: 1, physSleepTime: 0.5, physShowSleep: 0,
 };
 const CFG_KEY = 'paperSplash.cfg6';
 const CFG = Object.assign({}, DEFAULTS);
@@ -542,6 +545,15 @@ const SETTINGS = [
   { k: 'plastSpeed', l: 'Plasteline blast speed', min: 40, max: 1500, step: 10 },
   { k: 'bombRadius', l: 'Bomb blast size', min: 15, max: 110, step: 1 },
   { k: 'fireBombGlobs', l: 'Fire bomb flames', min: 4, max: 80, step: 1 },
+  { g: 'Physics (objects)' },
+  { k: 'physSub', l: 'Sub-steps per frame – more = steadier stacks, slower', min: 1, max: 16, step: 1 },
+  { k: 'physHz', l: 'Contact stiffness (Hz) – lower = softer, calmer', min: 5, max: 60, step: 1 },
+  { k: 'physPush', l: 'Push-out speed when objects overlap', min: 20, max: 400, step: 10 },
+  { k: 'physFriction', l: 'Friction (× normal)', min: 0, max: 2, step: 0.05 },
+  { k: 'physBounce', l: 'Bounciness (× normal)', min: 0, max: 4, step: 0.1 },
+  { k: 'physSleep', l: 'Still objects go to sleep (saves time, no jitter)', toggle: 1 },
+  { k: 'physSleepTime', l: 'Sleep after being still for (s)', min: 0.1, max: 3, step: 0.1 },
+  { k: 'physShowSleep', l: 'Show sleeping objects (blue tint)', toggle: 1 },
   { g: 'Catapult & ship' },
   { k: 'cannonSpread', l: 'Cannon inaccuracy (° – 0 hits exactly where you aim)', min: 0, max: 25, step: 1 },
   { k: 'cannonLife', l: 'Cannon life (how much damage it takes)', min: 20, max: 500, step: 10 },
@@ -732,7 +744,7 @@ function vnoise(x, y) {
   const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
   return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
 }
-function applyStroke(A, MW, MH, ax, ay, bx, by, rad, mode, frame) {
+function applyStroke(A, MW, MH, ax, ay, bx, by, rad, mode, frame, capA = true, capB = true, clips = null) {   // cap false: that end is cut flat
   const R = mode === 'burn' || mode === 'blast' ? rad * 1.3 : rad;
   const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - R - 1)), x1 = Math.min(MW - 1, Math.ceil(Math.max(ax, bx) + R + 1));
   const y0 = Math.max(0, Math.floor(Math.min(ay, by) - R - 1)), y1 = Math.min(MH - 1, Math.ceil(Math.max(ay, by) + R + 1));
@@ -747,20 +759,22 @@ function applyStroke(A, MW, MH, ax, ay, bx, by, rad, mode, frame) {
         if (!wall[i] || (mode === 'burn' && mat[i] !== 2)) continue;
         const rr = rad * (0.85 + 0.4 * vnoise(x * 0.35, y * 0.35));
         if ((px - ax) * (px - ax) + (py - ay) * (py - ay) > rr * rr) continue;
-        wall[i] = 0; burnt[i] = 1; continue;
+        wall[i] = 0; burnt[i] = 1; if (A.hollow && mode === 'blast') A.hollow[i] = 0; continue;
       }
       let t = L2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / L2 : 0;
+      if ((!capA && t < 0) || (!capB && t > 1)) continue;
+      if (clips) { let out = false; for (const c of clips) if ((px - c[0]) * (px - c[0]) + (py - c[1]) * (py - c[1]) < c[4] && (px - c[0]) * c[2] + (py - c[1]) * c[3] < 0) { out = true; break; } if (out) continue; }   // cut flat right at the pipe's ends (only close to them)
       t = t < 0 ? 0 : (t > 1 ? 1 : t);
       const qx = ax + dx * t - px, qy = ay + dy * t - py;
       if (qx * qx + qy * qy > r2) continue;
       switch (mode) {
-        case 'stone': wall[i] = 1; mat[i] = 1; burnt[i] = 0; break;
-        case 'wood': wall[i] = 1; mat[i] = 2; burnt[i] = 0; break;
-        case 'coal': wall[i] = 1; mat[i] = 4; burnt[i] = 0; break;            // coal: burns for ever, never burns away
+        case 'stone': wall[i] = 1; mat[i] = 1; burnt[i] = 0; if (A.hollow) A.hollow[i] = 0; break;   // (painting over a pipe fills its inside: no pipe there any more)
+        case 'wood': wall[i] = 1; mat[i] = 2; burnt[i] = 0; if (A.hollow) A.hollow[i] = 0; break;
+        case 'coal': wall[i] = 1; mat[i] = 4; burnt[i] = 0; if (A.hollow) A.hollow[i] = 0; break;            // coal: burns for ever, never burns away
         case 'ice': if (!wall[i]) { wall[i] = 1; mat[i] = 3; burnt[i] = 0; } break;
         case 'melt': if (wall[i] && mat[i] === 3) wall[i] = 0; break;
-        case 'erase': wall[i] = 0; break;
-        case 'acid': if (wall[i] && mat[i] <= 1) wall[i] = 0; break;          // acid: eats rock (drawn & photo stone), leaves wood, ice & coal
+        case 'erase': wall[i] = 0; if (A.hollow) A.hollow[i] = 0; break;   // erased: the pipe's inside goes too
+        case 'acid': if (wall[i] && mat[i] <= 1) wall[i] = 0; if (A.hollow) A.hollow[i] = 0; break;          // acid: eats rock (drawn & photo stone), leaves wood, ice & coal
         case 'tubeWall': if (!A.hollow || !A.hollow[i]) { wall[i] = 1; mat[i] = 1; burnt[i] = 0; } break;   // pipe wall: never fills another pipe's inside
         case 'tubeHole': wall[i] = 0; if (A.hollow) A.hollow[i] = 1; break;
         case 'toWood': if (wall[i]) mat[i] = 2; break;
@@ -802,15 +816,46 @@ function blastOval(A, MW, MH, x, y, a, b, nx, ny, frame, onPix) {   // oval crat
   return [x0, y0, x1 + 1, y1 + 1];
 }
 function tubeRadii(rad, U) { const ri = rad; return [ri + 9 * U, ri]; }   // tube: hollow = brush size, walls equally thick   // pipe: hollow = brush size +20%, walls always equally thick
+function tubeDir(p, k, sgn) {                      // the pipe's direction at one end (looking ~12 px along it)
+  const n = p.length / 2, x0 = p[2 * k], y0 = p[2 * k + 1]; let j = k;
+  do { j += sgn; } while (j > 0 && j < n - 1 && Math.hypot(p[2 * j] - x0, p[2 * j + 1] - y0) < 12);
+  j = clamp(j, 0, n - 1); const dx = p[2 * j] - x0, dy = p[2 * j + 1] - y0, L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L];
+}
+function tubeClips(p, ro) { const n = p.length / 2, a = tubeDir(p, 0, 1), b = tubeDir(p, n - 1, -1), R2 = (ro * 1.5) ** 2; return [[p[0], p[1], a[0], a[1], R2], [p[2 * n - 2], p[2 * n - 1], b[0], b[1], R2]]; }   // two flat ends (each only near its end point)
+function tubeStartCon(W, x, y, R) {          // a pipe started ON another pipe's wall: the nearest point of that pipe's inside (or null)
+  const MW = W.MW, MH = W.MH, hol = W.hollow; if (!hol) return null;
+  let best = null, bd = R * R;
+  for (let yy = Math.max(0, Math.floor(y - R)); yy <= Math.min(MH - 1, Math.ceil(y + R)); yy++) for (let xx = Math.max(0, Math.floor(x - R)); xx <= Math.min(MW - 1, Math.ceil(x + R)); xx++) {
+    if (!hol[yy * MW + xx]) continue; const d = (xx + 0.5 - x) ** 2 + (yy + 0.5 - y) ** 2; if (d < bd) { bd = d; best = [xx + 0.5, yy + 0.5]; } }
+  return best;
+}
+function tubeEndProbe(W, s, pre) {           // how a pipe's end should look, from what was there before it: {oE, eX}
+  const MW = W.MW, MH = W.MH, p = s.pts, n = p.length, x = p[n - 2] * MW, y = p[n - 1] * MH;
+  const at = (qx, qy) => { const ix = qx | 0, iy = qy | 0; if (ix < 0 || iy < 0 || ix >= MW || iy >= MH) return 1; return pre(iy * MW + ix); };
+  const v = at(x, y);
+  if (v & 64) return { oE: 2 };                  // inside another pipe: joins it
+  if (!(v & 1)) return { oE: 1 };                // open space: open
+  let j = n - 4; while (j > 0 && Math.hypot(p[j] * MW - x, p[j + 1] * MH - y) < 6) j -= 2;   // the direction of the last few px
+  if (j < 0) return { oE: 0 };
+  const L = Math.hypot(x - p[j] * MW, y - p[j + 1] * MH) || 1, ux = (x - p[j] * MW) / L, uy = (y - p[j + 1] * MH) / L;
+  const [ro, ri] = tubeRadii(s.rN * MW, Math.max(MW, MH) / 800), D = ro + ri + 2;
+  for (let d = 0.5; d <= D; d += 0.5) {          // ended just before the edge of a painted area: open through to the outside
+    const q = at(x + ux * d, y + uy * d);
+    if (q & 64) return { oE: 4, eX: d / MW, eU: [ux, uy] };    // ...or into another pipe right there
+    if (!(q & 1)) return { oE: 3, eX: Math.max(Math.sqrt(Math.max(0, ro * ro - ri * ri)) + 1.5, d + 1.5) / MW, eU: [ux, uy] };
+  }
+  return { oE: 0 };                              // deep inside a solid wall: closed
+}
 function applyStrokeAll(A, MW, MH, s, frame) {
   if (s.mode === 'tube') {                       // whole pipe: all walls first, then all the hollow
     const [ro, ri] = tubeRadii(s.rN * MW, Math.max(MW, MH) / 800), p = s.pts.map((v, i) => v * (i & 1 ? MH : MW)), n = p.length;
     if (n === 2) { applyStroke(A, MW, MH, p[0], p[1], p[0], p[1], ro, 'tubeWall', frame); applyStroke(A, MW, MH, p[0], p[1], p[0], p[1], ri, 'tubeHole', frame); return; }
     for (let i = 0; i + 3 < n; i += 2) applyStroke(A, MW, MH, p[i], p[i + 1], p[i + 2], p[i + 3], ro, 'tubeWall', frame);
-    const ext = ro - ri + 1.5, d = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay) || 1; return [(bx - ax) / L * ext, (by - ay) / L * ext]; };
+    const ext = Math.sqrt(Math.max(0, ro * ro - ri * ri)) + 1.5, d = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay) || 1; return [(bx - ax) / L * ext, (by - ay) / L * ext]; };   // open end: the hollow runs just past the walls' round end - the channel keeps its full width to the very end
     const [sx, sy] = d(p[2], p[3], p[0], p[1]), [ex, ey] = d(p[n - 4], p[n - 3], p[n - 2], p[n - 1]);
-    const q = p.slice(); q[0] += sx; q[1] += sy; q[n - 2] += ex; q[n - 1] += ey;   // open ends
+    const q = p.slice(); if (s.inS) { q[0] -= sx / ext * ri * 0.5; q[1] -= sy / ext * ri * 0.5; } else if (!s.sCon) { q[0] += sx; q[1] += sy; } if (s.oE === 2) { q[n - 2] -= ex / ext * ri * 0.5; q[n - 1] -= ey / ext * ri * 0.5; } else if (s.oE >= 3) { q[n - 2] += s.eU[0] * s.eX * MW; q[n - 1] += s.eU[1] * s.eX * MW; } else if (s.oE !== 0) { q[n - 2] += ex; q[n - 1] += ey; }   // (ends inside another pipe: connects, without cutting its far wall)   // start: as painted · end: open only in open space / inside another pipe   // open ends (started inside another pipe: the hollow starts a bit ahead)   // start inside another pipe / a solid wall: the hollow begins a bit ahead (nothing erased behind the start)
     for (let i = 0; i + 3 < n; i += 2) applyStroke(A, MW, MH, q[i], q[i + 1], q[i + 2], q[i + 3], ri, 'tubeHole', frame);
+    if (s.sCon) applyStroke(A, MW, MH, p[0], p[1], s.sCon[0] * MW, s.sCon[1] * MH, ri, 'tubeHole', frame);   // joins the pipe it started on
     return;
   }
   if (s.mode === 'dots') {                      // many little stone dots (cooled lava, baked sand)
@@ -829,6 +874,7 @@ function applyStrokeAll(A, MW, MH, s, frame) {
     polyFill(pts, MW, MH, (i, x, y) => {
       if (A.gatePix && A.gatePix[i]) return;
       if (frame && (x < frame || y < frame || x >= MW - frame || y >= MH - frame)) return;
+      if (A.hollow && fm !== 'toWood' && fm !== 'toStone') A.hollow[i] = 0;   // filled or erased: no pipe inside there any more
       if (fm === 'stone') { A.wall[i] = 1; A.mat[i] = 1; A.burnt[i] = 0; }
       else if (fm === 'wood') { A.wall[i] = 1; A.mat[i] = 2; A.burnt[i] = 0; }
       else if (fm === 'erase') A.wall[i] = 0;
@@ -842,7 +888,7 @@ function applyStrokeAll(A, MW, MH, s, frame) {
   if (s.mode === 'oval') { const p = s.pts; blastOval(A, MW, MH, p[0] * MW, p[1] * MH, s.a * MW, s.b * MW, s.n[0], s.n[1], frame); return; }
   if (s.mode === 'cutPoly') {
     const pts = s.pts.map((v, i) => v * (i & 1 ? MH : MW));
-    polyFill(pts, MW, MH, (i, x, y) => { if (A.gatePix && A.gatePix[i]) return; if (!frame || !(x < frame || y < frame || x >= MW - frame || y >= MH - frame)) A.wall[i] = 0; });
+    polyFill(pts, MW, MH, (i, x, y) => { if (A.gatePix && A.gatePix[i]) return; if (!frame || !(x < frame || y < frame || x >= MW - frame || y >= MH - frame)) { A.wall[i] = 0; if (A.hollow) A.hollow[i] = 0; } });
     return;
   }
   const rad = s.rN * MW, p = s.pts;
@@ -1471,6 +1517,7 @@ class World {
   refreshWalls(box, keepDrops) {
     this.wallsVersion++;
     const [x0, y0, x1, y1] = box, C = SDF_CLAMP, h = this.h;
+    this.wakeBodiesIn(x0, y0, x1, y1);
     sdfRegion(this.sdf, this.wall, this.MW, this.MH, x0 - C, y0 - C, x1 + C, y1 + C);
     this.updateSolidRegion(Math.floor(x0 / h), Math.floor(y0 / h), Math.floor((x1 - 1) / h), Math.floor((y1 - 1) / h));
     if (keepDrops) return;                     // (walls only got removed: nothing can be buried)
@@ -1983,6 +2030,18 @@ class World {
     u.fill(0); v.fill(0); du.fill(0); dv.fill(0);
     density.fill(0); denW.fill(0); denO.fill(0); denF.fill(0); denS.fill(0); denL.fill(0); this.denA.fill(0);
     for (let c = 0; c < n; c++) type[c] = solid[c] ? SOLID : AIR;
+    // the inside of an object counts as liquid for the pressure (not as empty air): no free surface around objects,
+    // so no squeezed rim of water around them (solid moving cells were tried: they stir the water and make floaters jitter)
+    if (!this.bodyCell || this.bodyCell.length !== n) { this.bodyCell = new Int16Array(n); this.bodyList = []; }
+    const BC = this.bodyCell, BL = this.bodyList; for (const c of BL) BC[c] = 0; BL.length = 0;
+    for (let k = 0; k < this.bodies.length; k++) {
+      const b = this.bodies[k]; if (b.grab) continue;
+      const cx0 = Math.max(1, ((b.x - b.R) * inv) | 0), cx1 = Math.min(NX - 2, ((b.x + b.R) * inv) | 0), cy0 = Math.max(1, ((b.y - b.R) * inv) | 0), cy1 = Math.min(NY - 2, ((b.y + b.R) * inv) | 0);
+      for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
+        const c = cy * NX + cx; if (solid[c] || BC[c]) continue;
+        if (sampleBody(b, (cx + 0.5) * h, (cy + 0.5) * h) < 0) { BC[c] = k + 1; BL.push(c); type[c] = FLUID; }
+      }
+    }
     const lo = h, hx = (NX - 1) * h, hy = (NY - 1) * h;
     let oil = 0, sand = 0, lava = 0, acid = 0, slime = 0; const SL = !!CFG.sandLiquid;
     for (let i = 0; i < N; i++) {           // one pass: cell types, liquid densities (cell centres) and u / v splats
@@ -2069,10 +2128,11 @@ class World {
     let nf = 0;
     for (let c = 0; c < n; c++) {
       if (type[c] !== FLUID) continue;
-      const ss = s[c - 1] + s[c + 1] + s[c - NX] + s[c + NX];
+      const s0 = s[c - 1], s1 = s[c + 1], s2 = s[c - NX], s3 = s[c + NX];
+      const ss = s0 + s1 + s2 + s3;
       if (ss === 0) continue;
       fluidList[nf] = c; pK[nf] = omega / ss;
-      pM[nf] = s[c - 1] | (s[c + 1] << 1) | (s[c - NX] << 2) | (s[c + NX] << 3);
+      pM[nf] = s0 | (s1 << 1) | (s2 << 2) | (s3 << 3);
       const comp = density[c] - rest; pB[nf] = comp > 0 ? kd * comp : 0;
       nf++;
     }
@@ -2720,38 +2780,158 @@ class World {
     for (let i = this.bodies.length - 1; i >= 0; i--) if (sampleBody(this.bodies[i], x, y) < 1) return this.bodies[i];
     return null;
   }
-  bodyWallContacts(b) {
-    const bnd = b.bnd, c = b.c, s = b.s;
-    let mp = 0, cx = 0, cy = 0;
-    for (let k = 0; k < bnd.length; k += 2) {
-      const lx = bnd[k], ly = bnd[k + 1];
-      const wx = b.x + lx * c - ly * s, wy = b.y + lx * s + ly * c;
-      const d = this.sdfAt(wx, wy);
-      if (d >= 0.6) continue;
-      const [nx, ny] = this.sdfGrad(wx, wy);
-      bodyImpulse(b, null, wx, wy, nx, ny, 0.12, 0.6);
-      const pen = 0.6 - d; if (pen > mp) { mp = pen; cx = nx; cy = ny; }
+  /* ---- rigid body contacts (Box2D-style): manifolds of max 3 points per touching side, accumulated impulses,
+     speculative contacts (no tunnelling, no bounce from resting), position fix with rotation, sleeping ---- */
+  manifold(out, A, B, P, e, mu) {          // P: [x, y, nx, ny, sep]...  -> a few contacts per normal direction
+    const n = P.length / 5, CL = this._cl || (this._cl = []); let nc = 0;
+    for (let i = 0; i < n; i++) {
+      const nx = P[5 * i + 2], ny = P[5 * i + 3]; let k = 0;
+      for (; k < nc; k++) if (CL[k].ax * nx + CL[k].ay * ny > 0.8) break;
+      if (k === nc) { if (nc === 4) k = 0; else { CL[nc] = CL[nc] || { idx: [] }; CL[nc].ax = nx; CL[nc].ay = ny; CL[nc].sx = 0; CL[nc].sy = 0; CL[nc].idx.length = 0; nc++; } }
+      CL[k].sx += nx; CL[k].sy += ny; CL[k].idx.push(i);
     }
-    if (mp > 0 && !b.grab) { b.x += cx * mp * 0.7; b.y += cy * mp * 0.7; }
-  }
-  bodyPair(A, B) {
-    const bnd = A.bnd, c = A.c, s = A.s;
-    let mp = 0, cx = 0, cy = 0;
-    for (let k = 0; k < bnd.length; k += 2) {
-      const lx = bnd[k], ly = bnd[k + 1];
-      const wx = A.x + lx * c - ly * s, wy = A.y + lx * s + ly * c;
-      const d = sampleBody(B, wx, wy);
-      if (d >= 0.4) continue;
-      const nx = SB_NX, ny = SB_NY;
-      bodyImpulse(A, B, wx, wy, nx, ny, 0.1, 0.5);
-      const pen = 0.4 - d; if (pen > mp) { mp = pen; cx = nx; cy = ny; }
-    }
-    if (mp > 0) {
-      const ia = A.grab ? 0 : A.invM, ib = B.grab ? 0 : B.invM, tot = ia + ib || 1;
-      A.x += cx * mp * 0.6 * ia / tot; A.y += cy * mp * 0.6 * ia / tot;
-      B.x -= cx * mp * 0.6 * ib / tot; B.y -= cy * mp * 0.6 * ib / tot;
+    for (let k = 0; k < nc; k++) {
+      const cl = CL[k], l = Math.hypot(cl.sx, cl.sy) || 1, Nx = cl.sx / l, Ny = cl.sy / l, Tx = -Ny, Ty = Nx;
+      let i0 = -1, i1 = -1, i2 = -1, p0 = 1e9, p1 = -1e9, sd = 1e9;
+      for (const i of cl.idx) if (P[5 * i + 4] < sd) { sd = P[5 * i + 4]; i2 = i; }
+      for (const i of cl.idx) {                 // the two ends of the touching part (points really near the deepest one)
+        if (P[5 * i + 4] > sd + 0.6) continue;
+        const p = P[5 * i] * Tx + P[5 * i + 1] * Ty;
+        if (p < p0) { p0 = p; i0 = i; } if (p > p1) { p1 = p; i1 = i; }
+      }
+      const pick = [i0]; if (i1 !== i0) pick.push(i1); if (i2 !== i0 && i2 !== i1 && sd < Math.min(P[5 * i0 + 4], P[5 * i1 + 4]) - 0.3) pick.push(i2);
+      for (const i of pick) out.push({ A, B, px: P[5 * i], py: P[5 * i + 1], nx: Nx, ny: Ny, sep: P[5 * i + 4], e, mu, lam: 0, lamT: 0,
+        lAx: 0, lAy: 0, lBx: 0, lBy: 0, mN: 0, mT: 0, bias: 0 });
     }
   }
+  bodyContacts(dt) {
+    const B = this.bodies, out = [], P = this._cp || (this._cp = []);
+    for (const b of B) {
+      if (b.sleep) continue;
+      const bnd = b.bnd, c = b.c, s = b.s, lim = Math.min(SDF_CLAMP - 2, 0.6 + 1 + (Math.hypot(b.vx, b.vy) + Math.abs(b.w) * b.R) * dt);   // (the wall distance map ends at SDF_CLAMP)
+      P.length = 0;
+      for (let k = 0; k < bnd.length; k += 2) {
+        const lx = bnd[k], ly = bnd[k + 1], wx = b.x + lx * c - ly * s, wy = b.y + lx * s + ly * c;
+        const d = this.sdfAt(wx, wy); if (d >= lim) continue;
+        const g = this.sdfGrad(wx, wy); P.push(wx, wy, g[0], g[1], d - 0.6);
+      }
+      if (P.length) this.manifold(out, b, null, P, 0.12 * CFG.physBounce, 0.6 * CFG.physFriction);
+    }
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      const A = B[i], C = B[j];
+      if ((A.sleep && C.sleep) || Math.hypot(A.x - C.x, A.y - C.y) > A.R + C.R + 2) continue;
+      if (A.sleep !== C.sleep) { const aw = A.sleep ? C : A; if (Math.hypot(aw.vx, aw.vy) + Math.abs(aw.w) * aw.R > 12 * this.U) this.wakeBody(A.sleep ? A : C); }   // a moving neighbour wakes it (a still one leans on it as on a wall)
+      const lim = 0.4 + 1 + (Math.hypot(A.vx - C.vx, A.vy - C.vy) + Math.abs(A.w) * A.R + Math.abs(C.w) * C.R) * dt;
+      P.length = 0;
+      for (let q = 0; q < 2; q++) {
+        const X = q ? C : A, Y = q ? A : C, bnd = X.bnd, c = X.c, s = X.s, sg = q ? -1 : 1;
+        for (let k = 0; k < bnd.length; k += 2) {
+          const wx = X.x + bnd[k] * c - bnd[k + 1] * s, wy = X.y + bnd[k] * s + bnd[k + 1] * c;
+          if (Math.abs(wx - Y.x) > Y.R + lim || Math.abs(wy - Y.y) > Y.R + lim) continue;
+          const d = sampleBody(Y, wx, wy); if (d >= lim) continue;
+          P.push(wx, wy, SB_NX * sg, SB_NY * sg, d - 0.4);      // normal points from C toward A
+        }
+      }
+      if (!P.length) continue;
+      let ms = 0; for (let k = 4; k < P.length; k += 5) if (P[k] < ms) ms = P[k];
+      if (ms < -3) {                               // deep overlap (dropped into each other): the surface normals disagree -
+        let dx = A.x - C.x, dy = A.y - C.y; const l = Math.hypot(dx, dy);   // push apart centre from centre instead, calmly
+        if (l < 1e-3) { dx = -this.gx; dy = -this.gy; } const l2 = Math.hypot(dx, dy) || 1; dx /= l2; dy /= l2;
+        for (let k = 0; k < P.length; k += 5) { P[k + 2] = dx; P[k + 3] = dy; }
+      }
+      this.manifold(out, A, C, P, 0.1 * CFG.physBounce, 0.5 * CFG.physFriction);
+    }
+    return out;
+  }
+  solveBodiesSoft(CT, dt, nS) {       // Box2D v3 "soft step": sub-steps with soft contacts + a relax pass, warm started
+    const B = this.bodies, h = dt / nS, thr = 80 * this.U, maxPush = CFG.physPush * this.U, WS0 = this.warm || (this.warm = new Map());
+    this.bodyIds = this.bodyIds || 0;
+    const om = 2 * Math.PI * Math.min(CFG.physHz, 0.25 / h), a1 = 2 * 10 + h * om, a2 = h * om * a1, a3 = 1 / (1 + a2);   // contact stiffness 15 Hz, strongly damped
+    const biasRate = om / a1, massScale = a2 * a3, impScale = a3;
+    for (const b of B) { b.dpx = 0; b.dpy = 0; b.dth = 0; b.dc = 1; b.ds = 0; }
+    for (const k of CT) {
+      const A = k.A, Bb = k.B, nx = k.nx, ny = k.ny, tx = -ny, ty = nx;
+      const aM = A.grab || A.sleep ? 0 : A.invM, aI = A.grab || A.sleep ? 0 : A.invI, bM = Bb && !Bb.grab && !Bb.sleep ? Bb.invM : 0, bI = Bb && !Bb.grab && !Bb.sleep ? Bb.invI : 0;
+      const rax = k.px - A.x, ray = k.py - A.y, rbx = Bb ? k.px - Bb.x : 0, rby = Bb ? k.py - Bb.y : 0;
+      k.rax = rax; k.ray = ray; k.rbx = rbx; k.rby = rby;
+      k.lAx = rax * A.c + ray * A.s; k.lAy = -rax * A.s + ray * A.c;
+      const ran = rax * ny - ray * nx, rbn = rbx * ny - rby * nx, rat = rax * ty - ray * tx, rbt = rbx * ty - rby * tx;
+      const kn = aM + bM + ran * ran * aI + rbn * rbn * bI, kt = aM + bM + rat * rat * aI + rbt * rbt * bI;
+      k.mN = kn > 0 ? 1 / kn : 0; k.mT = kt > 0 ? 1 / kt : 0;
+      k.aM = aM; k.aI = aI; k.bM = bM; k.bI = bI; k.maxL = 0;
+      let vx = A.vx + A.dvx - A.w * ray, vy = A.vy + A.dvy + A.w * rax;
+      if (Bb) { vx -= Bb.vx + Bb.dvx - Bb.w * rby; vy -= Bb.vy + Bb.dvy + Bb.w * rbx; }
+      k.rv0 = vx * nx + vy * ny;
+      // warm start: the same touching spot as last frame starts with last frame's push (stacks settle, no creeping)
+      const key = (A.id || (A.id = ++this.bodyIds)) * 4096 + (Bb ? (Bb.id || (Bb.id = ++this.bodyIds)) : 0), prev = WS0.get(key);
+      k.key = key;
+      if (prev) for (let q = 0; q < prev.length; q += 4) {
+        const dx = prev[q] - k.lAx, dy = prev[q + 1] - k.lAy;
+        if (dx * dx + dy * dy > 2.25) continue;
+        k.lam = prev[q + 2] * 0.9; k.lamT = clamp(prev[q + 3], -k.mu * k.lam, k.mu * k.lam);
+        break;
+      }
+    }
+    const solve = (useBias) => {
+      for (const k of CT) {
+        const A = k.A, Bb = k.B, nx = k.nx, ny = k.ny, tx = -ny, ty = nx, rax = k.rax, ray = k.ray, rbx = k.rbx, rby = k.rby;
+        // current gap, from how far the two touching spots moved this frame
+        let gx = A.dpx + rax * A.dc - ray * A.ds - rax, gy = A.dpy + rax * A.ds + ray * A.dc - ray;
+        if (Bb) { gx -= Bb.dpx + rbx * Bb.dc - rby * Bb.ds - rbx; gy -= Bb.dpy + rbx * Bb.ds + rby * Bb.dc - rby; }
+        const sep = k.sep + gx * nx + gy * ny;
+        let bias = 0, ms = 1, is = 0;
+        if (sep > 0) bias = sep / h;                                  // speculative: may close the gap, not more
+        else if (useBias) { bias = Math.max(biasRate * sep, -maxPush); ms = massScale; is = impScale; }   // soft push-out
+        let vx = A.vx - A.w * ray, vy = A.vy + A.w * rax;
+        if (Bb) { vx -= Bb.vx - Bb.w * rby; vy -= Bb.vy + Bb.w * rbx; }
+        const vn = vx * nx + vy * ny;
+        let nl = Math.max(0, k.lam - k.mN * ms * (vn + bias) - is * k.lam), d = nl - k.lam; k.lam = nl; if (nl > k.maxL) k.maxL = nl;
+        if (d) {
+          A.vx += d * nx * k.aM; A.vy += d * ny * k.aM; A.w += (rax * ny - ray * nx) * d * k.aI;
+          if (Bb) { Bb.vx -= d * nx * k.bM; Bb.vy -= d * ny * k.bM; Bb.w -= (rbx * ny - rby * nx) * d * k.bI; }
+          vx = A.vx - A.w * ray; vy = A.vy + A.w * rax;
+          if (Bb) { vx -= Bb.vx - Bb.w * rby; vy -= Bb.vy + Bb.w * rbx; }
+        }
+        const vt = vx * tx + vy * ty, mx = k.mu * k.lam;
+        nl = clamp(k.lamT - vt * k.mT, -mx, mx); d = nl - k.lamT; k.lamT = nl;
+        if (d) {
+          A.vx += d * tx * k.aM; A.vy += d * ty * k.aM; A.w += (rax * ty - ray * tx) * d * k.aI;
+          if (Bb) { Bb.vx -= d * tx * k.bM; Bb.vy -= d * ty * k.bM; Bb.w -= (rbx * ty - rby * tx) * d * k.bI; }
+        }
+      }
+    };
+    for (let q = 0; q < nS; q++) {
+      for (const b of B) if (!b.sleep) { b.vx += b.dvx / nS; b.vy += b.dvy / nS; b.w += b.dw / nS; }   // gravity, water... spread over the sub-steps
+      for (const k of CT) {                                           // warm start
+        const A = k.A, Bb = k.B, Jx = k.lam * k.nx - k.lamT * k.ny, Jy = k.lam * k.ny + k.lamT * k.nx;
+        if (!Jx && !Jy) continue;
+        A.vx += Jx * k.aM; A.vy += Jy * k.aM; A.w += (k.rax * Jy - k.ray * Jx) * k.aI;
+        if (Bb) { Bb.vx -= Jx * k.bM; Bb.vy -= Jy * k.bM; Bb.w -= (k.rbx * Jy - k.rby * Jx) * k.bI; }
+      }
+      solve(true);
+      for (const b of B) {
+        if (b.sleep) continue;
+        b.x += b.vx * h; b.y += b.vy * h; b.th += b.w * h;
+        b.dpx += b.vx * h; b.dpy += b.vy * h; b.dth += b.w * h; b.dc = Math.cos(b.dth); b.ds = Math.sin(b.dth);
+      }
+      solve(false);                                                   // relax: drop the push-out speed (no bounce from it)
+    }
+    for (const k of CT) {                                             // restitution for real hits only
+      if (k.rv0 > -thr || !k.maxL) continue;
+      const A = k.A, Bb = k.B, nx = k.nx, ny = k.ny;
+      let vx = A.vx - A.w * k.ray, vy = A.vy + A.w * k.rax;
+      if (Bb) { vx -= Bb.vx - Bb.w * k.rby; vy -= Bb.vy + Bb.w * k.rbx; }
+      const vn = vx * nx + vy * ny, nl = Math.max(0, k.lam - k.mN * (vn + k.e * k.rv0)), d = nl - k.lam; k.lam = nl;
+      if (!d) continue;
+      A.vx += d * nx * k.aM; A.vy += d * ny * k.aM; A.w += (k.rax * ny - k.ray * nx) * d * k.aI;
+      if (Bb) { Bb.vx -= d * nx * k.bM; Bb.vy -= d * ny * k.bM; Bb.w -= (k.rbx * ny - k.rby * nx) * d * k.bI; }
+    }
+    for (const b of B) { b.c = Math.cos(b.th); b.s = Math.sin(b.th); }
+    WS0.clear();
+    for (const k of CT) { let a = WS0.get(k.key); if (!a) WS0.set(k.key, a = []); a.push(k.lAx, k.lAy, k.lam, k.lamT); }
+  }
+  wakeBody(b) { if (b.sleep) { b.sleep = false; } b.sleepT = 0; }
+  wakeBodiesIn(x0, y0, x1, y1) { for (const b of this.bodies) if (b.sleep && b.x + b.R > x0 - 2 && b.x - b.R < x1 + 2 && b.y + b.R > y0 - 2 && b.y - b.R < y1 + 2) this.wakeBody(b); }
   bombBody(bb, b) {
     if (bb.stuck && bb.attach && bb.attach.b === b) return;
     const rb = this.bombR(), d = sampleBody(b, bb.x, bb.y);
@@ -2770,9 +2950,18 @@ class World {
     const B = this.bodies;
     if (!B.length) return;
     const gx = this.gx, gy = this.gy, ux = this.upX, uy = this.upY, rest = this.restDensity, h = this.h, dens = this.density;
-    for (const b of B) { b.c = Math.cos(b.th); b.s = Math.sin(b.th); }
+    if (B.length !== this.nBodies0) { this.nBodies0 = B.length; for (const b of B) this.wakeBody(b); }   // something appeared / vanished: all re-check
     for (const b of B) {
-      if (b.grab) continue;
+      b.c = Math.cos(b.th); b.s = Math.sin(b.th);
+      if (b.sleep && (!CFG.physSleep || b.grab || b.vx || b.vy || b.w || b.x !== b.slX || b.y !== b.slY || b.th !== b.slT)) this.wakeBody(b);   // pushed by something
+      if (b.sleep && ((this.bodyTick = (this.bodyTick || 0) + 1) % 6) === 0) {     // water came: float again
+        const bnd = b.bnd; for (let k = 0; k < bnd.length; k += 8) { const cc = this.cellOf(b.x + bnd[k] * b.c - bnd[k + 1] * b.s, b.y + bnd[k] * b.s + bnd[k + 1] * b.c); if (dens[cc] > rest * 0.4) { this.wakeBody(b); break; } }
+      }
+    }
+    for (const b of B) { b.pvx = b.vx; b.pvy = b.vy; b.pw = b.w; }
+    for (const b of B) {
+      b.wet = false;
+      if (b.grab || b.sleep) continue;
       let fx = gx * b.mass, fy = gy * b.mass, tq = 0;
       const bnd = b.bnd, c = b.c, s = b.s;
       // waterline: walk up the water columns just left and right of the object (in the gravity frame),
@@ -2787,21 +2976,27 @@ class World {
       }
       let wl = 1e9, nWet = 0, vwx = 0, vwy = 0;
       const colLevel = side => {               // surface height of the pool in one column, or null
-        let hh = bottomH + h * 0.5, cc = this.cellOf(rgx * side + ux * hh, rgy * side + uy * hh);
-        if (dens[cc] < rest * 0.5 || this.solid[cc]) return null;
-        const gv = this.gridVel(rgx * side + ux * hh, rgy * side + uy * hh); if (gv) { vwx += gv[0]; vwy += gv[1]; nWet++; }
-        while (hh < topH + 4 * h) {
-          const nh = hh + h * 0.5;
-          cc = this.cellOf(rgx * side + ux * nh, rgy * side + uy * nh);
-          if (dens[cc] < rest * 0.6 || this.solid[cc]) break;   // thin falling water is not a pool
-          hh = nh;
+        const at = q => this.cellOf(rgx * side + ux * q, rgy * side + uy * q), deep = q => { for (let k = 0; k < 3; k++) { const c3 = at(q - k * h * 0.5); if (dens[c3] < rest * 0.6 || this.solid[c3]) return false; } return true; };
+        let hh = bottomH + h * 0.5, cc = at(hh), up = null;
+        while (this.solid[cc] && hh < topH) { hh += h * 0.5; cc = at(hh); }   // resting on the ground: start above it
+        if (dens[cc] >= rest * 0.5 && !this.solid[cc]) {
+          while (hh < topH + 4 * h) { const nh = hh + h * 0.5; cc = at(nh); if (dens[cc] < rest * 0.6 || this.solid[cc]) break; hh = nh; }   // thin falling water is not a pool
+          up = hh;
         }
-        return hh;
+        // an air gap low down beside it (after a big splash, or a big object pushing the water aside): look for deep water from above too
+        let dn = null; for (let q = topH + 4 * h; q > bottomH + h; q -= h * 0.5) if (deep(q)) { dn = q; break; }
+        const L = up === null ? dn : (dn === null ? up : Math.max(up, dn)); if (L === null) return null;
+        const gv = this.gridVel(rgx * side + ux * (L - h), rgy * side + uy * (L - h)); if (gv) { vwx += gv[0]; vwy += gv[1]; nWet++; }
+        return L;
       };
       // pools are level: use the lowest reading, so water spilling down one side can't fake a deep pool
       for (const side of [minR - 2.5 * h, maxR + 2.5 * h, minR - 4 * h, maxR + 4 * h]) { const L = colLevel(side); if (L !== null && L < wl) wl = L; }
       if (wl === 1e9) for (const side of [minR - 1.3 * h, maxR + 1.3 * h]) { const L = colLevel(side); if (L !== null && L < wl) wl = L; }
       if (wl === 1e9) wl = -1e9;
+      if (wl > -1e9) {                         // the column reading jumps in half-cell steps: follow it smoothly
+        if (b.wlS === undefined || b.wlS < -1e8 || Math.abs(wl - b.wlS) > 3 * h) b.wlS = wl; else b.wlS += (wl - b.wlS) * Math.min(1, 4 * dt);
+        wl = b.wlS; b.wet = true;
+      } else b.wlS = -1e9;
       if (wl > -1e9) {
         const wet = Math.max(1, nWet);
         const smp = b.smp;
@@ -2815,31 +3010,39 @@ class World {
         }
         const fsub = subA / b.n, k1 = Math.min(1, 5 * dt * fsub);
         b.vx += (vwx / wet - b.vx) * k1 * 0.6; b.vy += (vwy / wet - b.vy) * k1 * 0.6;
+        { const ru = (b.vx - vwx / wet) * ux + (b.vy - vwy / wet) * uy, f = Math.min(1, 4 * dt * fsub);   // bobbing up & down dies out (waves carry energy away)
+          b.vx -= ux * ru * f; b.vy -= uy * ru * f; }
         b.w *= 1 - Math.min(1, 4 * dt * fsub);
       }
       b.vx += fx * b.invM * dt; b.vy += fy * b.invM * dt; b.w += tq * b.invI * dt;
       b.w *= 0.998;
     }
     for (const g of this.grabs) {
-      const b = g.b; if (!B.includes(b)) continue;
+      const b = g.b; if (!B.includes(b)) continue; this.wakeBody(b);
       const wx = b.x + g.lx * b.c - g.ly * b.s, wy = b.y + g.lx * b.s + g.ly * b.c;
       b.vx = clamp((g.tx - wx) * 12, -2500, 2500); b.vy = clamp((g.ty - wy) * 12, -2500, 2500); b.w *= 0.8;
     }
     const vmax = CFG.vmax * this.U;
+    let mv = 0;
     for (const b of B) {
-      const sp = Math.hypot(b.vx, b.vy); if (sp > vmax) { b.vx *= vmax / sp; b.vy *= vmax / sp; }
-      b.w = clamp(b.w, -20, 20);
-      b.x += b.vx * dt; b.y += b.vy * dt; b.th += b.w * dt;
-      b.c = Math.cos(b.th); b.s = Math.sin(b.th);
+      const sp = Math.hypot(b.vx, b.vy); if (sp > vmax) { b.vx *= vmax / sp; b.vy *= vmax / sp; } b.w = clamp(b.w, -20, 20);
+      if (b.grab || b.sleep) { b.dvx = b.dvy = b.dw = 0; }            // held: moves exactly as the finger says
+      else { b.dvx = b.vx - b.pvx; b.dvy = b.vy - b.pvy; b.dw = b.w - b.pw; b.vx = b.pvx; b.vy = b.pvy; b.w = b.pw; }   // forces get added inside the sub-steps
+      if (!b.sleep) mv = Math.max(mv, (Math.hypot(b.vx + b.dvx, b.vy + b.dvy) + Math.abs(b.w + b.dw) * b.R) * dt);
     }
-    for (let it = 0; it < 3; it++) {
-      for (const b of B) this.bodyWallContacts(b);
-      for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
-        const A = B[i], C = B[j];
-        if (Math.hypot(A.x - C.x, A.y - C.y) > A.R + C.R) continue;
-        this.bodyPair(A, C); this.bodyPair(C, A);
-      }
-      for (const bb of this.bombs) if (!bb.dead && !bb.held) for (const b of B) this.bombBody(bb, b);
+    const nOut = Math.min(4, Math.ceil(mv / 7) || 1), odt = dt / nOut;   // fast throws: re-check contacts more often, so walls are always seen in time
+    if (nOut > 1) for (const b of B) { b.dvx /= nOut; b.dvy /= nOut; b.dw /= nOut; }
+    for (let q = 0; q < nOut; q++) {
+      for (const b of B) { b.c = Math.cos(b.th); b.s = Math.sin(b.th); }
+      this.solveBodiesSoft(this.bodyContacts(odt), odt, CFG.physSub | 0 || 1);
+    }
+    for (let it = 0; it < 2; it++) for (const bb of this.bombs) if (!bb.dead && !bb.held) for (const b of B) this.bombBody(bb, b);
+    const sl = 5 * this.U;
+    for (const b of B) {                       // still for half a second (and dry): sleep until something touches it
+      if (b.sleep) continue;
+      if (b.grab || b.wet || this.noSleep || !CFG.physSleep || Math.hypot(b.vx, b.vy) + Math.abs(b.w) * b.R > sl) { b.sleepT = 0; continue; }
+      b.sleepT = (b.sleepT || 0) + dt;
+      if (b.sleepT > CFG.physSleepTime) { b.sleep = true; b.vx = b.vy = b.w = 0; b.slX = b.x; b.slY = b.y; b.slT = b.th; }
     }
     this.pushFromBodies();
   }
@@ -2870,9 +3073,12 @@ class World {
           jx -= dvx * m; jy -= dvy * m; jt -= (rx * dvy - ry * dvx) * m;
         }
       }
+      if (b.sleep) {                              // a sleeping object ignores light drops & sand; a real splash wakes it
+        if (Math.hypot(jx, jy) * b.invM > 12 * this.U || Math.abs(jt * b.invI) > 0.2 || Math.hypot(cx, cy) > 0.6) this.wakeBody(b); else continue;
+      }
       if (!b.grab) {
         b.vx += jx * b.invM; b.vy += jy * b.invM; b.w += jt * b.invI;
-        const cl = Math.hypot(cx, cy), lim = 1.5;
+        const cl = Math.hypot(cx, cy), lim = 0.8;
         if (cl > lim) { cx *= lim / cl; cy *= lim / cl; }
         b.x += cx; b.y += cy;
       }
@@ -3104,7 +3310,7 @@ class World {
         continue;
       }
       if (t === 4 && CFG.rWaterLavaSand && near(denW) > rest * 0.2 && Math.random() < 1.6 * dt) {   // water cools the lava: black sand, a hiss of steam & smoke
-        pt[i] = 3; pl[i] = 2; this.lavaN--; this.sandN++; steamSrc[c] = 1; smokeSrc[c] = Math.max(smokeSrc[c], 0.6); this.hot = true; this.fxLinger = 3; boiled++;
+        pt[i] = 3; pl[i] = 2; this.lavaN--; this.sandN++; steamSrc[c] = Math.max(steamSrc[c], 0.4); smokeSrc[c] = Math.max(smokeSrc[c], 0.2); this.hot = true; this.fxLinger = 3; boiled++;
         continue;
       }
       if (t === 4 && CFG.lavaStone && ((near(denW) > rest * 0.2 && (pl[i] += dt) > 1.5 && Math.random() < 0.16 * dt) || (this.sdfAt(px[i], py[i]) < this.r * 2.2 && Math.abs(this.vx[i]) + Math.abs(this.vy[i]) < 15 * this.U && Math.random() < 0.3 * dt))) { pl[i] = -1; steamSrc[c] = 1; }
@@ -3861,6 +4067,8 @@ class World {
   stepPistons(dt) {
     const U = this.U;
     for (const p of this.pistons) {
+      { const G = this.pistonGeom(p), hx = p.ax + G.ux * (G.base + (G.L - G.base) * p.e), hy = p.ay + G.uy * (G.base + (G.L - G.base) * p.e), tx = -G.uy, ty = G.ux, g = Math.min(1, 12 * dt);
+        for (const o of this.bodies) { if (o.grab || Math.hypot(o.x - hx, o.y - hy) > o.R + G.half + 4 * U) continue; const vt = o.vx * tx + o.vy * ty; o.vx -= tx * vt * g; o.vy -= ty * vt * g; o.w *= 1 - g; } }   // grip: no sliding off the platform
       if (Math.abs(p.e - p.target) < 1e-4) { p.e = p.target; p.moving = false; continue; }
       if (!p.moving) { p.moving = true; sfx('piston'); }
       const G = this.pistonGeom(p), old = p.e;
@@ -4057,7 +4265,12 @@ class World {
       const cell = this.cellOf(d.x, d.y);
       if (d.type === 'battery') d.out = d.on;
       else if (d.type === 'blinker') { d.bt = ((d.bt || 0) + dt) % 1; d.out = d.on && d.bt < 0.5 ? 1 : 0; }   // on-off-on-off
-      else if (d.type === 'light') { d.litT = Math.max(0, (d.litT || 0) - dt); d.out = d.litT > 0 ? 1 : 0; }
+      else if (d.type === 'light') { d.litT = Math.max(0, (d.litT || 0) - dt);   // light eye: a laser on it, or a lit bulb it can see
+        let lit = d.litT > 0;
+        if (!lit) for (const L of this.devs) { if (L.type !== 'bulb' || !L.pow) continue; const dx = L.x - d.x, dy = L.y - d.y, dd = Math.hypot(dx, dy); if (dd > 320 * U) continue;
+          let clear = true; for (let s = this.devR() * 1.2; s < dd - this.devR(); s += 3) { const x = d.x + dx * s / dd, y = d.y + dy * s / dd; if (this.wall[(y | 0) * this.MW + (x | 0)]) { clear = false; break; } }
+          if (clear) { lit = true; break; } }
+        d.out = (d.dark ? !lit : lit) ? 1 : 0; }
       else if (d.type === 'radar') {                 // radar: something moving inside its 90° view
         const F = this.devFrame(d), R = d.range || 80 * U, cos45 = 0.7071, mv = 25 * U;
         const seen = (x, y, vx, vy) => { const ex = x - d.x, ey = y - d.y, L = Math.hypot(ex, ey); return L > 1 && L < R && (ex * F.vx + ey * F.vy) / L > cos45 && Math.hypot(vx, vy) > mv; };
@@ -4401,7 +4614,7 @@ class World {
     return true;
   }
   pinRope(r) {                                     // points drawn over a bomb or a vehicle stick to it (the fire reaches it there)
-    const n = r.st.length, p = r.pts, rb = this.bombR() * 1.3, K = OBJK(); r.pins = [];
+    const n = r.st.length, p = r.pts, rb = this.bombR() * 1.9, K = OBJK(); r.pins = [];   // (big enough to include the knob on top)
     for (let k = 0; k < n; k++) { const x = p[2 * k], y = p[2 * k + 1];
       const b = this.bombs.find(o => !o.dead && Math.hypot(o.x - x, o.y - y) < rb); if (b) { r.pins.push([k, b, x - b.x, y - b.y]); continue; }
       const c = this.cannons.find(o => !o.dead && Math.hypot(o.x - x, o.y - y) < CANNON_R * (o.sc || 1) * this.U * K); if (c) r.pins.push([k, c, x - c.x, y - c.y]); }
@@ -4492,8 +4705,12 @@ class World {
     this.stepFood(dt);
     for (const b of this.bodies) {                 // coal lumps: catch fire from heat, burn for ever, water puts them out
       if (!b.coal) continue;
-      const c = this.cellOf(b.x, b.y), wet = this.density[c] > this.restDensity * 0.4;
-      if (wet) { if (b.lit) { b.lit = false; this.steamSrc[c] = 1; } continue; }
+      const c = this.cellOf(b.x, b.y); let wet = this.density[c] > this.restDensity * 0.4, wc = c;
+      if (!wet) { const bnd = b.bnd, h7 = this.h * 0.7, step = Math.max(2, ((bnd.length / 2 / 16) | 0) * 2);   // water touching the lump anywhere puts it out (like wood) - it keeps its shape
+        for (let k = 0; k < bnd.length && !wet; k += step) { const lx = bnd[k], ly = bnd[k + 1], l = Math.hypot(lx, ly) || 1, ox = lx + lx / l * h7, oy = ly + ly / l * h7;
+          const q = this.cellOf(b.x + ox * b.c - oy * b.s, b.y + ox * b.s + oy * b.c); if (this.denW[q] > this.restDensity * 0.25 || this.smother[q]) { wet = true; wc = q; } } }
+      if (wet) { if (b.lit) { b.lit = false; this.steamSrc[wc] = 1; this.steamSrc[c] = 1; } b.wetT = 1; continue; }
+      if (b.wetT > 0) { b.wetT -= dt; continue; }        // just doused: stays out for a moment
       if (!b.lit) { let hm = 0; for (let k = 0; k < 6; k++) { const a = k * 1.047; hm = Math.max(hm, this.heat[this.cellOf(b.x + Math.cos(a) * b.R, b.y + Math.sin(a) * b.R)]); } if (hm > 0.45) b.lit = true; continue; }
       this.stampHeat(b.x, b.y, b.R * 0.9, 1.0, 1); this.hot = true;
       if (Math.random() < 6 * dt) this.spawnEmber(b.x + (Math.random() - 0.5) * b.R, b.y + (Math.random() - 0.5) * b.R, (Math.random() - 0.5) * 30 * this.U, this.upY * 40 * this.U, 0.5 + Math.random() * 0.5, 0);
@@ -4667,6 +4884,7 @@ void main(){
   vec2 g = vec2(A(vT + vec2(e.x, 0.0)) - A(vT - vec2(e.x, 0.0)), A(vT + vec2(0.0, e.y)) - A(vT - vec2(0.0, e.y)));
   float lit = dot(-g, uL);                                                  // outward normal = -alpha gradient
   o = vec4(min(c.rgb * (1.0 + 0.55 * lit) + max(lit, 0.0) * 0.08 * c.a, vec3(c.a)), c.a);
+  if (uMode < -0.5) o.rgb = mix(o.rgb, vec3(0.25, 0.55, 1.0) * c.a, 0.45);   // debug: sleeping object
 }`;
 const FS_SPRITE = `#version 300 es
 precision mediump float;
@@ -5265,6 +5483,7 @@ class Renderer {
       gl.uniform2f(this.uBd.uTexel, 1 / b.TW, 1 / b.TH);
       if (look) gl.uniform2f(this.uBd.uL, LIGHT_X * c + LIGHT_Y * s, -LIGHT_X * s + LIGHT_Y * c);   // light in the object's own frame
       else gl.uniform2f(this.uBd.uL, 0, 0);
+      gl.uniform1f(this.uBd.uMode, CFG.physShowSleep && b.sleep ? -1 : 0);
       quad(b, 0, 0);
     }
     gl.disable(gl.BLEND);
@@ -5512,10 +5731,10 @@ function drawOverlayScene(time) {
   for (const p of world.pipes) drawPipe(p);
   for (const r of world.ropes) drawRope(r.pts, r.st, time);
   for (const r of drawingRopes) drawRope(r, null, time);
-  for (const o of drawingBoxes) {                 // crate under the finger, placed on release
-    const S = [16, 24, 34][tool.objSize] * world.U * CFG.objScale / 50;
+  for (const o of drawingBoxes) {                 // crate under the finger (or the rectangle being drawn), placed on release
+    const S = [16, 24, 34][tool.objSize] * world.U * CFG.objScale / 50, R = o.rect || [o.x - S / 2, o.y - S / 2, o.x + S / 2, o.y + S / 2];
     octx.save(); octx.globalAlpha = 0.6; octx.fillStyle = o.stone ? '#80838e' : '#9a6a3a'; octx.strokeStyle = '#2a2e36'; octx.lineWidth = 1.5;
-    octx.fillRect(o.x - S / 2, o.y - S / 2, S, S); octx.strokeRect(o.x - S / 2, o.y - S / 2, S, S); octx.restore();
+    octx.fillRect(R[0], R[1], R[2] - R[0], R[3] - R[1]); octx.strokeRect(R[0], R[1], R[2] - R[0], R[3] - R[1]); octx.restore();
   }
   for (const o of drawingObjs) {
     octx.save(); octx.lineCap = 'round'; octx.lineJoin = 'round'; octx.lineWidth = o.rad * 2;
@@ -5595,7 +5814,7 @@ function drawOverlayScene(time) {
   for (const g of world.gates) drawGate(g);
   for (const l of drawingGates) drawGatePreview(l);
   for (const l of drawingStraight) { octx.save(); octx.lineCap = 'round'; octx.setLineDash([6 * world.U, 4 * world.U]); octx.lineWidth = Math.max(2, l.w); octx.strokeStyle = 'rgba(60,64,76,.55)'; octx.beginPath(); octx.moveTo(l.ax, l.ay); octx.lineTo(l.bx, l.by); octx.stroke(); octx.restore(); }
-  for (const st of pointers.values()) if (st.obj && !st.decided && performance.now() - st.tDown > 450) {   // object: held still = a faint circle (a straight piece comes next)
+  for (const st of pointers.values()) if (false) {   // object: held still = a faint circle (a straight piece comes next)
     octx.save(); octx.fillStyle = 'rgba(60,64,76,.3)'; octx.beginPath(); octx.arc(st.start.x, st.start.y, st.obj.rad, 0, 7); octx.fill(); octx.setLineDash([4 * world.U, 4 * world.U]); octx.strokeStyle = 'rgba(40,48,74,.6)'; octx.lineWidth = 1.2; octx.stroke(); octx.restore();
   } else if (st.obj && st.straight && st.obj.pts.length >= 4) { const q = st.obj.pts;   // ... and the straight piece as a dashed line
     octx.save(); octx.setLineDash([6 * world.U, 4 * world.U]); octx.strokeStyle = 'rgba(40,48,74,.7)'; octx.lineWidth = 1.5; octx.lineCap = 'round'; octx.beginPath(); octx.moveTo(q[0], q[1]); octx.lineTo(q[2], q[3]); octx.stroke(); octx.restore(); }
@@ -5604,7 +5823,7 @@ function drawOverlayScene(time) {
     const faint = E.wall ? 'rgba(60,64,76,.38)' : 'rgba(240,236,226,.5)';
     if (E.line) { octx.strokeStyle = faint; octx.lineWidth = 2 * r; octx.beginPath(); octx.moveTo(E.line.ax, E.line.ay); octx.lineTo(E.line.bx, E.line.by); octx.stroke();
       octx.setLineDash([4 * world.U, 4 * world.U]); octx.strokeStyle = 'rgba(40,48,74,.6)'; octx.lineWidth = 1.2; for (const q of [[E.line.ax, E.line.ay], [E.line.bx, E.line.by]]) { octx.beginPath(); octx.arc(q[0], q[1], r, 0, 7); octx.stroke(); } }
-    else if (!E.decided && performance.now() - st.tDown > 450) { octx.fillStyle = faint; octx.beginPath(); octx.arc(st.start.x, st.start.y, r, 0, 7); octx.fill(); octx.setLineDash([4 * world.U, 4 * world.U]); octx.strokeStyle = 'rgba(40,48,74,.6)'; octx.lineWidth = 1.2; octx.stroke(); }
+    else if (false) { octx.fillStyle = faint; octx.beginPath(); octx.arc(st.start.x, st.start.y, r, 0, 7); octx.fill(); octx.setLineDash([4 * world.U, 4 * world.U]); octx.strokeStyle = 'rgba(40,48,74,.6)'; octx.lineWidth = 1.2; octx.stroke(); }
     octx.restore();
   }
   for (const l of drawingChains) drawChainPreview(l);
@@ -6214,7 +6433,7 @@ const ELEC_CHIPS = [
   [EB('<path d="M16 10v9" stroke="#ff5a4a" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="20" r="3.4" fill="#ff5a4a"/>'), 'Heat', 3],
   [EB('<path d="M16 9c-3 4-5 6-5 9a5 5 0 0 0 10 0c0-3-2-5-5-9z" fill="#3fa9ff"/>'), 'Water', 4],
   [EB('<rect x="7" y="4" width="18" height="4" rx="1" fill="#ffd23f" stroke="#1f2430" stroke-width="1.4"/><path d="M16 13v6M13 16l3 3 3-3" stroke="#fff" stroke-width="2" fill="none"/>'), 'Press', 5],
-  [EB('<circle cx="16" cy="16" r="5" fill="#1f2430" stroke="#ff5a4a" stroke-width="2"/><path d="M3 16h7" stroke="#ff2a2a" stroke-width="2"/>'), 'Beam', 17],
+  [EB('<circle cx="16" cy="16" r="5" fill="#1f2430" stroke="#ff5a4a" stroke-width="2"/><path d="M3 16h7" stroke="#ff2a2a" stroke-width="2"/>'), 'Eye', 17],
   [EB('<path d="M16 3c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#ff8a1a"/><rect x="13" y="13" width="6" height="8" fill="#8b95a5"/>'), 'Burner', 6],
   [SI('<circle cx="16" cy="13" r="8" fill="#ffe680" stroke="#28304a" stroke-width="2"/><rect x="12" y="20" width="8" height="7" rx="1" fill="#8b95a5" stroke="#28304a" stroke-width="1.6"/><path d="M13 14l3 3 3-3" stroke="#c99a3a" stroke-width="1.4" fill="none"/>'), 'Light', 9],
   [SI('<path d="M8 24h16v-8a8 8 0 0 0-16 0z" fill="#ff4a3a" stroke="#28304a" stroke-width="2"/><rect x="6" y="24" width="20" height="4" rx="1" fill="#3a3f4c"/><path d="M3 10l3 2M29 10l-3 2M16 3v3" stroke="#ffd23f" stroke-width="2"/>'), 'Alarm', 18],
@@ -6255,11 +6474,11 @@ const CHAIN_CHIPS = [
   [SI('<g fill="none" stroke-width="3.2"><ellipse cx="10" cy="11" rx="6" ry="3.6" transform="rotate(-40 10 11)" stroke="#4d545e"/><ellipse cx="17" cy="17" rx="6" ry="2" transform="rotate(-40 17 17)" stroke="#8b95a5"/><ellipse cx="23" cy="23" rx="6" ry="3.6" transform="rotate(-40 23 23)" stroke="#4d545e"/></g>'), 'Steel', 1],
 ];
 const OBJ_CHIPS = [
-  ['block', 'Block', 1, 'Tap to drop a stone block – it sinks'],
-  ['crate', 'Crate', 0, 'Tap to drop a wooden crate – it floats'],
+  ['block', 'Block', 1, 'Tap to drop a stone block · drag to draw any rectangle – it sinks'],
+  ['crate', 'Crate', 0, 'Tap to drop a wooden crate · drag to draw any rectangle – it floats'],
   ['coal', 'Coal', 7, 'Tap to drop a lump of coal – set it on fire and it burns for ever (water puts it out)'],
-  ['stoneDraw', 'Stone', 3, 'Paint a stone thing (S/M/L) or draw a loop (Lasso) – it falls and sinks'],
-  ['woodDraw', 'Wood', 2, 'Paint a wooden thing (S/M/L) or draw a loop (Lasso) – wood floats'],
+  ['stoneDraw', 'Stone', 3, 'Paint a stone thing (S/M/L) or draw a loop (Lasso) · hold still at the end = clean square / circle – it sinks'],
+  ['woodDraw', 'Wood', 2, 'Paint a wooden thing (S/M/L) or draw a loop (Lasso) · hold still at the end = clean square / circle – wood floats'],
   ['cut', 'Cut', 4, 'Draw a loop around walls to cut them out as an object ✂️'],
   ['chainS', 'Stone chain', 8, 'Draw a stone chain – hang things on it'],
   ['chainW', 'Wood chain', 9, 'Draw a wooden chain – hang things on it'],
@@ -6338,14 +6557,26 @@ function findNear(list, p, R) {
 function mineCable(c) {                          // multiplayer: a friend's cable can't be picked up, moved, cut or deleted
   return !(NET.role === 'host' && NET.players.length > 1) || (c.owner || 0) === (hintSink ? hintSink.n : 0);
 }
-function axisLock(s0, p) { return Math.abs(p.x - s0.x) >= Math.abs(p.y - s0.y) ? { ...p, y: s0.y } : { ...p, x: s0.x }; }   // straight lines: only horizontal or vertical
+function axisLock(s0, p) {                           // straight lines: snap to horizontal / vertical only when close to it (within 8°)
+  const dx = p.x - s0.x, dy = p.y - s0.y, a = Math.abs(Math.atan2(dy, dx)) * 180 / Math.PI, lim = clamp(800 / (Math.hypot(dx, dy) / world.U + 1), 2, 10);   // short lines snap from ~10°, long ones only from ~2°
+  if (Math.min(a, 180 - a) < lim) return { ...p, y: s0.y };
+  if (Math.abs(a - 90) < lim) return { ...p, x: s0.x };
+  return p;
+}
+function defaultLen(L, up) {                       // a tap without dragging: a gate / belt / pump goes 100 px to the right, a piston 100 px up
+  const d = 100 * world.U, ux = up ? world.upX : -world.upY, uy = up ? world.upY : world.upX;
+  L.bx = clamp(L.ax + ux * d, 4, world.MW - 4); L.by = clamp(L.ay + uy * d, 4, world.MH - 4);
+}
 function freeDevSpot(x, y, self) {                     // the nearest spot where a new device does not overlap another one
   const R = world.devR(), ax = -world.upY, ay = world.upX, vx = world.upX, vy = world.upY;
-  const clear = (px, py) => world.devs.every(d => d === self || Math.abs((d.x - px) * ax + (d.y - py) * ay) > 2.3 * R || Math.abs((d.x - px) * vx + (d.y - py) * vy) > 1.9 * R);
+  const VG = 1.6 * R + 2;   // boxes are 1.6 R tall: one above another may come within 2 px
+  const clear = (px, py) => world.devs.every(d => d === self || Math.abs((d.x - px) * ax + (d.y - py) * ay) > 2.3 * R || Math.abs((d.x - px) * vx + (d.y - py) * vy) > VG - 0.5);
   if (clear(x, y)) return { x, y };
+  { const D = world.devs.filter(d => d !== self).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];   // the device it would sit on: the free slot right next to it, closest to the finger
+    if (D) { let bs = null, bdd = 1e9; for (const [sa, sv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const px = D.x + ax * sa * 2.35 * R + vx * sv * VG, py = D.y + ay * sa * 2.35 * R + vy * sv * VG, dd = Math.hypot(px - x, py - y); if (dd < bdd && clear(px, py)) { bdd = dd; bs = { x: px, y: py }; } } if (bs) return bs; } }
   let best = null, bd = 1e9;
   for (let k = 1; k <= 6; k++) for (const [sa, sv] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-    const px = x + (ax * sa * 2.35 + vx * sv * 1.95) * R * k * 0.5, py = y + (ay * sa * 2.35 + vy * sv * 1.95) * R * k * 0.5, dd = Math.hypot(px - x, py - y);
+    const px = x + (ax * sa * 2.35 * R + vx * sv * VG) * k * 0.5, py = y + (ay * sa * 2.35 * R + vy * sv * VG) * k * 0.5, dd = Math.hypot(px - x, py - y);
     if (dd < bd && clear(px, py)) { bd = dd; best = { x: px, y: py }; }
   }
   return best || { x, y };
@@ -6397,10 +6628,12 @@ function pipeKnobAt(p) {                         // the turning handle of a tap 
   return world.pipes.find(o => Math.hypot(o.x - Math.cos(o.a) * KL - p.x, o.y - Math.sin(o.a) * KL - p.y) < 7 * U * K) || null;
 }
 function snapDev(d) {                             // released near another device: slid so the closest pair of sockets lines up
-  const R = world.devR(); let best = null, bd = 1.6 * R;
+  const R = world.devR(); let best = null, bd = 1.6 * R, linkedBest = false;
+  const isP = (h, o, k) => h && h.t === 'port' && h.kind === 'dev' && h.o === o && h.k === k, linked = (i, o, j) => world.cables.some(c => (isP(c.hook[0], d, i) && isP(c.hook[1], o, j)) || (isP(c.hook[0], o, j) && isP(c.hook[1], d, i)));
   for (const o of world.devs) { if (o === d || Math.hypot(o.x - d.x, o.y - d.y) > 4.5 * R) continue;
     const mine = world.portsOf('dev', d), theirs = world.portsOf('dev', o);
-    for (const a of mine) for (const b of theirs) { const dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (dd < bd && dd > 0.3) { bd = dd; best = [b[0] - a[0], b[1] - a[1]]; } } }
+    mine.forEach((a, i) => theirs.forEach((b, j) => { const dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (dd > 1.6 * R) return; const L = linked(i, o, j);   // the pair already wired while dragging comes first
+      if ((L && !linkedBest) || (L === linkedBest && dd < bd)) { bd = dd; linkedBest = L; best = dd > 0.3 ? [b[0] - a[0], b[1] - a[1]] : null; } })); }
   if (best) world.moveDev(d, d.x + best[0], d.y + best[1]);
 }
 function joinAligned(d) {                          // released with sockets right on top of each other: always joined (also next to other cables)
@@ -6408,7 +6641,7 @@ function joinAligned(d) {                          // released with sockets righ
   const mine = world.portsOf('dev', d);
   for (const o of world.devs) { if (o === d) continue; const theirs = world.portsOf('dev', o);
     mine.forEach((a, i) => theirs.forEach((b, j) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.6) return;
-      if (world.cables.some(c => (isP(c.hook[0], d, i) && isP(c.hook[1], o, j)) || (isP(c.hook[0], o, j) && isP(c.hook[1], d, i)))) return;
+      if (world.cables.some(c => (isP(c.hook[0], d, i) && c.hook[1] && c.hook[1].o === o) || (isP(c.hook[1], d, i) && c.hook[0] && c.hook[0].o === o))) return;   // (this socket is already wired to that device)
       const c = world.makeCable([a[0], a[1], a[0] + 0.01, a[1]], [{ t: 'port', kind: 'dev', o: d, k: i }, { t: 'port', kind: 'dev', o, k: j }]); c.L = 0.2 * world.U; c.owner = hintSink ? hintSink.n : 0; world.cables.push(c); })); }
 }
 function autoConnect(d) {                        // a device whose socket touches a neighbour's socket (placed or dragged there): slid so the two sockets meet, then joined
@@ -6524,13 +6757,22 @@ function eraseThingAt(p) {
 function wallSegment(st, a, b) {
   const s = st.stroke, rad = s.rN * world.MW;
   let box;
+  if (st.undo) { const W = world, MW = W.MW, r = (s.mode === 'tube' ? tubeRadii(rad, W.U)[0] + 8 : rad + 3), hol = W.hollow;   // keep the old pixels (undo for 'hold = straight line')
+    const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x) - r)), x1 = Math.min(MW - 1, Math.ceil(Math.max(a.x, b.x) + r)), y0 = Math.max(0, Math.floor(Math.min(a.y, b.y) - r)), y1 = Math.min(W.MH - 1, Math.ceil(Math.max(a.y, b.y) + r));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * MW + x; if (!st.undo.has(i)) st.undo.set(i, W.wall[i] + W.mat[i] * 2 + W.burnt[i] * 32 + (hol && hol[i] ? 64 : 0)); } }
   if (s.mode === 'tube') {                       // pipe: outer wall, then the hollow inside (also through the previous bit)
     const MW = world.MW, MH = world.MH, f = world.frame, [ro, ri] = tubeRadii(rad, world.U);
+    if (!st.prevSeg && s.oS === undefined) { const i0 = (a.y | 0) * MW + (a.x | 0), hol = world.hollow && world.hollow[i0];   // where the pipe starts: open space / inside another pipe / inside a solid wall
+      if (hol) s.inS = 1; s.oS = 1;
+      if (!hol && world.wall[i0]) { const c = tubeStartCon(world, a.x, a.y, ro - ri + 3); if (c) s.sCon = [c[0] / MW, c[1] / MH]; } }   // the start is always open · started on another pipe's wall: joins it (no cutting through its far side)
     box = applyStroke(world, MW, MH, a.x, a.y, b.x, b.y, ro, 'tubeWall', f);
-    const L = Math.hypot(b.x - a.x, b.y - a.y), ext = ro - ri + 1.5, ux = L > 0 ? (b.x - a.x) / L : 0, uy = L > 0 ? (b.y - a.y) / L : 0;
-    const first = !st.prevSeg && L > 0;           // pipe ends stay open: the hollow runs out through the end caps
+    const L = Math.hypot(b.x - a.x, b.y - a.y), ext = Math.sqrt(Math.max(0, ro * ro - ri * ri)) + 1.5, ux = L > 0 ? (b.x - a.x) / L : 0, uy = L > 0 ? (b.y - a.y) / L : 0;   // (an open end: the hollow reaches just to the edge of the pipe's own round end - never further)
+    const inside = !st.prevSeg && L > 0 && !!s.inS;   // started inside another pipe: the hollow begins a bit ahead, nothing pokes back into the far wall
+    const first = !st.prevSeg && L > 0 && !inside && !s.sCon;
+    if (!st.prevSeg && s.sCon) applyStroke(world, MW, MH, a.x, a.y, s.sCon[0] * MW, s.sCon[1] * MH, ri, 'tubeHole', f);   // (started inside a solid wall: the start stays closed)   // (remembered on the stroke: also when the pipe is drawn again)   // pipe ends stay open: the hollow runs out through the end caps (not when it starts inside another pipe)
     if (st.prevSeg) applyStroke(world, MW, MH, st.prevSeg.x, st.prevSeg.y, a.x, a.y, ri, 'tubeHole', f);
-    if (L > 0) applyStroke(world, MW, MH, a.x - (first ? ux * ext : 0), a.y - (first ? uy * ext : 0), b.x, b.y, ri, 'tubeHole', f);   // (the far end opens when the finger lifts - pushing it ahead cut through the wall at sharp bends)
+    const sh = inside ? Math.min(ri * 0.5, L) : 0;
+    if (L > 0) applyStroke(world, MW, MH, a.x - (first ? ux * ext : 0) + ux * sh, a.y - (first ? uy * ext : 0) + uy * sh, b.x, b.y, ri, 'tubeHole', f);   // (the far end opens when the finger lifts - pushing it ahead cut through the wall at sharp bends)
     st.prevSeg = { x: a.x, y: a.y };
     if (st.prevSeg.x === b.x && st.prevSeg.y === b.y) st.prevSeg = null;
     const r = ro + 2; box = [Math.min(a.x, b.x) - r, Math.min(a.y, b.y) - r, Math.max(a.x, b.x) + r, Math.max(a.y, b.y) + r].map(v => Math.round(v));
@@ -6549,7 +6791,7 @@ function texMaterial(X, Y, t, i, j, out) { (t === 2 ? woodRGB : stoneRGB)(X / BG
 function texBox(W, H) {
   return (X, Y, t, i, j, out) => {
     texMaterial(X, Y, t, i, j, out);
-    const e = Math.max(1, Math.round(W * 0.12)), edge = i < e || j < e || i >= W - e || j >= H - e;
+    const e = Math.max(1, Math.round(Math.min(W, H) * 0.12)), edge = i < e || j < e || i >= W - e || j >= H - e;
     let k = 1;
     if (t === 2) { if (edge || Math.abs(i - j * W / H) < e * 0.7) k = 0.62; }
     else { if (edge) k = 0.68; else if (i < e * 2 || j < e * 2) k = 1.12; }
@@ -6572,6 +6814,125 @@ function scaleBody(b, k) {                     // resample an object's pixels to
   if (!buildBodyProps(b)) { Object.assign(b, old); buildBodyProps(b); return false; }
   b.n0 = Math.round((b.n0 || b.n) * k * k);
   return true;
+}
+function undoStroke(U) {                           // put the pixels of a freehand stroke back as they were
+  if (!U || !U.size) return; const W = world, MW = W.MW, hol = W.hollow; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  for (const [i, v] of U) { W.wall[i] = v & 1; W.mat[i] = (v >> 1) & 15; W.burnt[i] = (v >> 5) & 1; if (hol) hol[i] = (v >> 6) & 1; const x = i % MW, y = (i / MW) | 0; if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+  U.clear(); const box = [x0 - 1, y0 - 1, x1 + 2, y1 + 2]; W.refreshWalls(box); renderBG(box[0], box[1], box[2], box[3]);
+}
+function fitShape(P) {                          // a hand-drawn loop -> triangle / rectangle / square / ellipse / circle (or null)
+  const n = P.length >> 1; if (n < 8) return null;
+  const pts = []; for (let k = 0; k < n; k++) pts.push([P[2 * k], P[2 * k + 1]]);
+  const s0 = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const q of s0) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let k = s0.length - 1; k >= 0; k--) { const q = s0[k]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  let H = lo.slice(0, -1).concat(up.slice(0, -1)); if (H.length < 3) return null;
+  const area = Q => { let a = 0; for (let k = 0; k < Q.length; k++) { const j = (k + 1) % Q.length; a += Q[k][0] * Q[j][1] - Q[j][0] * Q[k][1]; } return Math.abs(a) / 2; };
+  const Ah = area(H), Ap = area(pts); if (Ah < 20 || Ap / Ah < 0.75) return null;   // tiny, or clearly not convex (a star, a C...)
+  if (H.length > 36) { const S = []; for (let k = 0; k < 36; k++) S.push(H[Math.floor(k * H.length / 36)]); H = S; }
+  const m = H.length, tA = (a, b, c) => Math.abs(cr(a, b, c)) / 2;
+  let tri = null, tb = 0;                         // biggest triangle inside the outline
+  for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) for (let k = j + 1; k < m; k++) { const t = tA(H[i], H[j], H[k]); if (t > tb) { tb = t; tri = [H[i], H[j], H[k]]; } }
+  let qb = 0;                                     // biggest four-corner shape inside it
+  for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) for (let k = j + 1; k < m; k++) { const t1 = tA(H[i], H[j], H[k]); for (let l = k + 1; l < m; l++) { const t = t1 + tA(H[i], H[k], H[l]); if (t > qb) qb = t; } }
+  const rT = tb / Ah, rQ = qb / Ah, out = [];
+  const snapAng = a => { const q = Math.round(a / (Math.PI / 2)) * (Math.PI / 2); return Math.abs(a - q) < 0.14 ? q : a; };   // nearly straight: straight
+  if (rT > 0.72 && rQ - rT < 0.12) {             // TRIANGLE: a fourth corner adds (almost) nothing: its three corners (a side nearly level: level)
+    let [A, B, C] = tri; const cx = (A[0] + B[0] + C[0]) / 3, cy = (A[1] + B[1] + C[1]) / 3;
+    const L = [Math.hypot(B[0] - A[0], B[1] - A[1]), Math.hypot(C[0] - B[0], C[1] - B[1]), Math.hypot(A[0] - C[0], A[1] - C[1])];
+    if (Math.max(...L) / Math.min(...L) < 1.15) {  // nearly equal sides: equal
+      const R = (L[0] + L[1] + L[2]) / 3 / Math.sqrt(3), a0 = Math.atan2(A[1] - cy, A[0] - cx);
+      A = [cx + R * Math.cos(a0), cy + R * Math.sin(a0)]; B = [cx + R * Math.cos(a0 + 2.0944), cy + R * Math.sin(a0 + 2.0944)]; C = [cx + R * Math.cos(a0 + 4.1888), cy + R * Math.sin(a0 + 4.1888)];
+    }
+    const V = [A, B, C]; let rot = 0, bd = 1;
+    for (let k = 0; k < 3; k++) { const p = V[k], q = V[(k + 1) % 3], a = Math.atan2(q[1] - p[1], q[0] - p[0]), d = snapAng(a) - a; if (d && Math.abs(d) < bd) { bd = Math.abs(d); rot = d; } }
+    const cs = Math.cos(rot), sn = Math.sin(rot), Vr = V.map(p => [cx + (p[0] - cx) * cs - (p[1] - cy) * sn, cy + (p[0] - cx) * sn + (p[1] - cy) * cs]);
+    for (let k = 0; k < 3; k++) { const p = Vr[k], q = Vr[(k + 1) % 3]; for (let t = 0; t < 5; t++) out.push(p[0] + (q[0] - p[0]) * t / 5, p[1] + (q[1] - p[1]) * t / 5); }
+    return { pts: out, name: 'Triangle' };
+  }
+  let best = null;                                // the smallest box around it (one side along an outline edge)
+  for (let k = 0; k < m; k++) {
+    const a = H[k], b = H[(k + 1) % m], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-6) continue;
+    const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L; let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+    for (const q of H) { const u = q[0] * ux + q[1] * uy, v = -q[0] * uy + q[1] * ux; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+    const ar = (u1 - u0) * (v1 - v0); if (!best || ar < best.ar) best = { ar, ux, uy, u0, u1, v0, v1 };
+  }
+  if (!best) return null;
+  const rB = Ah / best.ar;                        // fills its box: rectangle ~1, ellipse ~0.79 (pi/4)
+  if (rQ > 0.84 || rB > 0.87) {                   // RECTANGLE (rounded corners too)
+    const w0 = best.u1 - best.u0, h0 = best.v1 - best.v0, cu = (best.u0 + best.u1) / 2, cv = (best.v0 + best.v1) / 2;
+    const cx = cu * best.ux - cv * best.uy, cy = cu * best.uy + cv * best.ux, asp = Math.max(w0, h0) / Math.min(w0, h0);
+    const k0 = Math.sqrt(Ah / (w0 * h0));         // hand-drawn corners are round: shrink the box a little so the area matches
+    let w = w0 * k0, h = h0 * k0; if (asp < 1.2) w = h = (w + h) / 2;
+    const ang = snapAng(Math.atan2(best.uy, best.ux)), ux = Math.cos(ang), uy = Math.sin(ang), P2 = (u, v) => out.push(cx + u * ux - v * uy, cy + u * uy + v * ux);
+    const C = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];   // corners, with points along the sides (a proper loop)
+    for (let k = 0; k < 4; k++) { const A0 = C[k], B0 = C[(k + 1) % 4]; for (let t = 0; t < 4; t++) P2(A0[0] + (B0[0] - A0[0]) * t / 4, A0[1] + (B0[1] - A0[1]) * t / 4); }
+    return { pts: out, name: asp < 1.2 ? 'Square' : 'Rectangle' };
+  }
+  // ELLIPSE / CIRCLE: from the outline's area moments (works at any angle)
+  let Sx = 0, Sy = 0, Sxx = 0, Syy = 0, Sxy = 0, A2 = 0;
+  for (let k = 0; k < n; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[(k + 1) % n], c = x0 * y1 - x1 * y0;
+    A2 += c; Sx += (x0 + x1) * c; Sy += (y0 + y1) * c; Sxx += (x0 * x0 + x0 * x1 + x1 * x1) * c; Syy += (y0 * y0 + y0 * y1 + y1 * y1) * c; Sxy += (x0 * y1 + 2 * x0 * y0 + 2 * x1 * y1 + x1 * y0) * c; }
+  if (Math.abs(A2) < 1e-6) return null;
+  const Ar = A2 / 2, cx = Sx / (6 * Ar), cy = Sy / (6 * Ar);
+  const cxx = Sxx / (12 * Ar) - cx * cx, cyy = Syy / (12 * Ar) - cy * cy, cxy = Sxy / (24 * Ar) - cx * cy;
+  const tr = (cxx + cyy) / 2, dd = Math.sqrt(Math.max(0, ((cxx - cyy) / 2) ** 2 + cxy * cxy)), l1 = tr + dd, l2 = Math.max(1e-6, tr - dd);
+  let a = 2 * Math.sqrt(l1), b = 2 * Math.sqrt(l2), ang = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+  const ell = Math.PI * a * b / Ah; if (ell < 0.8 || ell > 1.25) return null;   // not round enough either
+  if (a / b < 1.2) a = b = (a + b) / 2; else ang = snapAng(ang);
+  const ux = Math.cos(ang), uy = Math.sin(ang), N = 48;
+  for (let k = 0; k < N; k++) { const t = k / N * 2 * Math.PI, u = a * Math.cos(t), v = b * Math.sin(t); out.push(cx + u * ux - v * uy, cy + u * uy + v * ux); }
+  return { pts: out, name: a === b ? 'Circle' : 'Ellipse' };
+}
+function snapShape(st) {                          // held still while drawing a loop / a closed brush shape: make it a clean shape
+  if (st.shaped || st.shapeTried) return false;
+  if (st.lasso && (st.shapeMat || st.fillMode)) {
+    if (st.lasso.length < 16) return true;
+    const f = fitShape(st.lasso); st.shapeTried = true;
+    if (f) { st.lasso.length = 0; st.lasso.push(...f.pts); st.shaped = true; hint(f.name, 900); } else hint('No simple shape found', 900);
+    return true;
+  }
+  const WS = st.er ? (st.er.decided && !st.er.straight && st.er.stroke ? st.er : null) : (st.stroke && st.undo && st.stroke.mode !== 'tube' && st.stroke.mode !== 'dots' ? st : null);
+  if (WS) {                                       // wall brush S/M/L (and the eraser): a closed shape becomes a clean one
+    const MW = world.MW, MH = world.MH, sp = WS.stroke.pts, n = sp.length, rad = WS.stroke.rN * MW; if (n < 16) return false;
+    const q = []; for (let k = 0; k < n; k += 2) q.push(sp[k] * MW, sp[k + 1] * MH);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let k = 0; k < q.length; k += 2) { x0 = Math.min(x0, q[k]); x1 = Math.max(x1, q[k]); y0 = Math.min(y0, q[k + 1]); y1 = Math.max(y1, q[k + 1]); }
+    const gap = Math.hypot(q[q.length - 2] - q[0], q[q.length - 1] - q[1]); if (gap > Math.max(3 * rad, 0.3 * Math.hypot(x1 - x0, y1 - y0))) return false;   // open: straight line instead
+    const f = fitShape(q); st.shapeTried = true;
+    if (!f) { hint('No simple shape found', 900); return true; }
+    undoStroke(WS.undo);
+    const P = [...f.pts, f.pts[0], f.pts[1]]; WS.stroke.pts = P.map((v, i) => v / (i & 1 ? MH : MW));
+    applyStrokeAll(world, MW, MH, WS.stroke, world.frame);
+    let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9; for (let k = 0; k < P.length; k += 2) { bx0 = Math.min(bx0, P[k]); bx1 = Math.max(bx1, P[k]); by0 = Math.min(by0, P[k + 1]); by1 = Math.max(by1, P[k + 1]); }
+    const r = rad + 3, box = [Math.max(0, Math.floor(bx0 - r)), Math.max(0, Math.floor(by0 - r)), Math.min(MW, Math.ceil(bx1 + r)), Math.min(MH, Math.ceil(by1 + r))];
+    world.refreshWalls(box); renderBG(box[0], box[1], box[2], box[3]);
+    st.shaped = true; hint(f.name, 900); return true;
+  }
+  if (st.obj && st.decided && !st.straight) {
+    const q = st.obj.pts, n = q.length; if (n < 16) return false;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let k = 0; k < n; k += 2) { x0 = Math.min(x0, q[k]); x1 = Math.max(x1, q[k]); y0 = Math.min(y0, q[k + 1]); y1 = Math.max(y1, q[k + 1]); }
+    const gap = Math.hypot(q[n - 2] - q[0], q[n - 1] - q[1]); if (gap > Math.max(3 * st.obj.rad, 0.3 * Math.hypot(x1 - x0, y1 - y0))) return false;   // an open line: becomes straight instead
+    const f = fitShape(q); st.shapeTried = true;
+    if (f) { q.length = 0; q.push(...f.pts, f.pts[0], f.pts[1]); st.shaped = true; hint(f.name, 900); } else hint('No simple shape found', 900);
+    return true;
+  }
+  return false;
+}
+function strokeHolds() {                            // draw a free line, then hold the finger still: it becomes a straight line (and stays straight)
+  const now = performance.now();
+  for (const st of pointers.values()) {
+    const p = st.last; if (!p || st.straight) continue;
+    if (!st.holdP || Math.hypot(p.x - st.holdP.x, p.y - st.holdP.y) > 3 * world.U) { st.holdP = { x: p.x, y: p.y }; st.holdT = now; continue; }
+    if (now - st.holdT < 1000) continue;
+    if (snapShape(st)) continue;                  // loops & closed shapes: rectangle / circle...
+    if (st.shaped || st.lasso || Math.hypot(p.x - st.start.x, p.y - st.start.y) < 12 * world.U) continue;
+    const s0 = st.start, q = axisLock(s0, p);
+    if (st.er && st.er.decided && !st.er.straight) { undoStroke(st.er.undo); st.er.straight = true; st.er.line = { ax: s0.x, ay: s0.y, bx: q.x, by: q.y, w: 2 * st.er.rN * world.MW }; st.straight = true; }
+    else if (st.stroke && st.undo && st.stroke.mode !== 'dots') { const md = st.stroke.mode; undoStroke(st.undo); const k = userStrokes.indexOf(st.stroke); if (k >= 0) userStrokes.splice(k, 1);   // any wall brush: draw, hold = straight line
+      st.pendWall = { mode: md, rN: st.stroke.rN }; st.stroke = null; st.straight = true; st.sline = { ax: s0.x, ay: s0.y, bx: q.x, by: q.y, w: 2 * st.pendWall.rN * world.MW * (md === 'tube' ? 1.6 : 1) }; drawingStraight.add(st.sline); }
+    else if (st.decided && (st.rope || st.chain || st.cable || st.obj || st.wind)) { const arr = st.rope || st.chain || st.cable || (st.obj && st.obj.pts) || (st.wind && st.wind.pts); arr.length = 0; arr.push(s0.x, s0.y, q.x, q.y); st.straight = true; }
+  }
 }
 function cannonHolds() {                     // hold a cannon still for a moment -> aim mode; hold a bomb still -> its fuse lights
   const now = performance.now();
@@ -6601,6 +6962,7 @@ function tapPart(kind, o) {                         // a tap on an electric part
   if (kind === 'dev') {
     if (o.type === 'battery' || o.type === 'switch' || o.type === 'blinker') { o.on = o.on ? 0 : 1; return; }
     if (o.type === 'memory') { o.lo = o.lo ? 0 : 1; return; }       // tap: set / clear the memory by hand
+    if (o.type === 'light') { o.dark = !o.dark; hint(o.dark ? 'Light eye: power when it is dark (light blocked)' : 'Light eye: power when it sees light', 1400); return; }
     if (o.type === 'oneshot') { o.dur = { 1: 2, 2: 4, 4: 8, 8: 1 }[o.dur || 2]; hint('Timer: ' + o.dur + ' s', 900); return; }   // tap: 1 -> 2 -> 4 -> 8 s
     if (o.type === 'pulser') { o.pp = { 0.25: 0.5, 0.5: 1, 1: 2, 2: 4, 4: 0.25 }[o.pp || 0.5]; hint('Pulser: ' + o.pp + ' s', 900); return; }   // tap: 0.25 -> 0.5 -> 1 -> 2 -> 4 s
     if (o.type === 'timer') { o.delay = { 1: 2, 2: 4, 4: 8, 8: 1 }[o.delay || 2]; hint('Delay: ' + o.delay + ' s', 900); return; }   // tap: 1 -> 2 -> 4 -> 8 s
@@ -6620,6 +6982,18 @@ function tapPart(kind, o) {                         // a tap on an electric part
   const pi = world.pumps.findIndex(pm => distToPath([pm.ax, pm.ay, pm.bx, pm.by], p) < 8 * world.U); if (pi >= 0) { world.pumps.splice(pi, 1); return true; }
   for (const L of [world.belts, world.pistons]) { const k = L.findIndex(o => distToPath([o.ax, o.ay, o.bx, o.by], p) < 9 * world.U); if (k >= 0) { world.unstampSegs(L[k]); L.splice(k, 1); return true; } }
   return false;
+}
+function boxRect(a, b) {                       // drawn crate: corner to corner, kept to a sensible size
+  const U = world.U, mn = 6 * U, mx = 300 * U, A = 130 * 130 * U * U;
+  let w = clamp(Math.abs(b.x - a.x), mn, mx), h = clamp(Math.abs(b.y - a.y), mn, mx);
+  if (w * h > A) { const k = Math.sqrt(A / (w * h)); w = Math.max(mn, w * k); h = Math.max(mn, h * k); }
+  const sx = b.x >= a.x ? 1 : -1, sy = b.y >= a.y ? 1 : -1, x1 = a.x + sx * w, y1 = a.y + sy * h;
+  return [Math.min(a.x, x1), Math.min(a.y, y1), Math.max(a.x, x1), Math.max(a.y, y1)];
+}
+function dropRect(R, stone) {
+  const x0 = Math.round(R[0]), y0 = Math.round(R[1]), W = Math.max(4, Math.round(R[2] - R[0])), H = Math.max(4, Math.round(R[3] - R[1]));
+  const m = new Uint8Array(W * H).fill(stone ? 1 : 2);
+  if (!world.createBody(x0, y0, W, H, m, texBox(W, H))) hint('Too many objects!');
 }
 function dropBox(p, stone, coal) {
   const S = Math.round([16, 24, 34][tool.objSize] * world.U * CFG.objScale / 50), x0 = Math.round(p.x - S / 2), y0 = Math.round(p.y - S / 2);
@@ -6763,7 +7137,30 @@ glc.addEventListener('pointerdown', e => {
   ptrDown(e.pointerId, toDomain(e));
 });
 // one input path for everybody: local fingers and remote players (multiplayer) both end up here
-function ptrDown(pid, p) {
+function hitKind(p) {                             // what movable thing is under the finger (for 'any tool can move things')
+  const U = world.U, K = OBJK();
+  if (pipeKnobAt(p) || pipeAt(p)) return 'pipe';
+  for (const d of world.devs) { if (!ROTATABLE.has(d.type)) continue; const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * (R * 0.8 + 12 * U * K), ky = d.y - F.vy * (R * 0.8 + 12 * U * K); if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * K) return 'dev'; }
+  if (world.devAt(p.x, p.y)) return 'dev';
+  if (findNear(world.bombs, p, world.bombR() * 2.2) >= 0) return 'bomb';
+  if (findNear(world.sewers, p, 22 * U) >= 0) return 'sewer';
+  if (world.mills.some(m => Math.hypot(m.x - p.x, m.y - p.y) < CFG.millSize * U * m.mul * K)) return 'mill';
+  const mv = handPick(p); if (mv) return mv.k === 'belt' || mv.k === 'piston' || mv.k === 'pump' ? 'gate' : mv.k;
+  if (world.bodyAt(p.x, p.y)) return 'body';
+  for (const ch of world.chains) for (let i = 0; i < ch.n; i++) if (ch.alive[i] && Math.hypot(ch.p[2 * i] - p.x, ch.p[2 * i + 1] - p.y) < 9 * U * K) return 'chain';
+  return null;
+}
+const TOOL_OWNS = { pipe: ['pipe'], sewer: ['sewer'], mill: ['mill'], bomb: ['bomb'], fish: ['animal'], object: ['body', 'chain'], gate: ['gate'], wind: ['wind'], elec: ['dev'] };
+function ptrDown(pid, p) {                         // any building tool: grabbing something else that is already there moves / turns it (like Move)
+  const m0 = mode;
+  if (world && mode !== 'hand' && mode !== 'erase' && mode !== 'pour' && mode !== 'fire' && mode !== 'elec' && mode !== 'cannon') {
+    const k = hitKind(p); if (k && !(TOOL_OWNS[mode] || []).includes(k)) mode = 'hand';
+  }
+  const ov = mode !== m0;
+  try { ptrDown0(pid, p); } finally { mode = m0; }
+  if (ov) { const st = pointers.get(pid); if (st) st.asHand = true; }
+}
+function ptrDown0(pid, p) {
   const U = world.U, pn = hintSink ? hintSink.n : 0, zone = zoneFor(pn);
   let cn = null, cd = 32 * U * OBJK();          // the cannon under the finger (any tool): only cannon play there
   for (const c of world.cannons) { const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < cd) { cd = d; cn = c; } }
@@ -6781,7 +7178,7 @@ function ptrDown(pid, p) {
     const inPower = mode === 'elec' && tool.elec !== 0 && tool.elec !== 12;       // only with the Power button: parts can be moved
     const onPort = mode === 'elec' && tool.elec === 0 && world.allPorts().some(P => Math.hypot(P.x - p.x, P.y - p.y) < 6 * U * OBJK());   // Cable on a socket: draw / pick up a cable
     const canTap = mode !== 'erase' && !(mode === 'elec' && (tool.elec === 12 || onPort));   // any tool: a tap switches devices on / off
-    const onThing = !!(pipeAt(p) || thingNear(p.x, p.y) || world.devAt(p.x, p.y));   // taps, drains, mills, power devices: before the belt under them
+    const onThing = !!(pipeKnobAt(p) || pipeAt(p) || thingNear(p.x, p.y) || world.devAt(p.x, p.y));   // taps, drains, mills, power devices: before the belt under them
     if (canTap && !onThing) {                                  // line parts: tap = on/off, drag (Power) = move the start / turn an end
       const K = OBJK(), R = 11 * U * K; let best = null, bd = R;
       const look = (kind, o, part, x, y) => { const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = { kind, o, part }; } };
@@ -6800,7 +7197,7 @@ function ptrDown(pid, p) {
     let dv = world.devAt(p.x, p.y);
     if (dv && placing && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * 0.9) dv = null;   // placing: only right on a device picks it up, next to it a new one is made
     if (dv && mode === 'elec' && tool.elec === 11 && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * 0.75) dv = null;   // Move near a socket: the cable end there is picked up
-    if (inPower) for (const d of world.devs) {     // the knob under a device: drag it around to turn the device
+    if (inPower || mode === 'hand') for (const d of world.devs) {     // the knob under a device: drag it around to turn the device
       if (!ROTATABLE.has(d.type)) continue;
       const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * (R * 0.8 + 12 * U * OBJK()), ky = d.y - F.vy * (R * 0.8 + 12 * U * OBJK());
       if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * OBJK()) { st.devRot = d; pointers.set(pid, st); return; }
@@ -6827,11 +7224,12 @@ function ptrDown(pid, p) {
       const hit = eraseElecAt(p) || eraseThingAt(p);
       if (hit) break;
       const c = world.cellOf(p.x, p.y), i = (p.y | 0) * world.MW + (p.x | 0), onWall = !!world.wall[i] && !world.gatePix[i];
-      st.liquidOnly = !onWall && world.density[c] + world.denS[c] > world.restDensity * 0.2;   // started in liquid: only rub out liquid (the walls around stay)
+      st.liquidOnly = !onWall && world.density[c] + world.denS[c] > world.restDensity * 0.2;   // started in liquid: only rub out liquid (the walls around stay) - until the finger goes into a wall
+      st.noWalls = pn !== 0 && NET.role === 'host' && NET.hostWalls;
       if (!st.liquidOnly && !(pn !== 0 && NET.role === 'host' && NET.hostWalls)) {
-        st.er = { rN: [CFG.wallS, CFG.wallM, CFG.wallL][tool.erase] * U / world.MW, decided: false, line: null };
+        st.er = { rN: [CFG.wallS, CFG.wallM, CFG.wallL][tool.erase] * U / world.MW, decided: false, line: null, undo: new Map() };
         st.er.stroke = { mode: 'erase', rN: st.er.rN, pts: [p.x / world.MW, p.y / world.MH] }; userStrokes.push(st.er.stroke);
-        if (onWall) wallSegment({ stroke: st.er.stroke }, p, p);   // right away on the touch, not on release
+        if (onWall) wallSegment({ stroke: st.er.stroke, undo: st.er.undo }, p, p);   // right away on the touch, not on release
       }
       st.brush = { x: p.x, y: p.y, vx: 0, vy: 0, erase: true, R: CFG.brushRadius * U };
       world.brushes.push(st.brush);
@@ -6899,9 +7297,9 @@ function ptrDown(pid, p) {
       if (tool.wall === 3 && tool.wallMode !== 'tube') { st.lasso = [p.x, p.y]; st.fillMode = tool.wallMode; drawingLasso.add(st.lasso); break; }
       const rad = [CFG.wallS, CFG.wallM, CFG.wallL][Math.min(2, tool.wall)] * U * (tool.wallMode.startsWith('to') ? 1.6 : 1);
       if (tool.wallMode === 'tube') { st.pendWall = { mode: tool.wallMode, rN: rad / world.MW }; break; }   // (pipes: start once the finger moves)
-      st.er = { rN: rad / world.MW, decided: false, line: null, wall: true };   // drawn right on the touch · held first = a straight line
+      st.er = { rN: rad / world.MW, decided: false, line: null, wall: true, undo: new Map() };   // drawn right on the touch · held first = a straight line
       st.er.stroke = { mode: tool.wallMode, rN: st.er.rN, pts: [p.x / world.MW, p.y / world.MH] }; userStrokes.push(st.er.stroke);
-      wallSegment({ stroke: st.er.stroke }, p, p);
+      wallSegment({ stroke: st.er.stroke, undo: st.er.undo }, p, p);
       break;
     }
     case 'wind':
@@ -7027,31 +7425,41 @@ function ptrMove(pid, p) {
   if (st.selDrag && moveSel) { const dx = p.x - st.selDrag.lx, dy = p.y - st.selDrag.ly; st.selDrag.lx = p.x; st.selDrag.ly = p.y; moveGroup(dx, dy); return; }
   if (st.knobPipe) { const o = st.knobPipe; if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 3 * world.U) { const hm = PIPE_MID * world.U * OBJK(), mx = o.x - Math.cos(o.a) * hm, my = o.y - Math.sin(o.a) * hm; o.a = Math.atan2(my - p.y, mx - p.x); o.x = mx + Math.cos(o.a) * hm; o.y = my + Math.sin(o.a) * hm; } st.moved = true; return; }   // turns around its middle   // turn the tap around its spout
   if (st.moveObj) { const m = st.moveObj, dx = p.x - m.lx, dy = p.y - m.ly; m.lx = p.x; m.ly = p.y; moveThing(m, dx, dy); return; }
+  if (st.shaped) return;                         // snapped to a clean shape: stays as it is until the finger lifts
   // hold still, then move: a straight line (walls, pipes, ropes, chains, drawn objects, wind)
   if (!st.decided && (st.pendWall || st.rope || st.chain || st.obj || st.wind || st.cable)) {
     const need = (st.pendWall && st.pendWall.mode === 'tube' ? 10 : 3) * world.U;
     if (Math.hypot(p.x - st.start.x, p.y - st.start.y) < need) return;
-    st.decided = true; st.straight = (st.start.t != null && p.t != null ? p.t - st.start.t : performance.now() - st.tDown) > 450;
+    st.decided = true; st.straight = false;   // (straight lines: draw, then hold still - see strokeHolds)
     if (st.pendWall && !st.straight) {
       const s0 = st.start;
       st.stroke = { mode: st.pendWall.mode, rN: st.pendWall.rN, pts: [s0.x / world.MW, s0.y / world.MH] }; userStrokes.push(st.stroke);
-      if (st.stroke.mode !== 'tube') wallSegment(st, s0, s0);
+      st.undo = new Map(); if (st.stroke.mode !== 'tube') wallSegment(st, s0, s0);
       st.pendWall = null; st.sm = { x: s0.x, y: s0.y };
     }
   }
-  if (st.straight) {
+  if (st.straight && !st.er) {
     const s0 = st.start;
     if (st.pendWall) { st.sline = st.sline || { ax: s0.x, ay: s0.y, w: 2 * st.pendWall.rN * world.MW * (st.pendWall.mode === 'tube' ? 1.6 : 1) }; { const q = axisLock(s0, p); st.sline.bx = q.x; st.sline.by = q.y; } drawingStraight.add(st.sline); }
     else { const arr = st.rope || st.chain || st.cable || (st.obj && st.obj.pts) || (st.wind && st.wind.pts); const q = axisLock(s0, p); arr.length = 0; arr.push(s0.x, s0.y, q.x, q.y); }
     return;
   }
   const lim = 500 * world.U;
+  if (st.liquidOnly && st.brush && st.brush.erase && !st.noWalls) {   // rubbing out liquid, then into a wall: from here on walls go too
+    const i = (p.y | 0) * world.MW + (p.x | 0);
+    if (world.wall[i] && !world.gatePix[i]) {
+      st.liquidOnly = false; st.start = p;
+      st.er = { rN: [CFG.wallS, CFG.wallM, CFG.wallL][tool.erase] * world.U / world.MW, decided: true, line: null, undo: new Map() };
+      st.er.stroke = { mode: 'erase', rN: st.er.rN, pts: [p.x / world.MW, p.y / world.MH] }; userStrokes.push(st.er.stroke);
+      wallSegment({ stroke: st.er.stroke, undo: st.er.undo }, p, p);
+    }
+  }
   if (st.er) {                                     // eraser on walls: rub, or hold first and then drag = a straight line (erased on release)
     const E = st.er;
-    if (!E.decided && Math.hypot(p.x - st.start.x, p.y - st.start.y) > 3 * world.U) { E.decided = true; E.straight = performance.now() - st.tDown > 450; }
-    if (E.straight) { const q = axisLock(st.start, p); E.line = { ax: st.start.x, ay: st.start.y, bx: q.x, by: q.y, w: 2 * E.rN * world.MW }; return; }
+    if (!E.decided && Math.hypot(p.x - st.start.x, p.y - st.start.y) > 3 * world.U) { E.decided = true; E.straight = false; }
+    if (E.straight || st.straight) { const q = axisLock(st.start, p); E.line = { ax: st.start.x, ay: st.start.y, bx: q.x, by: q.y, w: 2 * E.rN * world.MW }; return; }
     if (E.decided) { const n = E.stroke.pts.length, lx = E.stroke.pts[n - 2] * world.MW, ly = E.stroke.pts[n - 1] * world.MH;
-      if (Math.hypot(p.x - lx, p.y - ly) > 1.5) { wallSegment({ stroke: E.stroke }, { x: lx, y: ly }, p); E.stroke.pts.push(p.x / world.MW, p.y / world.MH); } }
+      if (Math.hypot(p.x - lx, p.y - ly) > 1.5) { wallSegment({ stroke: E.stroke, undo: E.undo }, { x: lx, y: ly }, p); E.stroke.pts.push(p.x / world.MW, p.y / world.MH); } }
   }
   if (st.brush) {
     st.brush.x = p.x; st.brush.y = p.y;
@@ -7063,7 +7471,11 @@ function ptrMove(pid, p) {
       const b = st.grab.b, gx = b.x + st.grab.lx * b.c - st.grab.ly * b.s, gy = b.y + st.grab.lx * b.s + st.grab.ly * b.c, gap = Math.hypot(p.x - gx, p.y - gy) / world.U, sx = chainStretch(ch);   // the chain holds the object back from the finger
       const s0 = st.sx0 ?? (st.sx0 = sx);   // (compared with how stretched it was when grabbed: a heavy object already stretches it)
       if (sx > s0 + 0.375 && gap > 25) st.warn = { ch, e, body: true }; } }   // red = it comes off when you let go
-  else if (st.newBox) { st.newBox.x = p.x; st.newBox.y = p.y; }
+  else if (st.newBox) {                          // crate / block: drag = draw a rectangle (corner to corner) · coal: moves with the finger
+    const o = st.newBox;
+    if (o.coal) { o.x = p.x; o.y = p.y; }
+    else if (o.rect || Math.hypot(p.x - st.start.x, p.y - st.start.y) > 6 * world.U) { o.rect = boxRect(st.start, p); o.x = (o.rect[0] + o.rect[2]) / 2; o.y = (o.rect[1] + o.rect[3]) / 2; }
+  }
   else if (st.lasso) { const l = st.lasso, n = l.length; if (Math.hypot(p.x - l[n - 2], p.y - l[n - 1]) > 2.5) l.push(p.x, p.y); }
   else if (st.obj) {
     const o = st.obj.pts, n = o.length;
@@ -7071,8 +7483,8 @@ function ptrMove(pid, p) {
   } else if (st.cursor !== undefined || st.plastTap) {
     if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 8) { st.moved = true; st.plastTap = false; }
     if (!st.plastTap) paintPlastTo(st, p);
-  } else if (st.gateLine) { st.gateLine.bx = p.x; st.gateLine.by = p.y;
-  } else if (st.pumpLine) { st.pumpLine.bx = p.x; st.pumpLine.by = p.y;
+  } else if (st.gateLine) { const q = axisLock({ x: st.gateLine.ax, y: st.gateLine.ay }, p); st.gateLine.bx = q.x; st.gateLine.by = q.y;
+  } else if (st.pumpLine) { const q = axisLock({ x: st.pumpLine.ax, y: st.pumpLine.ay }, p); st.pumpLine.bx = q.x; st.pumpLine.by = q.y;
   } else if (st.chainMid) { st.chainMid.ch.pin = { i: st.chainMid.i, x: p.x, y: p.y };
   } else if (st.chainEnd) {
     st.chainEnd.ch.drag[st.chainEnd.e] = { x: p.x, y: p.y };
@@ -7083,10 +7495,11 @@ function ptrMove(pid, p) {
     const L = st.lineDrag, o = L.o, dx = p.x - L.last.x, dy = p.y - L.last.y; L.last = { x: p.x, y: p.y };
     if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 6 * world.U) st.lineMoved = true;
     if (st.lineMoved && (L.part === 'rot' || (L.kind === 'gate' && L.part === 'b'))) {   // (a gate's far end: swing it around its box)          // turn a piston around its base, same length
-      const len = Math.hypot(o.bx - o.ax, o.by - o.ay), a = Math.atan2(p.y - o.ay, p.x - o.ax); o.bx = o.ax + Math.cos(a) * len; o.by = o.ay + Math.sin(a) * len; if (L.kind === 'gate') world.stampGate(o); else world.stampPiston(o);
+      const len = Math.hypot(o.bx - o.ax, o.by - o.ay), qL = axisLock({ x: o.ax, y: o.ay }, p), a = Math.atan2(qL.y - o.ay, qL.x - o.ax); o.bx = o.ax + Math.cos(a) * len; o.by = o.ay + Math.sin(a) * len; if (L.kind === 'gate') world.stampGate(o); else world.stampPiston(o);   // (snaps near horizontal / vertical)
     } else if (st.lineMoved) {
       if (L.part !== 'b') { o.ax += dx; o.ay += dy; }
       if (L.part !== 'a') { o.bx += dx; o.by += dy; }
+      if (L.part === 'b' || L.part === 'a') { const fx = L.part === 'b' ? o.ax : o.bx, fy = L.part === 'b' ? o.ay : o.by, q = axisLock({ x: fx, y: fy }, L.part === 'b' ? { x: o.bx, y: o.by } : { x: o.ax, y: o.ay }); if (L.part === 'b') { o.bx = q.x; o.by = q.y; } else { o.ax = q.x; o.ay = q.y; } }   // one end moved: snaps near horizontal / vertical
       if (L.kind === 'belt') world.stampSegs(o, [[o.ax, o.ay, o.bx, o.by, 4 * world.U * OBJK()]]);
       else if (L.kind === 'piston') world.stampPiston(o);
       else if (L.kind === 'gate') world.stampGate(o);
@@ -7159,7 +7572,7 @@ function ptrEnd(pid) {
       st.target.vx = st.vx * k * 0.7; st.target.vy = st.vy * k * 0.7; st.target.stuck = false;
     }
     if (st.grab) { st.grab.b.grab = false; const i = world.grabs.indexOf(st.grab); if (i >= 0) world.grabs.splice(i, 1); hookChainEnd(st.last, st.grab.b, null); }
-    if (st.newBox) { drawingBoxes.delete(st.newBox); const n0 = world.bodies.length; dropBox(st.newBox, st.newBox.stone, st.newBox.coal); if (world.bodies.length > n0) hookChainEnd(st.newBox, world.bodies[world.bodies.length - 1], null); }
+    if (st.newBox) { drawingBoxes.delete(st.newBox); const n0 = world.bodies.length; if (st.newBox.rect) dropRect(st.newBox.rect, st.newBox.stone); else dropBox(st.newBox, st.newBox.stone, st.newBox.coal); if (world.bodies.length > n0) hookChainEnd(st.newBox, world.bodies[world.bodies.length - 1], null); }
     if (st.throwBomb && st.target && !st.target.dead) hookChainEnd(st.target, null, st.target);
     if (st.obj) { drawingObjs.delete(st.obj); finishObject(st.obj); }
     if (st.lasso) { drawingLasso.delete(st.lasso); if (st.lassoKind) finishToolLasso(st.lasso, st.lassoKind); else if (st.fillMode) finishWallFill(st.lasso, st.fillMode); else if (st.shapeMat) finishShape(st.lasso, st.shapeMat); else finishLasso(st.lasso); }
@@ -7169,6 +7582,9 @@ function ptrEnd(pid) {
       const s0 = st.start, e = st.sline ? { x: st.sline.bx, y: st.sline.by } : s0;
       if (st.sline) drawingStraight.delete(st.sline);
       const stroke = { mode: st.pendWall.mode, rN: st.pendWall.rN, pts: e === s0 ? [s0.x / world.MW, s0.y / world.MH] : [s0.x / world.MW, s0.y / world.MH, e.x / world.MW, e.y / world.MH] };
+      if (stroke.mode === 'tube') { const st0 = q => { const i = (q.y | 0) * world.MW + (q.x | 0); return world.hollow && world.hollow[i] ? 2 : (world.wall[i] ? 0 : 1); }, A = st0(s0), B = st0(e);   // straight pipe: same rules for its two ends
+        if (A === 2) stroke.inS = 1; stroke.oS = 1; { const r = tubeEndProbe(world, stroke, j => world.wall[j] + (world.hollow && world.hollow[j] ? 64 : 0)); stroke.oE = r.oE; if (r.eX) { stroke.eX = r.eX; stroke.eU = r.eU; } void B; }
+        if (A === 0) { const [ro, ri] = tubeRadii(stroke.rN * world.MW, world.U), c = tubeStartCon(world, s0.x, s0.y, ro - ri + 3); if (c) stroke.sCon = [c[0] / world.MW, c[1] / world.MH]; } }
       userStrokes.push(stroke); applyStrokeAll(world, world.MW, world.MH, stroke, world.frame);
       const r = stroke.rN * world.MW * 2 + 8 * world.U + 4, box = [Math.max(0, Math.floor(Math.min(s0.x, e.x) - r)), Math.max(0, Math.floor(Math.min(s0.y, e.y) - r)), Math.min(world.MW, Math.ceil(Math.max(s0.x, e.x) + r)), Math.min(world.MH, Math.ceil(Math.max(s0.y, e.y) + r))];
       world.refreshWalls(box); renderBG(box[0], box[1], box[2], box[3]);
@@ -7177,6 +7593,9 @@ function ptrEnd(pid) {
       const n = st.stroke.pts.length, lx = st.stroke.pts[n - 2] * world.MW, ly = st.stroke.pts[n - 1] * world.MH, q = st.last;
       if (Math.hypot(q.x - lx, q.y - ly) > 2) { wallSegment(st, { x: lx, y: ly }, q); st.stroke.pts.push(q.x / world.MW, q.y / world.MH); }
       const k = userStrokes.indexOf(st.stroke); if (k >= 0) {   // re-apply the whole pipe once so the open ends are exact
+        { const s = st.stroke, n = s.pts.length, i = ((s.pts[n - 1] * world.MH) | 0) * world.MW + ((s.pts[n - 2] * world.MW) | 0);   // the end: how it was there before this pipe
+          const pre = j => st.undo && st.undo.has(j) ? st.undo.get(j) : world.wall[j] + (world.hollow && world.hollow[j] ? 64 : 0), r = tubeEndProbe(world, s, pre); s.oE = r.oE; if (r.eX) { s.eX = r.eX; s.eU = r.eU; } else { delete s.eX; delete s.eU; } void i; }   // open space / another pipe's inside: opened · solid wall: left closed
+        if (st.undo) undoStroke(st.undo);                       // (back to before it, then the whole clean pipe)
         const s = st.stroke, MW = world.MW, MH = world.MH; applyStrokeAll(world, MW, MH, s, world.frame);
         let x0 = MW, y0 = MH, x1 = 0, y1 = 0; for (let i = 0; i < s.pts.length; i += 2) { x0 = Math.min(x0, s.pts[i] * MW); x1 = Math.max(x1, s.pts[i] * MW); y0 = Math.min(y0, s.pts[i + 1] * MH); y1 = Math.max(y1, s.pts[i + 1] * MH); }
         const r = s.rN * MW * 2 + 8 * world.U + 4, box = [Math.max(0, Math.floor(x0 - r)), Math.max(0, Math.floor(y0 - r)), Math.min(MW, Math.ceil(x1 + r)), Math.min(MH, Math.ceil(y1 + r))];
@@ -7184,12 +7603,13 @@ function ptrEnd(pid) {
       }
     }
     if (st.pumpLine) { drawingPumps.delete(st.pumpLine); const L = st.pumpLine;
+      if (Math.hypot(L.bx - L.ax, L.by - L.ay) < 6 * world.U) defaultLen(L, L.kind === 22);   // just a tap: made with its normal length
       if (Math.hypot(L.bx - L.ax, L.by - L.ay) > 20 * world.U) {
         if (L.kind === 21) world.addBelt(L.ax, L.ay, L.bx, L.by);
         else if (L.kind === 22) world.addPiston(L.ax, L.ay, L.bx, L.by);
         else world.pumps.push({ ax: L.ax, ay: L.ay, bx: L.bx, by: L.by, acc: 0, pow: 0 });
       } }
-    if (st.gateLine) { drawingGates.delete(st.gateLine); const L = st.gateLine; const ng = world.addGate(L.ax, L.ay, L.bx, L.by, tool.gate); if (ng) { ng.th = [0.6, 1, 1.6][tool.gateSz]; world.stampGate(ng); } }
+    if (st.gateLine) { drawingGates.delete(st.gateLine); const L = st.gateLine; if (Math.hypot(L.bx - L.ax, L.by - L.ay) < 6 * world.U) defaultLen(L, false); const ng = world.addGate(L.ax, L.ay, L.bx, L.by, tool.gate); if (ng) { ng.th = [0.6, 1, 1.6][tool.gateSz]; world.stampGate(ng); } }
     const still = Math.hypot(st.last.x - st.start.x, st.last.y - st.start.y) < 6 * world.U, tapped = st.tapDev && still;
     if (tapped) tapPart('dev', st.tapDev);
     if (st.devDrag && !still) { snapDev(st.devDrag); joinAligned(st.devDrag); }
@@ -7208,7 +7628,7 @@ function ptrEnd(pid) {
     if (st.warn) { const W = st.warn; W.ch.pin = null; if (W.body) W.ch.hook[W.e] = null; else if (W.th) { W.th.att = null; offChain = true; } st.warn = null; }   // let go while red: it comes off
     if (st.target && st.target.att && st.target.att.t === 'chain') st.target.att.ch.pin = null;
     if (st.target && st.moved && !st.aim && !offChain && !(st.target.att && st.target.att.t === 'chain') && (world.pipes.includes(st.target) || world.sewers.includes(st.target) || world.mills.includes(st.target))) attachThing(st.target);
-    if (st.tapSewer && still && !(mode === 'hand' && st.moved)) { if (world.isWired(st.tapSewer)) st.tapSewer.hs = !st.tapSewer.hs; else st.tapSewer.off = !st.tapSewer.off; }
+    if (st.tapSewer && still && !((mode === 'hand' || st.asHand) && st.moved)) { if (world.isWired(st.tapSewer)) st.tapSewer.hs = !st.tapSewer.hs; else st.tapSewer.off = !st.tapSewer.off; }
     if (st.cable) {                               // a tiny cable is just a slip of the finger: drop it
       drawingCables.delete(st.cable); const c = st.cable; if (c.length < 4) c.push(st.last.x, st.last.y);
       let len = 0; for (let i = 2; i < c.length; i += 2) len += Math.hypot(c[i] - c[i - 2], c[i + 1] - c[i - 1]);
@@ -7389,6 +7809,24 @@ $('bClear').addEventListener('click', () => {
   openClear();
 });
 
+/* ---- mouse: wheel zooms the picture (or scrolls the button bar), right button / space + left button pans ---- */
+let spaceDown = false, mousePan = null;
+window.addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && document.activeElement === document.body) { spaceDown = true; e.preventDefault(); } });
+window.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
+glc.addEventListener('contextmenu', e => e.preventDefault());
+glc.addEventListener('wheel', e => {
+  e.preventDefault(); const cr = $('stageClip').getBoundingClientRect(), mx = e.clientX - cr.left, my = e.clientY - cr.top, z0 = ZOOM.z;
+  ZOOM.z = clamp(z0 * Math.exp(-e.deltaY * 0.0015), 1, 4); const k = ZOOM.z / z0;
+  ZOOM.x = mx - (mx - ZOOM.x) * k; ZOOM.y = my - (my - ZOOM.y) * k; applyZoom();
+}, { passive: false });
+$('ui').addEventListener('wheel', e => { if (document.body.classList.contains('port')) { e.preventDefault(); $('ui').scrollLeft += e.deltaY + e.deltaX; } }, { passive: false });
+glc.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || !(e.button === 2 || (e.button === 0 && spaceDown))) return;
+  mousePan = { id: e.pointerId, x: e.clientX, y: e.clientY, zx: ZOOM.x, zy: ZOOM.y }; e.stopImmediatePropagation(); e.preventDefault();
+  try { glc.setPointerCapture(e.pointerId); } catch (_) {}
+}, true);
+glc.addEventListener('pointermove', e => { if (!mousePan || e.pointerId !== mousePan.id) return; ZOOM.x = mousePan.zx + e.clientX - mousePan.x; ZOOM.y = mousePan.zy + e.clientY - mousePan.y; applyZoom(); e.stopImmediatePropagation(); }, true);
+glc.addEventListener('pointerup', e => { if (mousePan && e.pointerId === mousePan.id) { mousePan = null; e.stopImmediatePropagation(); } }, true);
 /* ---- pause / play ---- */
 let simPaused = false;
 $('bPause').addEventListener('click', () => {
@@ -7408,6 +7846,7 @@ $('stPhoto').addEventListener('click', () => { hideStart(); fromStart = true; op
 $('stNet').addEventListener('click', () => { hideStart(); netOpen(); });
 $('stResume').addEventListener('click', hideStart);
 $('bBack').addEventListener('click', showStart);
+$('startVer').textContent = 'Paper Splash ' + $('ver').textContent;
 $('stNew').querySelector('svg').innerHTML = IC2.paper.replace(/^<svg[^>]*>|<\/svg>$/g, '');
 $('stPhoto').querySelector('svg').innerHTML = ICONS.bPhoto;
 $('stNet').querySelector('svg').innerHTML = ICONS.bNet;
@@ -7839,11 +8278,11 @@ function fmt(v, step) { return step < 1 ? (+v).toFixed(step < 0.1 ? 2 : 1) : Str
 // speed / quality presets: they only change the heavy knobs (see the timing analysis: pressure & drop separation dominate)
 const QUALITY = [
   { name: '⚡ Fast', note: 'Smooth on older iPads · slightly squishier water, coarser flames',
-    v: { pressureIters: 14, separateIters: 1, cell: 6, fireRes: 4, denScale: 0.75 } },
+    v: { pressureIters: 14, separateIters: 1, cell: 6, fireRes: 4, denScale: 0.75, physSub: 5 } },
   { name: '⚖️ Balanced', note: 'Default · good for most iPads',
-    v: { pressureIters: 20, separateIters: 1, cell: 5, fireRes: 3, denScale: 1 } },
+    v: { pressureIters: 20, separateIters: 1, cell: 5, fireRes: 3, denScale: 1, physSub: 8 } },
   { name: '✨ Best', note: 'Firmest water, finest flames · for new iPads (M-chip / Pro)',
-    v: { pressureIters: 36, separateIters: 2, cell: 5, fireRes: 2, denScale: 1.25 } },
+    v: { pressureIters: 36, separateIters: 2, cell: 5, fireRes: 2, denScale: 1.25, physSub: 12 } },
 ];
 function currentQuality() { return QUALITY.findIndex(q => Object.entries(q.v).every(([k, v]) => CFG[k] === v)); }
 let setSection = 'Speed / quality';
@@ -8057,7 +8496,7 @@ function frame(t) {
   const base = 1 / 60, ts = CFG.timeScale, sub = Math.ceil(ts), sdt = base * ts / sub;
   let ticks = 0;
   const t0 = performance.now();
-  cannonHolds();
+  cannonHolds(); strokeHolds();
   while (acc >= base && ticks < 2) {
     if (!simPaused) for (let k = 0; k < sub; k++) world.step(sdt, grav.x, grav.y);   // (paused: the picture stays still, you can still build)
     sfxAlarm(!!world.alarmOn && !!CFG.sound);
