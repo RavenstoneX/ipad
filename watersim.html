@@ -183,10 +183,13 @@
   .srow { display: grid; grid-template-columns: 1fr 64px 38px; align-items: center; gap: 2px 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
   .srow label { font-size: 14px; color: #dfe5f5; }
   .srow span { text-align: right; font: 13px ui-monospace, Menlo, monospace; color: #9fb0d8; }
-  .srow .rst { width: 32px; height: 28px; border-radius: 9px; border: none; background: #3a4260; color: #cfd6ea; font-size: 15px; justify-self: end; }
+  .srow .rst { width: 32px; height: 28px; border-radius: 9px; border: none; background: #2a3045; color: #5d6680; font-size: 15px; justify-self: end; }
+  .srow.chg .rst { background: #3a4260; color: #cfd6ea; }
+  .srow.chg > span { color: #ffd23f; font-weight: 800; }
   .srow input[type=range] { grid-column: 1 / 4; width: 100%; height: 28px; accent-color: #7fd3ff; touch-action: none; }
   .srow input[type=checkbox] { width: 26px; height: 26px; justify-self: end; accent-color: #5be37d; }
   .srow .note { grid-column: 1 / 4; font-size: 11px; color: #8a93ad; }
+  .srow .note.sp { color: #c07a1e; order: 9; }
   .setBtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   .setBtns .pill { height: 44px; font-size: 15px; }
   /* ---------- multiplayer ---------- */
@@ -309,7 +312,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="ver">v24.8</div>
+  <div id="ver">v29.4</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -444,21 +447,21 @@
 const DEFAULTS = {
   maskLong: 800, cell: 5, maxParticles: 30000,
   pressureIters: 20, separateIters: 1, flipRatio: 0.82, waterCalm: 0.1, driftK: 0.35,
-  gravity: 1100, vmax: 1500, timeScale: 1,
+  gravity: 1000, vmax: 1000, timeScale: 1,
   oilLift: 1.8, oilFlip: 0.6, flipFoam: 0.4, flipSand: 0.2, flipLava: 0.25, flipAcid: 0.35, flipSlime: 0.3, rAcidOil: 1, rAcidLava: 1, rWaterLavaSand: 0, rWaterLavaSteam: 1, rLavaIce: 1, rLavaFire: 1, rAcidWalls: 1, rAcidTanks: 1, lavaThick: 7, lavaHeavy: 1.7, acidThick: 2, acidHeavy: 1.35, acidCling: 0.3, acidSlide: 1.25, foamLift: 2.6, foamLife: 12,
   brushRadius: 24, pipeSpeed: 280, pipeWidth: 10.5, sewerRadius: 9, sewerPull: 2200,
   wallS: 4.3, wallM: 8.3, wallL: 12.5,
   windSpeed: 420, windAccel: 3000, windWidth: 14, windOnAnimals: 0.5,
   millSize: 34, millFriction: 0.25, millMass: 800,
   maxCreatures: 40, creatureSize: 22, creatureSwim: 60, dryTime: 10,
-  fireSpread: 1, woodBurnTime: 9, oilBurnTime: 4, fireBrush: 16, fireSize: 1.4,
+  fireSpread: 1, woodBurnTime: 9, oilBurnTime: 4, fireBrush: 16, fireSize: 1, fireSwirl: 1, fxRise: 1.2, fxFlicker: 0.65, fxFlickRate: 0.25, fxLength: 1.2, fxVortex: 1, fxEddy: 1, fxWind: 0, fxCalm: 0.25, fxSharp: 1, fxSoft: 0.8, fxPal: 1, fxBright: 1, fxCore: 1, fxGlow: 3.45, fxSmoke: 1, fxSmokeLife: 0.75, fxSmokeDark: 1, fxSteam: 1, fxSparks: 1, fxSparkSize: 1, fxSparkLife: 1.25, fxSparkBright: 1, fxToon: 0, tEdge: 0.12, tB1: 0.38, tB2: 0.7, tB3: 1.6, tOl: 0.07, tOlD: 0.55, tSoft: 1, tSm: 0.12, tSmA: 0.5, fxPress: 8, fxSide: 0.15, fxRate: 45,
   ropeSpeed: 14, plastSpeed: 300, sandFriction: 0.8,
-  lavaStone: 0, sandStone: 0, sound: 1, fuseTime: 3.5, bombRadius: 42, fireBombGlobs: 26, cannonSpread: 4, cannonLife: 100, cannonSpeed: 650, cannonMax: 3,
+  lavaStone: 0, sandStone: 0, sound: 1, fuseTime: 3.5, bombRadius: 42, fireBombGlobs: 13, cannonSpread: 4, cannonLife: 100, cannonSpeed: 650, cannonMax: 3,
   sandLiquid: 1, autoRestart: 1,
   dbgLiquid: 1, dbgSand: 1, dbgLavaAcid: 1, dbgSprites: 1, dbgOverlay: 1,
-  fireFx: 1, fireRes: 3, bgBright: 0.5, sandWeight: 2, objScale: 50,
-  dprCap: 2, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1,
-  physSub: 8, physHz: 15, physPush: 100, physFriction: 1, physBounce: 1, physSleep: 1, physSleepTime: 0.5, physShowSleep: 0,
+  fireFx: 1, flameMax: 0.75, fireRes: 2, flameEdge: 1, flameEdgeK: 2, bgBright: 0.5, sandWeight: 2, objScale: 50,
+  dprCap: 2, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1, wallAA: 1, liqFlat: 0.5, fxHardEdge: 0, oneRes: 1, oneResAA: 0, oneResAll: 0, waterRelief: 0.6, toonAll: 0, fxWindTool: 0.65, fxTime: 0.65,
+  physSub: 8, physHz: 15, physPush: 100, physFriction: 1, physBounce: 1, physSleep: 1, physSleepTime: 0.5, physShowSleep: 0, autoRemove: 0,
 };
 const CFG_KEY = 'paperSplash.cfg6';
 const CFG = Object.assign({}, DEFAULTS);
@@ -468,7 +471,18 @@ try {
   if (saved.sewerRadius === 12 && !saved.v72) CFG.sewerRadius = DEFAULTS.sewerRadius;   // old defaults -> new ones
   if (!saved.v73) { if (saved.bgBright === 0.64) CFG.bgBright = DEFAULTS.bgBright; if (saved.ropeSpeed === 49) CFG.ropeSpeed = DEFAULTS.ropeSpeed; }
   if (!saved.v81 && saved.woodBurnTime === 3) CFG.woodBurnTime = DEFAULTS.woodBurnTime;
-  if (!saved.v230) { CFG.rWaterLavaSand = 0; }   // water + lava -> black sand: off by default now
+  if (!saved.v230) { CFG.rWaterLavaSand = 0; }
+  if (!saved.v258) { CFG.gravity = 1000; CFG.vmax = 1000; }
+  if (!saved.v262) { CFG.fireSize = 1; CFG.flameMax = 0.85; }   // new flame defaults
+  if (!saved.v263) CFG.fireRes = 2;
+  if (!saved.v281) { const O = {fxTime: 1, fxRate: 60, fxPress: 12, flameMax: 0.85, fxLength: 1, fxRise: 1, fxFlicker: 1, fxFlickRate: 1, fxSoft: 1, flameEdgeK: 3, fxSide: 1, fxCalm: 1, fxGlow: 1, fxSmokeLife: 1, fxSparkLife: 1}; for (const k in O) if (CFG[k] === O[k]) CFG[k] = DEFAULTS[k]; }   // new fire-look defaults (unchanged old defaults move to the new ones)
+  if (!saved.v280 && CFG.fxPal >= 1) CFG.fxPal++;   // new palette inserted at place 1
+  if (!saved.v282 && CFG.fxPal === 0) CFG.fxPal = 1;
+  if (!saved.v284 && CFG.fxRate === 40) CFG.fxRate = 45;
+  if (!saved.v285 && CFG.fxWindTool === 1) CFG.fxWindTool = 0.65;
+  if (!saved.v286 && CFG.waterRelief === 1) CFG.waterRelief = 0.6;
+  if (!saved.v291) { CFG.oneRes = 1; CFG.oneResAA = 0; }   // one resolution (pixel look) is the new default   // golden is the new default palette (after the palette shift above)
+  if (!saved.v265 && saved.fireBombGlobs === 26) CFG.fireBombGlobs = 13;   // the setting now shows the real number of blobs   // new defaults: gentler gravity, slower top speed   // water + lava -> black sand: off by default now
   if (!saved.v193) { if (saved.waterCalm === 3 || saved.waterCalm === 0.3) CFG.waterCalm = 0.1; }
   if (!saved.v188) { if (saved.flipRatio === 0.9) CFG.flipRatio = 0.82; }   // water calms down faster
   if (!saved.v183) { if (saved.fuseTime === 5 || saved.fuseTime === 3.75) CFG.fuseTime = 3.5; }   // bombs explode after 3.5 s
@@ -485,15 +499,15 @@ try {
   if (!saved.v89) { if (saved.ropeSpeed === 5 || saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.woodBurnTime === 7) CFG.woodBurnTime = DEFAULTS.woodBurnTime; }
   if (!saved.v88) { if (saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.millFriction === 0.6) CFG.millFriction = DEFAULTS.millFriction; if (saved.millMass === 2500) CFG.millMass = DEFAULTS.millMass; }
 } catch (e) {}
-function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1 })); } catch (e) {} }
+function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1, v258: 1, v262: 1, v263: 1, v265: 1, v280: 1, v281: 1, v282: 1, v284: 1, v285: 1, v286: 1, v291: 1 })); } catch (e) {} }
 
 const SETTINGS = [
   { g: 'Water simulation' },
-  { k: 'maxParticles', l: 'Max drops', min: 2000, max: 100000, step: 1000, rebuild: 1 },
-  { k: 'cell', l: 'Grid cell size (px) – smaller is finer but slower', min: 3, max: 8, step: 1, rebuild: 1 },
-  { k: 'maskLong', l: 'Simulation resolution (px)', min: 400, max: 1600, step: 50, rebuild: 2 },
-  { k: 'pressureIters', l: 'Pressure iterations', min: 5, max: 100, step: 1 },
-  { k: 'separateIters', l: 'Drop separation iterations', min: 0, max: 4, step: 1 },
+  { k: 'maxParticles', sp: 'more = slower (CPU – the biggest cost of all)', l: 'Max drops', min: 2000, max: 100000, step: 1000, rebuild: 1 },
+  { k: 'cell', sp: 'smaller = much slower (CPU – water & heat: about ×4 the cells for each halving)', l: 'Grid cell size (px) – smaller is finer but slower', min: 3, max: 8, step: 1, rebuild: 1 },
+  { k: 'maskLong', sp: 'higher = slower (CPU water & heat grid, GPU drawing)', l: 'Simulation resolution (px)', min: 400, max: 1600, step: 50, rebuild: 2 },
+  { k: 'pressureIters', sp: 'more = slower (CPU water)', l: 'Pressure iterations', min: 5, max: 100, step: 1 },
+  { k: 'separateIters', sp: 'each extra step = clearly slower (CPU water)', l: 'Drop separation iterations', min: 0, max: 4, step: 1 },
   { k: 'driftK', l: 'Volume keeping', min: 0, max: 1, step: 0.05 },
   { k: 'gravity', l: 'Gravity', min: 100, max: 3000, step: 50 },
   { k: 'vmax', l: 'Max speed', min: 300, max: 3000, step: 50 },
@@ -505,7 +519,6 @@ const SETTINGS = [
   { h: '🛢️ Oil' },
   { k: 'oilLift', l: 'Oil floats up (buoyancy)', min: 0, max: 4, step: 0.1 },
   { k: 'oilFlip', l: 'Oil liveliness', min: 0.05, max: 0.99, step: 0.01 },
-  { k: 'oilBurnTime', l: 'Oil burn time (s)', min: 1, max: 20, step: 0.5 },
   { h: '🫧 Foam' },
   { k: 'flipFoam', l: 'Foam liveliness', min: 0.05, max: 0.99, step: 0.01 },
   { k: 'foamLift', l: 'Foam floats up', min: 0, max: 5, step: 0.1 },
@@ -532,35 +545,92 @@ const SETTINGS = [
   { k: 'lavaStone', l: 'Lava turns into stone (in water / when stuck)', toggle: 1 },
   { k: 'sandStone', l: 'Sand next to lava turns into stone', toggle: 1 },
   { k: 'rLavaIce', l: 'Lava melts ice', toggle: 1 },
-  { k: 'rLavaFire', l: 'Lava sets wood, coal, oil & ropes on fire', toggle: 1 },
   { k: 'rAcidWalls', l: 'Acid eats stone walls', toggle: 1 },
   { k: 'rAcidTanks', l: 'Acid damages vehicles', toggle: 1 },
-  { g: 'Fire & bombs' },
-  { k: 'fireSize', l: 'Fire size (flames)', min: 0.3, max: 3, step: 0.05 },
+  { g: 'Fire' },
+  { h: '🔥 Game – what burns & how (changes the play)' },
   { k: 'fireSpread', l: 'Fire spreading speed', min: 0.2, max: 3, step: 0.05 },
   { k: 'woodBurnTime', l: 'Wood burning time – how long each piece burns before it is gone (s)', min: 1, max: 40, step: 0.5 },
+  { k: 'oilBurnTime', l: 'Oil burn time (s)', min: 1, max: 20, step: 0.5 },
   { k: 'fireBrush', l: 'Fire finger size', min: 5, max: 50, step: 1 },
-  { k: 'fuseTime', l: 'Bomb fuse time (s)', min: 0.5, max: 15, step: 0.25 },
   { k: 'ropeSpeed', l: 'Rope burning speed', min: 1, max: 400, step: 1 },
+  { k: 'fireBombGlobs', sp: 'more = slightly slower while they burn (CPU)', l: 'Fire bomb: burning blobs', min: 4, max: 80, step: 1 },
+  { k: 'rLavaFire', l: 'Lava sets wood, coal, oil & ropes on fire', toggle: 1 },
+  { k: 'cell', sp: 'smaller = much slower (CPU – water & heat: about ×4 the cells for each halving)', l: 'Heat grid = water grid cell size (px) – smaller is finer but much slower (also changes the water)', min: 3, max: 8, step: 1, rebuild: 1 },
+  { g: 'Fire visuals' },
+  { h: '🎨 Only the look – nothing here changes what burns' },
+  { k: 'fireFx', sp: 'off = faster (no GPU flame & smoke work at all)', l: 'Flame & smoke effects', toggle: 1 },
+  { k: 'fireRes', sp: 'smaller = slower (GPU ×4 for each halving, more memory)', l: 'Flame detail (px per cell, smaller = finer)', min: 1, max: 8, step: 1 },
+  { k: 'fxTime', l: 'Flame speed – slow motion / fast forward of the whole fire (same look)', min: 0.1, max: 3, step: 0.05 },
+  { k: 'fxRate', sp: 'higher = slower (GPU – each flame step costs the same; at low FPS several steps run per frame)', l: 'Flame steps per second – quality (more = finer motion; the speed stays the same)', min: 20, max: 120, step: 5 },
+  { k: 'fxPress', sp: 'fewer = faster (GPU – about 5 % of the flame work each)', l: 'Air pressure rounds (fewer = slightly less accurate swirls)', min: 2, max: 30, step: 1 },
+  { h: '🔥 Flames' },
+  { k: 'fireSize', sp: 'bigger = slightly slower (GPU – more screen covered by flames)', l: 'Fire size (flames)', min: 0.3, max: 10, step: 0.05 },
+  { k: 'flameMax', sp: 'bigger = slightly slower (GPU – more screen covered by flames)', l: 'Biggest flames (big fires stop growing at this)', min: 0.2, max: 10, step: 0.05 },
+  { k: 'fxLength', sp: 'longer = slightly slower (GPU – more screen covered by flames)', l: 'Flame length (how far tongues reach before they cool)', min: 0.3, max: 4, step: 0.05 },
+  { k: 'fxRise', l: 'Rising strength (how hard hot gas pushes up)', min: 0.2, max: 4, step: 0.05 },
+  { k: 'fxFlicker', l: 'Flickering amount', min: 0, max: 3, step: 0.05 },
+  { k: 'fxFlickRate', l: 'Flickering speed', min: 0.1, max: 4, step: 0.05 },
+  { k: 'fxHardEdge', l: 'One resolution (hard pixels): hard flame edge – each pixel flame or not (off = flames fade softly into smoke & background)', toggle: 1 },
+  { k: 'fxSoft', l: 'Flame edge softness', min: 0.2, max: 3, step: 0.05 },
+  { k: 'flameEdge', sp: 'on = slightly slower (GPU – extra reads of the wood edge)', l: 'Flames start at the exact wood edge (sharp, full resolution)', toggle: 1 },
+  { k: 'flameEdgeK', l: 'Flame strength at the wood edge', min: 0.5, max: 5, step: 0.1 },
+  { h: '🌀 Air flow (fluid)' },
+  { k: 'fireSwirl', l: 'Turbulence (random licking push)', min: 0, max: 3, step: 0.05 },
+  { k: 'fxEddy', l: 'Eddy size (small ↔ big swirls)', min: 0.3, max: 3, step: 0.05 },
+  { k: 'fxVortex', l: 'Swirl keeping (vorticity – curls stay alive)', min: 0, max: 4, step: 0.05 },
+  { k: 'fxSide', l: 'Side pull (fires lean toward each other) – 1 = natural, 0 = flames go straight up', min: 0, max: 1, step: 0.05 },
+  { k: 'fxWindTool', l: 'Wind tool blows the flames & smoke (0 = no effect)', min: 0, max: 3, step: 0.05 },
+  { k: 'fxWind', l: 'Wind (← left · right →)', min: -3, max: 3, step: 0.05 },
+  { k: 'fxCalm', l: 'Air drag (higher = calmer, slower air)', min: 0, max: 5, step: 0.05 },
+  { k: 'fxSharp', l: 'Sharpness of moving flames & smoke (0 = soft blur)', min: 0, max: 1, step: 0.05 },
+  { h: '🎨 Colour & light' },
+  { k: 'fxPal', l: 'Colour palette', min: 0, max: 7, step: 1, names: ['Classic', 'Golden', 'Yellow', 'Deep red', 'Orange blaze', 'Oily red', 'White-hot', 'Bright yellow'] },
+  { k: 'fxBright', l: 'Flame brightness', min: 0.2, max: 2.5, step: 0.05 },
+  { k: 'fxCore', l: 'Hot core (white centre)', min: 0, max: 2.5, step: 0.05 },
+  { k: 'fxGlow', l: 'Glow around fire', min: 0, max: 4, step: 0.05 },
+  { h: '🖍️ Cartoon look' },
+  { k: 'fxToon', l: 'Cartoon flames (flat 2D colours with an outline)', toggle: 1 },
+  { k: 'tEdge', l: 'Cartoon: flame edge (higher = smaller flames)', min: 0.02, max: 0.6, step: 0.01 },
+  { k: 'tB1', l: 'Cartoon: 2nd colour starts at', min: 0.05, max: 1.5, step: 0.01 },
+  { k: 'tB2', l: 'Cartoon: 3rd colour starts at', min: 0.1, max: 2, step: 0.01 },
+  { k: 'tB3', l: 'Cartoon: hot core colour starts at (2 = no core)', min: 0.2, max: 2, step: 0.01 },
+  { k: 'tOl', l: 'Cartoon: outline width (0 = none)', min: 0, max: 0.3, step: 0.005 },
+  { k: 'tOlD', l: 'Cartoon: outline darkness', min: 0, max: 1, step: 0.05 },
+  { k: 'tSoft', l: 'Cartoon: edge softness (1 = crisp)', min: 0.3, max: 6, step: 0.1 },
+  { k: 'tSm', l: 'Cartoon: smoke puff edge (higher = smaller puffs)', min: 0.02, max: 0.5, step: 0.01 },
+  { k: 'tSmA', l: 'Cartoon: smoke puff opacity', min: 0, max: 1, step: 0.05 },
+  { h: '💨 Smoke & steam' },
+  { k: 'fxSmoke', sp: 'more = slightly slower (GPU – smoke covers more screen)', l: 'Smoke amount', min: 0, max: 3, step: 0.05 },
+  { k: 'fxSmokeLife', sp: 'longer = slightly slower (GPU – smoke covers more screen)', l: 'Smoke lasts', min: 0.2, max: 4, step: 0.05 },
+  { k: 'fxSmokeDark', l: 'Smoke darkness', min: 0, max: 2, step: 0.05 },
+  { k: 'fxSteam', l: 'Steam amount', min: 0, max: 3, step: 0.05 },
+  { h: '✨ Sparks (particles)' },
+  { k: 'fxSparks', sp: 'more = slower (CPU moves each spark, GPU draws it)', l: 'Number of sparks', min: 0, max: 5, step: 0.05 },
+  { k: 'fxSparkSize', sp: 'bigger = slightly slower (GPU)', l: 'Spark size', min: 0.3, max: 4, step: 0.05 },
+  { k: 'fxSparkLife', sp: 'longer = more sparks alive = slightly slower (CPU & GPU)', l: 'Spark life (how high they fly)', min: 0.2, max: 4, step: 0.05 },
+  { k: 'fxSparkBright', l: 'Spark brightness', min: 0.2, max: 3, step: 0.05 },
+  { g: 'Bombs' },
+  { k: 'fuseTime', l: 'Bomb fuse time (s)', min: 0.5, max: 15, step: 0.25 },
   { k: 'plastSpeed', l: 'Plasteline blast speed', min: 40, max: 1500, step: 10 },
   { k: 'bombRadius', l: 'Bomb blast size', min: 15, max: 110, step: 1 },
-  { k: 'fireBombGlobs', l: 'Fire bomb flames', min: 4, max: 80, step: 1 },
   { g: 'Physics (objects)' },
-  { k: 'physSub', l: 'Sub-steps per frame – more = steadier stacks, slower', min: 1, max: 16, step: 1 },
+  { k: 'physSub', sp: 'more = slower (CPU objects – cost grows with the number)', l: 'Sub-steps per frame – more = steadier stacks, slower', min: 1, max: 16, step: 1 },
   { k: 'physHz', l: 'Contact stiffness (Hz) – lower = softer, calmer', min: 5, max: 60, step: 1 },
   { k: 'physPush', l: 'Push-out speed when objects overlap', min: 20, max: 400, step: 10 },
   { k: 'physFriction', l: 'Friction (× normal)', min: 0, max: 2, step: 0.05 },
   { k: 'physBounce', l: 'Bounciness (× normal)', min: 0, max: 4, step: 0.1 },
-  { k: 'physSleep', l: 'Still objects go to sleep (saves time, no jitter)', toggle: 1 },
-  { k: 'physSleepTime', l: 'Sleep after being still for (s)', min: 0.1, max: 3, step: 0.1 },
+  { k: 'physSleep', sp: 'on = faster (still objects cost nothing)', l: 'Still objects go to sleep (saves time, no jitter)', toggle: 1 },
+  { k: 'physSleepTime', sp: 'shorter = faster (objects fall asleep sooner)', l: 'Sleep after being still for (s)', min: 0.1, max: 3, step: 0.1 },
   { k: 'physShowSleep', l: 'Show sleeping objects (blue tint)', toggle: 1 },
+  { k: 'autoRemove', sp: 'on = stays faster with many broken pieces', l: 'Too many objects (40): remove broken-off pieces automatically (burning, then smallest, then oldest)', toggle: 1 },
   { g: 'Catapult & ship' },
   { k: 'cannonSpread', l: 'Cannon inaccuracy (° – 0 hits exactly where you aim)', min: 0, max: 25, step: 1 },
   { k: 'cannonLife', l: 'Cannon life (how much damage it takes)', min: 20, max: 500, step: 10 },
   { k: 'cannonSpeed', l: 'Bullet speed (how far it shoots)', min: 250, max: 1300, step: 10 },
   { k: 'cannonMax', l: 'Cannons per player', min: 1, max: 8, step: 1 },
   { g: 'Tools' },
-  { k: 'objScale', l: 'Objects scale – crates, mills, cannons, bombs, pipes… (%)', min: 20, max: 150, step: 5 },
+  { k: 'objScale', sp: 'bigger = slower when objects are in water (CPU)', l: 'Objects scale – crates, mills, cannons, bombs, pipes… (%)', min: 20, max: 150, step: 5 },
   { k: 'brushRadius', l: 'Pour / erase brush size', min: 8, max: 60, step: 1 },
   { k: 'pipeSpeed', l: 'Pipe flow speed', min: 40, max: 900, step: 10 },
   { k: 'pipeWidth', l: 'Pipe width', min: 4, max: 40, step: 0.5 },
@@ -577,20 +647,25 @@ const SETTINGS = [
   { k: 'millMass', l: 'Mill heaviness', min: 200, max: 15000, step: 100 },
   { k: 'millCollide', l: 'Mills bump into walls, objects & bombs', toggle: 1 },
   { g: 'Animals' },
-  { k: 'maxCreatures', l: 'Max animals', min: 0, max: 100, step: 1 },
+  { k: 'maxCreatures', sp: 'more = slightly slower (CPU)', l: 'Max animals', min: 0, max: 100, step: 1 },
   { k: 'creatureSize', l: 'Animal size', min: 12, max: 70, step: 1 },
   { k: 'creatureSwim', l: 'Swimming speed', min: 0, max: 250, step: 5 },
   { k: 'dryTime', l: 'Seconds out of water before they vanish', min: 2, max: 60, step: 1 },
   { k: 'windOnAnimals', l: 'How much wind moves animals', min: 0, max: 1, step: 0.05 },
   { g: 'Display' },
   { k: 'bgBright', l: 'Picture brightness', min: 0.3, max: 1.2, step: 0.02 },
-  { k: 'look3d', l: '3D look – raised walls & objects with shadows', toggle: 1 },
+  { k: 'toonAll', l: '🖍️ Cartoon look for everything – flat colours & outlines (water, walls, objects, sand, lava, fire)', toggle: 1 },
+  { k: 'liqFlat', l: 'Liquids flat look – less blobby, no embossed drops (0 = blobby, 1 = flat colour)', min: 0, max: 1, step: 0.05 },
+  { k: 'waterRelief', l: 'Liquids 3D look – water, oil, foam, lava, acid, slime, sand (0 = flat, 1 = normal, 2 = very bumpy) – only with the 3D look on', min: 0, max: 2, step: 0.05 },
+  { k: 'wallAA', l: 'Smooth wall edges (anti-aliasing – no pixel steps)', toggle: 1 },
+  { k: 'oneRes', sp: 'on = much faster drawing (GPU – far fewer pixels)', l: 'One resolution for everything – walls, water, fire & objects drawn at the simulation resolution (pixel look)', toggle: 1, layout: 1 },
+  { k: 'oneResAA', l: 'One resolution: smooth (anti-aliased) instead of hard pixels', toggle: 1, layout: 1 },
+  { k: 'oneResAll', l: 'One resolution also for devices, tools, cables, bombs … (everything drawn on top)', toggle: 1, layout: 1 },
+  { k: 'look3d', sp: 'on = slightly slower (GPU – shadows & raised edges)', l: '3D look – raised walls, objects & all liquids with shadows', toggle: 1 },
   { k: 'sound', l: 'Sounds (cannon, explosions, alarm, piston)', toggle: 1 },
-  { k: 'fireFx', l: 'Flame & smoke effects', toggle: 1 },
-  { k: 'fireRes', l: 'Flame detail (px per cell, smaller = finer)', min: 2, max: 8, step: 1 },
-  { k: 'dprCap', l: 'Screen sharpness (pixel ratio)', min: 1, max: 3, step: 0.5, layout: 1 },
-  { k: 'denScale', l: 'Liquid render resolution', min: 0.3, max: 1.5, step: 0.05, layout: 1 },
-  { k: 'blobSize', l: 'Drop render size (blobbiness)', min: 2.5, max: 6, step: 0.1 },
+  { k: 'dprCap', sp: 'higher = slower (GPU – all drawing, pixels ×4 for each doubling)', l: 'Screen sharpness (pixel ratio)', min: 1, max: 3, step: 0.5, layout: 1 },
+  { k: 'denScale', sp: 'higher = slower (GPU liquid drawing)', l: 'Liquid render resolution', min: 0.3, max: 1.5, step: 0.05, layout: 1 },
+  { k: 'blobSize', sp: 'bigger = slightly slower (GPU)', l: 'Drop render size (blobbiness)', min: 2.5, max: 6, step: 0.1 },
   { k: 'showStats', l: 'Show FPS', toggle: 1 },
   { k: 'autoRestart', l: 'Restart the app when the drop count changes (keeps the scene, liquids start empty – much faster on iPad)', toggle: 1 },
   { k: 'sandLiquid', l: 'Fast sand (heavy thick liquid, sinks to the bottom – no steep piles)', toggle: 1 },
@@ -745,7 +820,7 @@ function vnoise(x, y) {
   return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
 }
 function applyStroke(A, MW, MH, ax, ay, bx, by, rad, mode, frame, capA = true, capB = true, clips = null) {   // cap false: that end is cut flat
-  const R = mode === 'burn' || mode === 'blast' ? rad * 1.3 : rad;
+  const R = mode === 'burn' || mode === 'blast' || mode === 'smash' ? rad * 1.3 : rad;
   const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - R - 1)), x1 = Math.min(MW - 1, Math.ceil(Math.max(ax, bx) + R + 1));
   const y0 = Math.max(0, Math.floor(Math.min(ay, by) - R - 1)), y1 = Math.min(MH - 1, Math.ceil(Math.max(ay, by) + R + 1));
   const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, r2 = rad * rad;
@@ -755,8 +830,8 @@ function applyStroke(A, MW, MH, ax, ay, bx, by, rad, mode, frame, capA = true, c
       if (frame && (x < frame || y < frame || x >= MW - frame || y >= MH - frame)) continue;
       const px = x + 0.5, py = y + 0.5, i = y * MW + x;
       if (A.gatePix && A.gatePix[i]) continue;          // gates & power parts: nothing paints or blasts them away
-      if (mode === 'burn' || mode === 'blast') {
-        if (!wall[i] || (mode === 'burn' && mat[i] !== 2)) continue;
+      if (mode === 'burn' || mode === 'blast' || mode === 'smash') {   // smash: a blast breaking wood & coal (stone gets its own smaller hole)
+        if (!wall[i] || (mode === 'burn' && mat[i] !== 2) || (mode === 'smash' && mat[i] !== 2 && mat[i] !== 4)) continue;
         const rr = rad * (0.85 + 0.4 * vnoise(x * 0.35, y * 0.35));
         if ((px - ax) * (px - ax) + (py - ay) * (py - ay) > rr * rr) continue;
         wall[i] = 0; burnt[i] = 1; if (A.hollow && mode === 'blast') A.hollow[i] = 0; continue;
@@ -948,11 +1023,12 @@ function stoneRGB(mx, my, out) {
   const v = 98 + 74 * nn - (hash2(mx | 0, my | 0) > 0.93 ? 26 : 0);
   out[0] = v; out[1] = v + 3; out[2] = v + 9;
 }
-const LIGHT_X = -0.7071, LIGHT_Y = -0.7071;     // light from the top-left (screen space)
+const LIGHT_X = -0.7071, LIGHT_Y = -0.7071;
+const EBX = [], EBY = []; for (let k = 0; k < 8; k++) { EBX.push(Math.cos(k * Math.PI / 4 + 0.39) * 3.4); EBY.push(Math.sin(k * Math.PI / 4 + 0.39) * 3.4); }   // edge-smoothing ring (mask px)     // light from the top-left (screen space)
 function renderBG(x0, y0, x1, y1, sameShape) {      // box in mask px
   if (CFG.look3d && !sameShape) { x0 -= 3; y0 -= 3; x1 += 3; y1 += 3; }   // room for bevels & shadows of changed walls
   const { W, H, MW, MH, kx, ky, img, photo, paper } = BG, w = world;
-  const look = !!CFG.look3d, S = w.sdf, BEV = 2.2, SHX = 1.8;
+  const wallAA = CFG.wallAA && !(CFG.oneRes && !CFG.oneResAA), toon = !!CFG.toonAll, look = !!CFG.look3d && !toon, S = w.sdf, BEV = 2.2, SHX = 1.8;
   const sd = (fx, fy) => {                 // bilinear signed distance (mask px, pixel centres)
     if (fx < 0) fx = 0; else if (fx > MW - 1.001) fx = MW - 1.001;
     if (fy < 0) fy = 0; else if (fy > MH - 1.001) fy = MH - 1.001;
@@ -964,6 +1040,7 @@ function renderBG(x0, y0, x1, y1, sameShape) {      // box in mask px
   const by0 = clamp(Math.floor(y0 * ky) - 2, 0, H), by1 = clamp(Math.ceil(y1 * ky) + 2, 0, H);
   const gp = w.gatePix;
   const wv = (xx, yy) => (xx < fr || yy < fr || xx >= MW - fr || yy >= MH - fr) ? 0 : (gp && gp[yy * MW + xx] ? 0 : wall[yy * MW + xx]);
+  const occ = (px, py) => { const ix = Math.floor(px), iy = Math.floor(py), tx = px - ix, ty = py - iy; return (wv(ix, iy) * (1 - tx) + wv(ix + 1, iy) * tx) * (1 - ty) + (wv(ix, iy + 1) * (1 - tx) + wv(ix + 1, iy + 1) * tx) * ty; };
   for (let by = by0; by < by1; by++) {
     const fy = (by + 0.5) / ky - 0.5, iy = clamp(Math.floor(fy), 0, MH - 2), ty = clamp(fy - iy, 0, 1);
     const ny = clamp(Math.round(fy), 0, MH - 1), my = (by + 0.5) / ky;
@@ -974,22 +1051,35 @@ function renderBG(x0, y0, x1, y1, sameShape) {      // box in mask px
       let gr = r, gg = g, gb = b;
       if (burnt[n] || (pw[n] && !wall[n])) { const q = n * 3; gr = paper[q]; gg = paper[q + 1]; gb = paper[q + 2]; }
       if (w.plast[n]) { const nn = vnoise(bx * 0.25, by * 0.25); gr = 140 + 34 * nn; gg = 64 + 22 * nn; gb = 200 + 30 * nn; }
-      const cov = (wv(ix, iy) * (1 - tx) + wv(ix + 1, iy) * tx) * (1 - ty) + (wv(ix, iy + 1) * (1 - tx) + wv(ix + 1, iy + 1) * tx) * ty;
-      if (cov <= 0.001) {
+      let cov = (wv(ix, iy) * (1 - tx) + wv(ix + 1, iy) * tx) * (1 - ty) + (wv(ix, iy + 1) * (1 - tx) + wv(ix + 1, iy + 1) * tx) * ty;
+      if (wallAA && (cov > 0 && cov < 1 || (cov === 1 && sd(fx, fy) > -3.2) || (cov === 0 && sd(fx, fy) < 3.2)) && !(gp && gp[n]) && fx > fr + 5 && fy > fr + 5 && fx < MW - fr - 6 && fy < MH - fr - 6) {   // smooth edge: blurred distance field, anti-aliased to one picture pixel (no pixel staircase)
+        let oc = occ(fx, fy) * 2; for (let k = 0; k < 8; k++) oc += occ(fx + EBX[k], fy + EBY[k]) + occ(fx + EBX[k] * 0.5, fy + EBY[k] * 0.5); oc /= 18;   // blurred wall coverage: long pixel steps of shallow edges vanish
+        cov = Math.min(1, Math.max(0, 0.5 + (oc - 0.5) * 3.2 * kx));   // its middle line, anti-aliased to one picture pixel
+      }
+      if (cov < 0.999) {                 // the paper under (partly covering) edge pixels gets the shadow too - no light rim between wall & shadow
+        if (toon) {                        // cartoon: hard flat drop shadow
+          const ds = sd(fx - 2.5, fy - 2.5); if (ds < 0 && fx > fr + 2.5 && fy > fr + 2.5) { gr *= 0.8; gg *= 0.8; gb *= 0.82; }
+        }
         if (look) {                        // soft drop shadow of raised walls (cast to the bottom-right)
           const sxp = fx - SHX, syp = fy - SHX;
           if (sxp > fr && syp > fr) {
             const ds = sd(sxp, syp);
-            if (ds < 0.9) { const sh = 1 - Math.min(1, (0.9 - ds) / 1.8) * 0.3; gr *= sh; gg *= sh; gb *= sh; }
+            if (ds < 1.6) {                   // (blurred coverage: the shadow edge is smooth too)
+              let oc = occ(sxp, syp) * 2; for (let k = 0; k < 8; k++) oc += occ(sxp + EBX[k] * 0.3, syp + EBY[k] * 0.3); oc /= 10;
+              const sh = 1 - Math.min(1, oc * 1.6) * 0.3; gr *= sh; gg *= sh; gb *= sh;
+            }
           }
         }
+      }
+      if (cov <= 0.001) {
         img[j] = gr; img[j + 1] = gg; img[j + 2] = gb; img[j + 3] = 255; continue;
       }
       let wr, wg, wb;
       const m = mat[n], mx = (bx + 0.5) / kx;
       if (m === 2) {          // wood: grain along x, darker rings; blackens while burning
         woodRGB(mx, my, COL); wr = COL[0]; wg = COL[1]; wb = COL[2];
-        const ch = w.char[clamp((my / w.h) | 0, 0, w.NY - 1) * w.NX + clamp((mx / w.h) | 0, 0, w.NX - 1)];
+        const fxc = clamp(mx / w.h - 0.5, 0, w.NX - 1.001), fyc = clamp(my / w.h - 0.5, 0, w.NY - 1.001), ixc = fxc | 0, iyc = fyc | 0, txc = fxc - ixc, tyc = fyc - iyc, oc = iyc * w.NX + ixc, CH = w.char;   // smooth (no blocky soot)
+        const ch = (CH[oc] * (1 - txc) + CH[oc + 1] * txc) * (1 - tyc) + (CH[oc + w.NX] * (1 - txc) + CH[oc + w.NX + 1] * txc) * tyc;
         if (ch < 1) { const k = 0.08 + 0.92 * ch; wr = wr * k + 22 * (1 - k); wg = wg * k + 16 * (1 - k); wb = wb * k + 14 * (1 - k); }
       } else if (m === 1) {   // stone: speckled grey
         stoneRGB(mx, my, COL); wr = COL[0]; wg = COL[1]; wb = COL[2];
@@ -998,6 +1088,12 @@ function renderBG(x0, y0, x1, y1, sameShape) {      // box in mask px
       } else if (m === 3) {   // ice: pale blue, glassy
         const nn = vnoise(mx * 0.2, my * 0.2), n2 = vnoise(mx * 0.9 + 7, my * 0.9); wr = 95 + 35 * nn; wg = 160 + 35 * nn; wb = 225 + 20 * n2; if (Math.abs(n2 - 0.5) < 0.03) { wr += 70; wg += 50; wb += 25; } if (hash2(mx | 0, my | 0) > 0.96) { wr = 230; wg = 245; wb = 255; }
       } else { wr = r * r / 255; wg = g * g / 255; wb = b * b / 255; }   // pencil: deepen its own colour
+      if (toon) {                          // cartoon: one flat colour per material + dark outline
+        const TC = m === 2 ? [205, 140, 72] : m === 1 ? [150, 152, 162] : m === 4 ? [52, 46, 46] : m === 3 ? [170, 215, 245] : null;
+        if (TC) { const k = m === 2 ? (wr + wg + wb < 300 ? 0.45 : 1) : 1; wr = TC[0] * k; wg = TC[1] * k; wb = TC[2] * k; }   // (charred wood stays dark)
+        else { wr = Math.round(wr / 64) * 64; wg = Math.round(wg / 64) * 64; wb = Math.round(wb / 64) * 64; }
+        const d = sd(fx, fy); if (d > -1.6) { const t = Math.min(1, (d + 1.6) / 0.6); wr = wr * (1 - t) + 30 * t; wg = wg * (1 - t) + 24 * t; wb = wb * (1 - t) + 22 * t; }
+      }
       if (look) {                          // bevelled edge: lit on the top-left, darker on the bottom-right
         const d = sd(fx, fy), edge = d > 0 ? 1 : Math.max(0, 1 + d / BEV);
         if (edge > 0) {
@@ -1410,6 +1506,13 @@ function buildBodyProps(b) {
     if (a) smp.push(ax / a - cx, ay / a - cy, a, (bj >> 1) * BW + (bi >> 1), wd);
   }
   b.smp = new Float32Array(smp);
+  const bs = [], BS = Math.max(4, Math.ceil(Math.sqrt(W * H / 300)));   // coarser samples for floating (about 300 at most, every pixel still counts)
+  for (let bj = 0; bj < H; bj += BS) for (let bi = 0; bi < W; bi += BS) {
+    let a = 0, ax = 0, ay = 0;
+    for (let j = bj; j < Math.min(H, bj + BS); j++) for (let i = bi; i < Math.min(W, bi + BS); i++) if (m[j * W + i]) { a++; ax += i + 0.5; ay += j + 0.5; }
+    if (a) bs.push(ax / a - cx, ay / a - cy, a, 0, 0);
+  }
+  b.bsmp = new Float32Array(bs);
   return true;
 }
 
@@ -1509,10 +1612,10 @@ class World {
       fixV[c] = (cy === 0 || solid[c] || solid[c - NX]) ? 1 : 0;
     }
   }
-  burnAt(x, y, rad) {
-    const box = applyStroke(this, this.MW, this.MH, x, y, x, y, rad, 'burn', this.frame);
+  burnAt(x, y, rad, mode = 'burn') {           // 'burn': wood · 'smash': wood & coal (blasts)
+    const box = applyStroke(this, this.MW, this.MH, x, y, x, y, rad, mode, this.frame);
     this.refreshWalls(box, true);                // burning only removes wood: no drop can get buried (skips a pass over all drops)
-    if (this.onBurn) this.onBurn(x, y, rad, box);
+    if (this.onBurn) this.onBurn(x, y, rad, box, mode);
   }
   refreshWalls(box, keepDrops) {
     this.wallsVersion++;
@@ -1570,6 +1673,7 @@ class World {
 
   /* ---- wind field (velocity targets on the grid) ---- */
   rebuildWind() {
+    this.windVer = (this.windVer || 0) + 1;
     const { NX, NY, h, windX, windY } = this;
     windX.fill(0); windY.fill(0);
     for (const w of this.winds) {
@@ -1809,7 +1913,7 @@ class World {
     }
     let first = 0;
     for (let c = 0; c < nc; c++) { first += cellStart[c]; cellStart[c] = first; }
-    cellStart[nc] = first;
+    cellStart[nc] = first; this.hashStep = this.stepCount;
     for (let i = 0; i < N; i++) {
       const xi = clamp((px[i] * pInv) | 0, 0, pNX - 1), yi = clamp((py[i] * pInv) | 0, 0, pNY - 1);
       cellEntries[--cellStart[yi * pNX + xi]] = i;
@@ -2035,11 +2139,14 @@ class World {
     if (!this.bodyCell || this.bodyCell.length !== n) { this.bodyCell = new Int16Array(n); this.bodyList = []; }
     const BC = this.bodyCell, BL = this.bodyList; for (const c of BL) BC[c] = 0; BL.length = 0;
     for (let k = 0; k < this.bodies.length; k++) {
-      const b = this.bodies[k]; if (b.grab) continue;
+      const b = this.bodies[k]; if (b.grab || !b.wet) continue;           // only objects in the water need it
+      const ux = this.upX, uy = this.upY, top = b.wlS + 2 * h;               // ...and only their part below the water surface
       const cx0 = Math.max(1, ((b.x - b.R) * inv) | 0), cx1 = Math.min(NX - 2, ((b.x + b.R) * inv) | 0), cy0 = Math.max(1, ((b.y - b.R) * inv) | 0), cy1 = Math.min(NY - 2, ((b.y + b.R) * inv) | 0);
       for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
         const c = cy * NX + cx; if (solid[c] || BC[c]) continue;
-        if (sampleBody(b, (cx + 0.5) * h, (cy + 0.5) * h) < 0) { BC[c] = k + 1; BL.push(c); type[c] = FLUID; }
+        const X = (cx + 0.5) * h, Y = (cy + 0.5) * h; if (X * ux + Y * uy > top) continue;
+        const sd = sampleBody(b, X, Y);
+        if (sd < 0) { BC[c] = sd < -2 * h ? -(k + 1) : k + 1; BL.push(c); type[c] = BC[c] < 0 ? SOLID : FLUID; }   // a 2-cell rim counts as liquid; deeper inside: solid, left out of the pressure solve (cheaper)
       }
     }
     const lo = h, hx = (NX - 1) * h, hy = (NY - 1) * h;
@@ -2125,10 +2232,11 @@ class World {
     const pK = this.pK, pB = this.pB, pM = this.pM, pAcc = this.pAcc, pPrev = this.pPrev;
     const rest = this.restDensity, kd = CFG.driftK * this.h / dt, omega = 1.9;
     // per fluid cell constants (hoisted out of the iterations): 1/neighbors and drift bias
-    let nf = 0;
+    let nf = 0; const BC = this.bodyList && this.bodyList.length ? this.bodyCell : null;
     for (let c = 0; c < n; c++) {
       if (type[c] !== FLUID) continue;
-      const s0 = s[c - 1], s1 = s[c + 1], s2 = s[c - NX], s3 = s[c + NX];
+      let s0 = s[c - 1], s1 = s[c + 1], s2 = s[c - NX], s3 = s[c + NX];
+      if (BC) { if (BC[c - 1] < 0) s0 = 0; if (BC[c + 1] < 0) s1 = 0; if (BC[c - NX] < 0) s2 = 0; if (BC[c + NX] < 0) s3 = 0; }   // solid inside of objects
       const ss = s0 + s1 + s2 + s3;
       if (ss === 0) continue;
       fluidList[nf] = c; pK[nf] = omega / ss;
@@ -2210,12 +2318,13 @@ class World {
     this.creatures.push(c);
     return true;
   }
+  riseEmber(x, y) {                            // a glowing bit drifting straight up, like from a fire (no sideways spray)
+    const U = this.U, v = (25 + Math.random() * 30) * U;
+    this.spawnEmber(x, y, this.upX * v + (Math.random() - 0.5) * 8 * U, this.upY * v + (Math.random() - 0.5) * 8 * U, 0.4 + Math.random() * 0.5, 0);
+  }
   crumbleFx(x, y, size) {                      // the same little fire sparks as a burning object
     const U = this.U;
-    for (let k = 0; k < 22; k++) {
-      const a = Math.random() * 6.283, sp = (20 + Math.random() * 60) * U, ox = Math.cos(a) * size * 0.4, oy = Math.sin(a) * size * 0.4;
-      this.spawnEmber(x + ox, y + oy, Math.cos(a) * sp, Math.sin(a) * sp, 0.4 + Math.random() * 0.6, k % 3 ? 2 : 0);
-    }
+    for (let k = 0; k < 14; k++) { const a = Math.random() * 6.283, r = Math.random() * size * 0.4; this.riseEmber(x + Math.cos(a) * r, y + Math.sin(a) * r); }   // void U
   }
   poof(x, y, size) {
     for (let k = 0; k < 26; k++) {
@@ -2386,6 +2495,7 @@ class World {
   spawnEmber(x, y, vx, vy, life, kind) {
     if (this.nEmb >= MAX_EMBERS) return;
     const j = this.nEmb++ * 7, e = this.emb;
+    if (kind === 0) life *= CFG.fxSparkLife;
     e[j] = x; e[j + 1] = y; e[j + 2] = vx; e[j + 3] = vy; e[j + 4] = life; e[j + 5] = life; e[j + 6] = kind;
   }
   updateEmbers(dt) {
@@ -2478,7 +2588,7 @@ class World {
     this.fxLinger = 3; this.srcDirty = true;
     fireSrc.fill(0); smokeSrc.fill(0); steamSrc.fill(0);
     const U = this.U, rest = this.restDensity;
-    for (const t of this.torches) this.stampHeat(t.x, t.y, t.R, 1.25, 1);
+    for (const t of this.torches) this.stampHeat(t.x, t.y, t.R, 1.25, 1);   // a touch is fire right away
     this.updateGlobs(dt);
     const upOff = Math.abs(this.upX) > Math.abs(this.upY) ? (this.upX > 0 ? 1 : -1) : (this.upY > 0 ? NX : -NX);
     heatTmp.set(heat);
@@ -2519,7 +2629,7 @@ class World {
         if (!this.coalN[c]) fuel[c] = f - burnRate;   // coal keeps burning without burning away
         if (this.char[c] > 0.05) { this.char[c] = Math.max(0.05, this.char[c] - burnRate * 2.5); if (Math.random() < 0.2) this.charList.push(c); }   // blackens quickly while it burns (redrawn now and then)
         if (fuel[c] <= 0) { fuel[c] = 0; burn[c] = 0; this.burnQueue.push(c); }
-        if (Math.random() < 1.6 * dt) { const up = (0.6 + Math.random() * 1.6) * h;   // sparks start inside the flames
+        if (Math.random() < 1.6 * dt * CFG.fxSparks) { const up = (0.6 + Math.random() * 1.6) * h;   // sparks start inside the flames
           this.spawnEmber((cx + Math.random()) * h + this.upX * up, (cy + Math.random()) * h + this.upY * up,
           (Math.random() - 0.5) * 40 * U + this.upX * 30 * U, (Math.random() - 0.5) * 40 * U + this.upY * 30 * U, 0.6 + Math.random() * 0.8, 0); }
       } else if (woodN[c] > 0 && !wet && !foamy && (!solid[c - 1] || !solid[c + 1] || !solid[c - NX] || !solid[c + NX])) {
@@ -2685,10 +2795,12 @@ class World {
       const f = P * 0.55 * (1 - d / (2.5 * R)) / d;
       c.vx += dx * f; c.vy += dy * f; c.scared = 3; c.heading = Math.atan2(dy, dx);
     }
+    const big = (b.kind === 0 || b.kind === 2) && !b.shotBoom;   // bomb & sticky: stone breaks a bit, wood & coal a lot
     if (fat) this.blastHole(b.x, b.y, R * 0.7, R * 0.45, b.nx || -this.upX, b.ny || -this.upY);   // a shallow oval dent, even in stone
-    else if (boomC || small || b.kind === 0 || b.kind === 2) this.blastHole(b.x, b.y, R * (small ? 0.42 : (b.shotBoom ? 0.6 : 0.45)), R * (small ? 0.42 : (b.shotBoom ? 0.6 : 0.45)), -this.upX, -this.upY);   // round hole, stone too
-    if (!fire && !small && !b.shotBoom) this.burnAt(b.x, b.y, R * 0.85);     // smash wooden walls (bullets: wood & stone break alike)
-    this.blastBodies(b.x, b.y, R, (fire ? 450 : (small ? 500 : 1000)) * U, !fire, hole, hole ? R * 0.5 : R);
+    else if (boomC || small || b.kind === 0 || b.kind === 2) { const rh = R * (small ? 0.42 : (b.shotBoom || big ? 0.6 : 0.45)); this.blastHole(b.x, b.y, rh, rh, -this.upX, -this.upY); }   // round hole, stone too
+    if (!fire && !acidB && !small && !b.shotBoom) this.burnAt(b.x, b.y, R * 0.85, big ? 'smash' : 'burn');     // smash wooden (& coal) walls · acid: no blast damage (bullets: wood & stone break alike)
+    this.blastBodies(b.x, b.y, R, (fire ? 450 : (small ? 500 : 1000)) * U, big ? R : (hole ? R * 0.5 : 0), big ? R * 0.6 : (hole ? R * 0.5 : 0));
+    if (!acidB) this.scorch(b.x, b.y, (big || fat ? 1.6 : 1.1) * R);   // wood around the blast is blackened
     if (false) for (let k = 0; k < 22; k++) {      // grenade / fat bomb: a cloud of smoke and dust, no fire
       const a = Math.random() * 6.283, sp = (40 + Math.random() * 160) * U;
       this.spawnEmber(b.x + Math.cos(a) * R * 0.3, b.y + Math.sin(a) * R * 0.3, Math.cos(a) * sp + this.upX * 40 * U, Math.sin(a) * sp + this.upY * 40 * U, 0.9 + Math.random() * 1.1, 1);
@@ -2717,11 +2829,11 @@ class World {
     }
     if (fire) {
       for (let k = 0; k < CFG.fireBombGlobs; k++) {
-        const a = Math.random() * Math.PI * 2, s = (180 + Math.random() * 520) * U;
-        this.globs.push({ x: b.x, y: b.y, vx: Math.cos(a) * s + this.upX * 200 * U, vy: Math.sin(a) * s + this.upY * 200 * U,
+        const a = Math.random() * Math.PI * 2, s = (70 + Math.random() * 190) * U;   // the burning blobs land close by
+        this.globs.push({ x: b.x, y: b.y, vx: Math.cos(a) * s + this.upX * 90 * U, vy: Math.sin(a) * s + this.upY * 90 * U,
                           life: 3 + Math.random() * 3, stuck: false });
       }
-      this.stampHeat(b.x, b.y, R * 0.5, 1.3, 1);
+      this.stampHeat(b.x, b.y, R * 0.35, 1.3, 1);
     }
     if (acidB) this.acidSplash(b.x, b.y, 300, R * 0.5);   // acid bomb: a big splash of acid in every direction
     for (const o of this.bombs) {
@@ -2732,12 +2844,29 @@ class World {
 
 
   /* ---- rigid bodies ---- */
+  makeRoom(size) {                              // object limit reached: remove the least important one, or say no
+    if (!CFG.autoRemove) return false;          // (only when switched on in Setup)
+    // order: broken-off pieces only (never what someone made or is holding / has hooked up) -
+    // burning or crumbling ones first, then the smallest, then the oldest. A new piece smaller than every candidate is not worth it.
+    const used = new Set(); for (const ch of this.chains) for (const hk of ch.hook) if (hk && hk.o) used.add(hk.o);
+    for (const L of [this.pipes, this.sewers, this.mills, this.devs, this.pumps || []]) for (const o of L) if (o.att && o.att.b) used.add(o.att.b);
+    for (const bb of this.bombs) if (bb.attach && bb.attach.b) used.add(bb.attach.b);
+    let best = null, bk = null;
+    for (const b of this.bodies) {
+      if (!b.piece || b.grab || used.has(b)) continue;
+      const k = [b.crumbling || b.burning || (b.coal && b.lit) ? 0 : 1, b.n, b.born || 0];
+      if (!bk || k[0] < bk[0] || (k[0] === bk[0] && (k[1] < bk[1] || (k[1] === bk[1] && k[2] < bk[2])))) { bk = k; best = b; }
+    }
+    if (!best || (bk[0] === 1 && bk[1] > size)) return false;
+    this.crumbleFx(best.x, best.y, Math.min(20, best.R) * this.U);
+    this.bodies.splice(this.bodies.indexOf(best), 1); return true;
+  }
   createBody(x0, y0, W, H, m, texFn) {
-    if (this.bodies.length >= 40) return null;
+    if (this.bodies.length >= 40 && !this.makeRoom(this.newPiece ? W * H : Infinity)) return null;   // full: a broken-off piece makes room (see makeRoom)
     const b = { W, H, m, th: 0, c: 1, s: 0, vx: 0, vy: 0, w: 0, x: 0, y: 0,
       blockBurn: new Float32Array(Math.ceil(W / 2) * Math.ceil(H / 2)), texDirty: true, propsDirty: false, grab: false };
     if (!buildBodyProps(b)) return null;
-    b.n0 = b.n;
+    b.n0 = b.n; b.born = this.bornN = (this.bornN || 0) + 1; if (this.newPiece) b.piece = true;
     b.x = x0 + b.cx; b.y = y0 + b.cy;
     const kx = BG.kx, ky = BG.ky, TW = Math.max(1, Math.round(W * kx)), TH = Math.max(1, Math.round(H * ky));
     const tex = new Uint8ClampedArray(TW * TH * 4), out = [0, 0, 0];
@@ -2773,7 +2902,41 @@ class World {
       const b = this.bodies[i];
       if (!b.propsDirty) continue;
       b.propsDirty = false;
-      if (!buildBodyProps(b) || (b.n < 20 && (b.n0 || 0) > 20)) { this.crumbleFx(b.x, b.y, 10 * this.U); this.bodies.splice(i, 1); }   // crumbs vanish
+      this.splitBody(b);                          // broken into separate pieces: each piece becomes its own object
+      if (!buildBodyProps(b) || (b.n < 20 && (b.n0 || 0) > 20)) { this.crumbleFx(b.x, b.y, 10 * this.U); this.bodies.splice(this.bodies.indexOf(b), 1); }   // crumbs vanish
+    }
+  }
+  splitBody(b) {                                  // pieces no longer touching (8-neighbours) -> separate objects; the biggest stays this one, tiny bits crumble away
+    const { W, H, m } = b, lab = new Int32Array(W * H), comps = [], st = [];
+    for (let s0 = 0; s0 < W * H; s0++) {
+      if (!m[s0] || lab[s0]) continue;
+      const id = comps.length + 1, pix = []; lab[s0] = id; st.push(s0);
+      while (st.length) { const q = st.pop(), x = q % W, y = (q / W) | 0; pix.push(q);
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const r = yy * W + xx; if (m[r] && !lab[r]) { lab[r] = id; st.push(r); } } }
+      comps.push(pix);
+    }
+    if (comps.length < 2) return;
+    comps.sort((a, c) => c.length - a.length);
+    const PT = b.tex.slice(), MIN = 80;           // (the old picture, before the pieces are cut out of it) · smaller bits (under 80 px, about 8x10) just crumble away
+    for (let k = 1; k < comps.length; k++) {
+      const pix = comps[k]; let i0 = W, j0 = H, i1 = -1, j1 = -1;
+      for (const q of pix) { const x = q % W, y = (q / W) | 0; if (x < i0) i0 = x; if (y < j0) j0 = y; if (x > i1) i1 = x; if (y > j1) j1 = y; }
+      const pw = i1 - i0 + 1, ph = j1 - j0 + 1, pm = new Uint8Array(pw * ph);
+      for (const q of pix) pm[(((q / W) | 0) - j0) * pw + (q % W) - i0] = m[q];
+      let cx = 0, cy = 0; for (const q of pix) { cx += (q % W) + 0.5; cy += ((q / W) | 0) + 0.5; } cx /= pix.length; cy /= pix.length;
+      const lx = cx - b.cx, ly = cy - b.cy, wx = b.x + lx * b.c - ly * b.s, wy = b.y + lx * b.s + ly * b.c;
+      for (const q of pix) m[q] = 0;              // out of the old object (texture cleared below)
+      { const t = b.tex; for (const q of pix) this.texBlock(b, q % W, (q / W) | 0, (q % W) + 1, ((q / W) | 0) + 1, k2 => { t[k2] = t[k2 + 1] = t[k2 + 2] = t[k2 + 3] = 0; }); }
+      if (pix.length < MIN) { this.crumbleFx(wx, wy, 6 * this.U); continue; }
+      const kx = b.TW / W, ky = b.TH / H;
+      this.newPiece = true; const P = this.createBody(0, 0, pw, ph, pm, (X, Y, t, i, j, out) => {   // the piece keeps its look (from the old object's picture)
+        const tx = Math.min(b.TW - 1, Math.floor((i0 + i + 0.5) * kx)), ty = Math.min(b.TH - 1, Math.floor((j0 + j + 0.5) * ky)), o = (ty * b.TW + tx) * 4;
+        out[0] = PT[o]; out[1] = PT[o + 1]; out[2] = PT[o + 2]; }); this.newPiece = false;
+      if (!P) { this.crumbleFx(wx, wy, 6 * this.U); continue; }
+      const plx = (i0 + P.cx) - b.cx, ply = (j0 + P.cy) - b.cy;
+      P.th = b.th; P.c = b.c; P.s = b.s; P.x = b.x + plx * b.c - ply * b.s; P.y = b.y + plx * b.s + ply * b.c;
+      P.vx = b.vx - b.w * (P.y - b.y); P.vy = b.vy + b.w * (P.x - b.x); P.w = b.w; P.n0 = P.n;
+      if (b.coal) { P.coal = true; P.lit = b.lit; }
     }
   }
   bodyAt(x, y) {
@@ -2949,6 +3112,11 @@ class World {
   stepBodies(dt) {
     const B = this.bodies;
     if (!B.length) return;
+    for (let i = B.length - 1; i >= 0; i--) {      // flung through the border and out of the picture: gone (it would burn there unseen for ever)
+      const b = B[i], f = this.frame || 0;
+      if (b.y - b.R > this.MH - f || b.y + b.R < f || b.x - b.R > this.MW - f || b.x + b.R < f) B.splice(i, 1);
+    }
+    if (!B.length) return;
     const gx = this.gx, gy = this.gy, ux = this.upX, uy = this.upY, rest = this.restDensity, h = this.h, dens = this.density;
     if (B.length !== this.nBodies0) { this.nBodies0 = B.length; for (const b of B) this.wakeBody(b); }   // something appeared / vanished: all re-check
     for (const b of B) {
@@ -2984,8 +3152,8 @@ class World {
           up = hh;
         }
         // an air gap low down beside it (after a big splash, or a big object pushing the water aside): look for deep water from above too
-        let dn = null; for (let q = topH + 4 * h; q > bottomH + h; q -= h * 0.5) if (deep(q)) { dn = q; break; }
-        const L = up === null ? dn : (dn === null ? up : Math.max(up, dn)); if (L === null) return null;
+        let dn = null; if (up === null || up < topH - h) for (let q = topH + 4 * h; q > bottomH + h; q -= h * 0.5) if (deep(q)) { dn = q; break; }
+        const L = up === null ? dn : (dn === null ? up : Math.max(up, dn)); if (L === null) return null;   // (deep water above an air gap counts)
         const gv = this.gridVel(rgx * side + ux * (L - h), rgy * side + uy * (L - h)); if (gv) { vwx += gv[0]; vwy += gv[1]; nWet++; }
         return L;
       };
@@ -2994,12 +3162,12 @@ class World {
       if (wl === 1e9) for (const side of [minR - 1.3 * h, maxR + 1.3 * h]) { const L = colLevel(side); if (L !== null && L < wl) wl = L; }
       if (wl === 1e9) wl = -1e9;
       if (wl > -1e9) {                         // the column reading jumps in half-cell steps: follow it smoothly
-        if (b.wlS === undefined || b.wlS < -1e8 || Math.abs(wl - b.wlS) > 3 * h) b.wlS = wl; else b.wlS += (wl - b.wlS) * Math.min(1, 4 * dt);
+        if (b.wlS === undefined || b.wlS < -1e8 || wl < b.wlS - 3 * h) b.wlS = wl; else b.wlS += (wl - b.wlS) * Math.min(1, 4 * dt);
         wl = b.wlS; b.wet = true;
       } else b.wlS = -1e9;
       if (wl > -1e9) {
         const wet = Math.max(1, nWet);
-        const smp = b.smp;
+        const smp = b.bsmp || b.smp;
         let subA = 0;
         for (let k = 0; k < smp.length; k += 5) {
           const lx = smp[k], ly = smp[k + 1], a = smp[k + 2];
@@ -3013,8 +3181,12 @@ class World {
         { const ru = (b.vx - vwx / wet) * ux + (b.vy - vwy / wet) * uy, f = Math.min(1, 4 * dt * fsub);   // bobbing up & down dies out (waves carry energy away)
           b.vx -= ux * ru * f; b.vy -= uy * ru * f; }
         b.w *= 1 - Math.min(1, 4 * dt * fsub);
-      }
-      b.vx += fx * b.invM * dt; b.vy += fy * b.invM * dt; b.w += tq * b.invI * dt;
+        b.am = 1 / (1 + 0.6 * subA * b.invM);      // the water it has to push away makes it slower to speed up (added mass): no shooting out of the water
+        { const ru = (b.vx - vwx / wet) * ux + (b.vy - vwy / wet) * uy, mr = 160 * this.U;   // rising through water: never faster than this
+          if (ru > mr) { b.vx -= ux * (ru - mr); b.vy -= uy * (ru - mr); } }
+      } else b.am = 1;
+      const am = b.am;
+      b.vx += fx * b.invM * dt * am; b.vy += fy * b.invM * dt * am; b.w += tq * b.invI * dt * am;
       b.w *= 0.998;
     }
     for (const g of this.grabs) {
@@ -3048,12 +3220,21 @@ class World {
   }
   pushFromBodies() {
     const { px, py, vx, vy, pt } = this, N = this.N, r = this.r, pa = 2 * Math.sqrt(3) * r * r, MPT = [1, 0.8, 0.1, 2 * CFG.sandWeight, 2.4, 1.1, 1.0];
+    const useH = this.hashStep === this.stepCount, buf = this._pfb && this._pfb.length >= N ? this._pfb : (this._pfb = new Int32Array(this.maxP));
+    const { pNX, pNY, pInv, cellStart, cellEntries } = this;
     for (const b of this.bodies) {
       const R = b.R + r;
-      let jx = 0, jy = 0, jt = 0, cx = 0, cy = 0;
-      for (let i = 0; i < N; i++) {
+      let jx = 0, jy = 0, jt = 0, cx = 0, cy = 0, nc = 0;
+      if (useH) {                                  // only the drops in the cells around the object (the grid from the separation step), not all of them
+        const gx0 = clamp(((b.x - R - 2) * pInv) | 0, 0, pNX - 1), gx1 = clamp(((b.x + R + 2) * pInv) | 0, 0, pNX - 1), gy0 = clamp(((b.y - R - 2) * pInv) | 0, 0, pNY - 1), gy1 = clamp(((b.y + R + 2) * pInv) | 0, 0, pNY - 1);
+        for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) { const c = gy * pNX + gx; for (let k = cellStart[c], e = cellStart[c + 1]; k < e; k++) { const j = cellEntries[k]; if (j < N) buf[nc++] = j; } }
+      } else for (let i = 0; i < N; i++) buf[nc++] = i;
+      for (let q = 0; q < nc; q++) {
+        const i = buf[q];
         const dx = px[i] - b.x; if (dx > R || dx < -R) continue;
         const dy = py[i] - b.y; if (dy > R || dy < -R || dx * dx + dy * dy > R * R) continue;
+        { const fx = dx * b.c + dy * b.s + b.cx - 0.5 + b.P, fy = -dx * b.s + dy * b.c + b.cy - 0.5 + b.P;   // quick look first (nearest texel): clearly away from it -> next drop
+          if (fx < 0 || fy < 0 || fx >= b.SW - 1.001 || fy >= b.SH - 1.001 || b.sdf[(fy | 0) * b.SW + (fx | 0)] > r + 1.5) continue; }
         const d = sampleBody(b, px[i], py[i]);
         if (d >= r) continue;
         const nx = SB_NX, ny = SB_NY, pen = r - d;
@@ -3103,13 +3284,12 @@ class World {
         const wet = denW[cell] > rest * 0.3 || smother[cell] || ((st > 0 || heat[cell] > 0.5) && this.wetAround(cell) >= 4);
         if (st > 0 && b.crumbling) {
           st -= dt; burningHere++; nb++;              // keeps the fire step running until the crumbs are gone
-          if (Math.random() < 7 * dt) this.spawnEmber(wx + (Math.random() - 0.5) * 3, wy + (Math.random() - 0.5) * 3,
-            (Math.random() - 0.5) * 30 * U, (Math.random() - 0.5) * 30 * U, 0.2 + Math.random() * 0.35, 2);
+          if (Math.random() < 4 * dt) this.riseEmber(wx + (Math.random() - 0.5) * 3, wy + (Math.random() - 0.5) * 3);
           if (st <= 0) {
             st = -1;
             const bi = (blk % BW) * 2, bj = ((blk / BW) | 0) * 2;
             for (let j = bj; j < Math.min(b.H, bj + 2); j++) for (let i = bi; i < Math.min(b.W, bi + 2); i++) if (b.m[j * b.W + i] === 2) this.removeBodyPixel(b, i, j);
-            for (let q = 0; q < 3; q++) this.spawnEmber(wx, wy, (Math.random() - 0.5) * 50 * U, (Math.random() - 0.5) * 50 * U, 0.25 + Math.random() * 0.35, 2);
+            this.riseEmber(wx, wy);
           }
           b.blockBurn[blk] = st;
           continue;
@@ -3134,11 +3314,12 @@ class World {
         }
       }
       // fire went out on a mostly burnt object: the last charred crumbs burn away too
+      b.burning = burningHere > 0;
       if (b.crumbling && !burningHere) {      // crumbling finished: sweep up any last specks
         let k = 0;
         for (let j = 0; j < b.H; j++) for (let i = 0; i < b.W; i++) if (b.m[j * b.W + i] === 2) {
           const lx = i + 0.5 - b.cx, ly = j + 0.5 - b.cy;
-          if ((k++ & 3) === 0) this.spawnEmber(b.x + lx * c - ly * s, b.y + lx * s + ly * c, (Math.random() - 0.5) * 40 * U, (Math.random() - 0.5) * 40 * U, 0.25 + Math.random() * 0.35, 2);
+          if ((k++ & 7) === 0) this.riseEmber(b.x + lx * c - ly * s, b.y + lx * s + ly * c);
           this.removeBodyPixel(b, i, j);
         }
       }
@@ -3671,19 +3852,38 @@ class World {
     this.refreshWalls(box);
     if (this.onHole) this.onHole(x, y, a, b, nx, ny, box);
   }
-  blastBodies(x, y, R, P, destroyWood, destroyAll, dR = R) {
+  scorch(x, y, R) {                             // blackens wood (walls & objects) around a blast: darkest close in
+    const { NX, NY, h, woodN, char: ch } = this;
+    const cx0 = clamp(((x - R) / h) | 0, 0, NX - 1), cx1 = clamp(((x + R) / h) | 0, 0, NX - 1), cy0 = clamp(((y - R) / h) | 0, 0, NY - 1), cy1 = clamp(((y + R) / h) | 0, 0, NY - 1);
+    for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
+      const c = cy * NX + cx; if (!woodN[c]) continue;
+      const d = Math.hypot((cx + 0.5) * h - x, (cy + 0.5) * h - y) / R; if (d >= 1) continue;
+      const q = clamp((d - 0.55) / 0.45, 0, 1), v = 0.06 + 0.94 * q * q * (0.85 + 0.3 * Math.random()); if (v < ch[c]) { ch[c] = v; this.charList.push(c); }   // black at the broken edge, fading out
+    }
+    for (const b of this.bodies) {
+      if (!b.hasWood || Math.hypot(b.x - x, b.y - y) > R + b.R) continue;
+      const smp = b.smp;
+      for (let k = 0; k < smp.length; k += 5) {
+        if (!smp[k + 4]) continue;
+        const wx = b.x + smp[k] * b.c - smp[k + 1] * b.s, wy = b.y + smp[k] * b.s + smp[k + 1] * b.c, d = Math.hypot(wx - x, wy - y) / R;
+        if (d < 0.55 || (d < 1 && Math.random() < (1 - d) * 1.6)) this.charBlock(b, smp[k + 3]);
+      }
+    }
+  }
+  blastBodies(x, y, R, P, softR = 0, hardR = 0) {   // pushes objects away · breaks wood & coal within softR, stone & the rest within hardR
     for (const b of this.bodies) {
       const dx = b.x - x, dy = b.y - y, d = Math.hypot(dx, dy) + 0.01;
       if (d > 2 * R + b.R) continue;
       const f = clamp(1 - (d - b.R * 0.5) / (2 * R), 0, 1), k = P * f * clamp(800 / b.mass, 0.1, 2.5);
       b.vx += dx / d * k; b.vy += dy / d * k; b.w += (Math.random() - 0.5) * 10 * f;
-      if ((destroyWood && b.hasWood) || destroyAll) {
+      if ((softR > 0 || hardR > 0) && d < Math.max(softR, hardR) * 1.25 + b.R) {
         for (let j = 0; j < b.H; j++) for (let i = 0; i < b.W; i++) {
           const mt = b.m[j * b.W + i];
-          if (!mt || (mt !== 2 && !destroyAll)) continue;
+          if (!mt) continue;
+          const rad = mt === 2 || mt === 4 ? softR : hardR; if (rad <= 0) continue;
           const lx = i + 0.5 - b.cx, ly = j + 0.5 - b.cy;
           const wx = b.x + lx * b.c - ly * b.s, wy = b.y + lx * b.s + ly * b.c;
-          const rr = dR * (0.75 + 0.5 * vnoise(i * 0.3, j * 0.3));
+          const rr = rad * (0.75 + 0.5 * vnoise(i * 0.3, j * 0.3));
           if ((wx - x) * (wx - x) + (wy - y) * (wy - y) < rr * rr) this.removeBodyPixel(b, i, j);
         }
       }
@@ -3794,8 +3994,10 @@ class World {
       const dx = cr.x - x, dy = cr.y - y, d = Math.hypot(dx, dy) + 0.5;
       if (d < 2 * R) { const f = P * 0.4 * (1 - d / (2 * R)) / d; cr.vx += dx * f; cr.vy += dy * f; cr.scared = 3; }
     }
-    this.burnAt(x, y, R);
-    this.blastBodies(x, y, R, 350 * U, true);
+    this.blastHole(x, y, R * 0.7, R * 0.7, -this.upX, -this.upY);   // like a bomb, small: a bit of stone,
+    this.burnAt(x, y, R, 'smash');                                   // more wood & coal
+    this.blastBodies(x, y, R, 350 * U, R, R * 0.7);
+    this.scorch(x, y, R * 1.7);
     for (let yy = Math.max(0, cy - 2); yy <= Math.min(NY - 1, cy + 2); yy++) for (let xx = Math.max(0, cx - 2); xx <= Math.min(NX - 1, cx + 2); xx++) {
       const q = 1 - Math.hypot(xx - cx, yy - cy) / 3; if (q > 0) flashSrc[yy * NX + xx] = Math.max(flashSrc[yy * NX + xx], q);
     }
@@ -4672,15 +4874,17 @@ class World {
       const q = this.sandQueue; this.sandQueue = [];
       // (no grey grit any more: broken stone just disappears)
     }
+    const p0 = performance.now();
     this.emit(dt);
     this.integrate(dt, gx, gy);
     this.separate();
-    this.collide();
+    this.collide(); const p1 = performance.now();
     this.stepMills(dt);
-    this.stepBodies(dt);
+    const pf = performance.now(); this.stepBodies(dt); const pb = performance.now();
     this.sandVel(dt);
     this.stepLava(dt);
-    this.stepFire(dt);
+    this.stepFire(dt); const pe = performance.now();
+    this.prof = this.prof || { obj: 0, fire: 0 }; this.prof.obj = this.prof.obj * 0.95 + (pb - pf) * 0.05; this.prof.fire = this.prof.fire * 0.95 + (pe - pb) * 0.05;   // (shown in the FPS line)
     this.lavaFlames(dt);
     this.stepPlast(dt);
     this.updateBombs(dt);
@@ -4718,9 +4922,10 @@ class World {
     this.stepAcid(dt);
     this.stepShots(dt);
     this.drain(dt);
+    const p2 = performance.now();
     this.p2g();                              // also computes the densities (merged pass)
     this.project(dt);
-    this.g2p();
+    this.g2p(); { const pr = this.prof, wv = (p1 - p0) + (performance.now() - p2); pr.water = (pr.water || 0) * 0.95 + wv * 0.05; }
     this.updateCreatures(dt, gx, gy);
     this.stepCount++;
   }
@@ -4763,14 +4968,14 @@ void main(){
   vH = floor(aP.z / 16.0) / 63.0;                     // the grain's own shade: stays the same while it moves (no flicker)
 }`;
 const FS_SAND = `#version 300 es
-precision mediump float; in float vH; in float vG; in float vB; in float vK; out vec4 o;
+precision mediump float; in float vH; in float vG; in float vB; in float vK; uniform float uToon, uRel; out vec4 o;
 void main(){
   vec2 q = gl_PointCoord * 2.0 - 1.0; float r2 = dot(q, q);
   if (r2 > 1.0) discard;
   vec3 c = mix(mix(vec3(0.96, 0.83, 0.5), vec3(0.78, 0.6, 0.3), vH), mix(vec3(0.62, 0.63, 0.67), vec3(0.42, 0.43, 0.47), vH), vG);
   c = mix(c, mix(vec3(0.16, 0.15, 0.16), vec3(0.07, 0.07, 0.08), vH), vK);   // black volcanic sand
   c = mix(c, vec3(0.45, 0.46, 0.5), vB);
-  c *= 0.88 + 0.12 * (-q.x - q.y) * 0.7;
+  c *= uToon > 0.5 ? (r2 > 0.6 ? 0.8 : 1.0) : 1.0 + (0.12 * (-q.x - q.y) * 0.7 - 0.12) * min(uRel, 1.5);
   o = vec4(c, 1.0);
 }`;
 const VS_LAVA = `#version 300 es
@@ -4791,7 +4996,7 @@ void main(){
   o = vA > 1.5 ? vec4(0.0, 0.0, 0.0, w) : (vA > 0.5 ? vec4(0.0, 0.0, w, 0.0) : vec4(w, w * vH, 0.0, 0.0));   // lava: r = amount, g = cooling · acid: b · slime: a
 }`;
 const FS_LAVA_COMP = `#version 300 es
-precision highp float; in vec2 vUv; uniform sampler2D uDen; uniform vec2 uTexel; uniform float uTime; out vec4 o;
+precision highp float; in vec2 vUv; uniform sampler2D uDen; uniform vec2 uTexel; uniform float uTime, uToon, uHard, uRel, uFlat; out vec4 o;
 float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }
@@ -4805,37 +5010,37 @@ void main(){
   vec3 cL = vec3(0.0); float aL = 0.0;
   if (d >= T - 0.05) {                                  // lava: slowly moving glowing crust, grey when cooling into stone
     float cool = clamp(D4.g / max(d, 1e-3), 0.0, 1.0);
-    vec3 n = normalize(vec3(-(xp.r - xm.r) * 1.6, -(yp.r - ym.r) * 1.6, 1.0));
-    float thick = clamp((d - T) * 1.2, 0.0, 1.0);
+    vec3 n = normalize(vec3(-(xp.r - xm.r) * 1.6 * uRel, -(yp.r - ym.r) * 1.6 * uRel, 1.0));
+    float thick = mix(clamp((d - T) * 1.2, 0.0, 1.0), 0.6, uFlat);
     float glow = 0.1 + 0.8 * thick;                     // plain glowing lava, darker crust at its edges (no pattern, no flashing)
     vec3 crust = mix(vec3(0.22, 0.05, 0.03), vec3(0.45, 0.1, 0.04), thick);
     vec3 hot = mix(vec3(1.0, 0.35, 0.04), vec3(1.0, 0.85, 0.3), glow * glow);
     cL = mix(crust, hot, clamp(glow * 1.2 + 0.25 * (1.0 - thick) + 0.15, 0.0, 1.0));
     float L = dot(n, Ld); cL *= 0.75 + 0.35 * L;
-    cL += pow(max(dot(n, normalize(vec3(-0.2, 0.3, 1.0))), 0.0), 40.0) * 0.25;
+    cL += min(uRel, 1.0) * pow(max(dot(n, normalize(vec3(-0.2, 0.3, 1.0))), 0.0), 40.0) * 0.25;
     cL = mix(cL, vec3(1.0, 0.5, 0.1), (1.0 - smoothstep(T - 0.02, T + 0.08, d)) * 0.6);
     cL = mix(cL, vec3(0.42, 0.43, 0.47) * (0.85 + 0.3 * L), smoothstep(0.0, 0.85, cool));
     aL = smoothstep(T - 0.05, T + 0.03, d);
   }
   vec3 cA = vec3(0.0); float aA = 0.0;
   if (da >= T - 0.05) {                                 // acid: green, bubbling, see-through
-    vec3 n = normalize(vec3(-(xp.b - xm.b) * 1.8, -(yp.b - ym.b) * 1.8, 1.0));
-    float thick = clamp((da - T) * 1.4, 0.0, 1.0);
+    vec3 n = normalize(vec3(-(xp.b - xm.b) * 1.8 * uRel, -(yp.b - ym.b) * 1.8 * uRel, 1.0));
+    float thick = mix(clamp((da - T) * 1.4, 0.0, 1.0), 0.6, uFlat);
     cA = mix(vec3(0.62, 0.95, 0.25), vec3(0.18, 0.62, 0.08), thick);
     cA *= 0.8 + 0.3 * dot(n, Ld);
-    cA += pow(max(dot(n, normalize(vec3(-0.2, 0.3, 1.0))), 0.0), 60.0) * 0.6;
+    cA += min(uRel, 1.0) * pow(max(dot(n, normalize(vec3(-0.2, 0.3, 1.0))), 0.0), 60.0) * 0.6;
     cA = mix(cA, vec3(0.85, 1.0, 0.4), (1.0 - smoothstep(T - 0.02, T + 0.08, da)) * 0.5);
     aA = smoothstep(T - 0.05, T + 0.03, da) * mix(0.72, 0.9, thick);
   }
   vec3 cS = vec3(0.0); float aS = 0.0;
   const float TS = 0.13;                                // slime: lower threshold -> drops melt together into gooey strings
   if (ds >= TS - 0.04) {                                // slime: thick, opaque, wet-glossy goo with a dark outline
-    vec3 n = normalize(vec3(-(xp.a - xm.a) * 3.0, -(yp.a - ym.a) * 3.0, 1.0));
-    float thick = clamp((ds - TS) * 1.6, 0.0, 1.0);
+    vec3 n = normalize(vec3(-(xp.a - xm.a) * 3.0 * uRel, -(yp.a - ym.a) * 3.0 * uRel, 1.0));
+    float thick = mix(clamp((ds - TS) * 1.6, 0.0, 1.0), 0.6, uFlat);
     cS = mix(vec3(0.98, 0.45, 0.95), vec3(0.62, 0.08, 0.72), thick);                  // light pink edges, deep violet body
     float L = dot(n, Ld); cS *= 0.6 + 0.55 * L;
-    cS += pow(max(dot(n, normalize(vec3(-0.35, 0.45, 0.82))), 0.0), 24.0) * 0.9;      // big wet highlight
-    cS += pow(max(dot(n, normalize(vec3(0.3, -0.2, 0.93))), 0.0), 80.0) * 0.5;       // second small glint
+    cS += min(uRel, 1.0) * pow(max(dot(n, normalize(vec3(-0.35, 0.45, 0.82))), 0.0), 24.0) * 0.9;      // big wet highlight
+    cS += min(uRel, 1.0) * pow(max(dot(n, normalize(vec3(0.3, -0.2, 0.93))), 0.0), 80.0) * 0.5;       // second small glint
     float rim = 1.0 - smoothstep(TS - 0.02, TS + 0.06, ds);
     cS = mix(cS, vec3(0.22, 0.0, 0.3), rim * 0.85);                                   // dark gooey outline
     aS = smoothstep(TS - 0.04, TS + 0.02, ds);                                        // opaque
@@ -4844,7 +5049,17 @@ void main(){
   vec3 cm = a > 0.001 ? (cA * aA + cL * aL * (1.0 - aA)) / a : vec3(0.0);   // acid lies over lava
   float a2 = aS + a * (1.0 - aS);
   if (a2 < 0.002) discard;
-  o = vec4((cS * aS + cm * a * (1.0 - aS)) / a2, a2);   // slime over both
+  vec3 cc = (cS * aS + cm * a * (1.0 - aS)) / a2;
+  if (uToon > 0.5) {                  // cartoon: posterised colours, hard edge with a dark outline
+    cc = floor(cc * 4.0 + 0.5) / 4.0;
+    float m = max(max(d, da), ds / 0.6 * T);
+    float w = fwidth(m) + 0.004;
+    cc *= mix(0.3, 1.0, smoothstep(T + 0.04 - w, T + 0.04 + w, m));
+    a2 = smoothstep(T - 0.02 - w, T - 0.02 + w, m) * max(max(aL, aS), min(aA * 1.2, 0.9) > 0.0 ? 0.9 : 0.0);
+    if (a2 < 0.002) discard;
+  }
+  if (uHard > 0.5) { a2 = step(0.5, a2); if (a2 < 0.5) discard; }
+  o = vec4(cc, a2);   // slime over both
 }`;
 const FS_POINTS = `#version 300 es
 precision mediump float;
@@ -4870,12 +5085,18 @@ const FS_BLIT = `#version 300 es
 precision mediump float;
 in vec2 vUv; uniform sampler2D uTex; uniform float uBgB; out vec4 o;
 void main(){ o = vec4(texture(uTex, vec2(vUv.x, 1.0 - vUv.y)).rgb * uBgB, 1.0); }`;
+const FS_OUT = `#version 300 es
+precision mediump float; in vec2 vUv; uniform sampler2D uTex; out vec4 o;
+void main(){ o = vec4(texture(uTex, vUv).rgb, 1.0); }`;
+const FS_OVL = `#version 300 es
+precision mediump float; in vec2 vUv; uniform sampler2D uTex; out vec4 o;
+void main(){ o = texture(uTex, vec2(vUv.x, 1.0 - vUv.y)); }`;
 const VS_SPRITE = `#version 300 es
 in vec4 aV; out vec2 vT;
 void main(){ gl_Position = vec4(aV.xy, 0.0, 1.0); vT = aV.zw; }`;
 const FS_BODY = `#version 300 es
 precision mediump float;
-in vec2 vT; uniform sampler2D uTex; uniform vec2 uTexel, uL; uniform float uMode; out vec4 o;
+in vec2 vT; uniform sampler2D uTex; uniform vec2 uTexel, uL; uniform float uMode, uToon; out vec4 o;
 float A(vec2 uv){ return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? 0.0 : texture(uTex, uv).a; }
 void main(){
   vec4 c = texture(uTex, vT);
@@ -4884,6 +5105,13 @@ void main(){
   vec2 g = vec2(A(vT + vec2(e.x, 0.0)) - A(vT - vec2(e.x, 0.0)), A(vT + vec2(0.0, e.y)) - A(vT - vec2(0.0, e.y)));
   float lit = dot(-g, uL);                                                  // outward normal = -alpha gradient
   o = vec4(min(c.rgb * (1.0 + 0.55 * lit) + max(lit, 0.0) * 0.08 * c.a, vec3(c.a)), c.a);
+  if (uToon > 0.5) {                  // cartoon: flat posterised colours, black outline at the edge
+    vec3 k = c.a > 0.01 ? c.rgb / c.a : vec3(0.0);
+    vec3 avg = (texture(uTex, vT + e * 2.0).rgb + texture(uTex, vT - e * 2.0).rgb + texture(uTex, vT + vec2(e.x, -e.y) * 2.0).rgb + c.rgb) * 0.25;
+    k = floor(mix(k, avg / max(c.a, 0.01), 0.6) * 4.0 + 0.5) / 4.0;
+    float edge = smoothstep(0.15, 0.5, length(g));
+    o = vec4(mix(k, vec3(0.12, 0.08, 0.06), edge) * c.a, c.a);
+  }
   if (uMode < -0.5) o.rgb = mix(o.rgb, vec3(0.25, 0.55, 1.0) * c.a, 0.45);   // debug: sleeping object
 }`;
 const FS_SPRITE = `#version 300 es
@@ -4896,7 +5124,7 @@ in vec2 vUv;
 uniform sampler2D uBg, uDen;
 uniform vec2 uTexel;
 uniform float uTime, uAspect, uFlipBg;
-uniform vec3 uShallow, uDeep;
+uniform vec3 uShallow, uDeep; uniform float uToon, uRelief, uHard, uFlat;
 out vec4 o;
 const float T = 0.22;
 float caustic(vec2 p, float t){
@@ -4921,7 +5149,7 @@ void main(){
   float d = D.r;
   vec3 bg = bgAt(vUv);
   float sh = texture(uDen, vUv + vec2(-uTexel.x * 3.0, uTexel.y * 4.0)).r;
-  float shadow = smoothstep(0.05, 0.5, sh) * 0.22;
+  float shadow = smoothstep(0.05, 0.5, sh) * 0.22 * min(uRelief, 1.5);
   if (d < T - 0.06) { o = vec4(bg * (1.0 - shadow), 1.0); return; }
 
   vec2 o1 = uTexel * 2.5, o2 = vec2(uTexel.x, -uTexel.y) * 2.5;
@@ -4929,9 +5157,9 @@ void main(){
   float a2 = texture(uDen, vUv + o2).r, b2 = texture(uDen, vUv - o2).r;
   vec2 g = vec2((a1 - b1) + (a2 - b2), (a1 - b1) - (a2 - b2)) * 0.5;
   float a = smoothstep(T - 0.05, T + 0.03, d);
-  float thick = clamp((d - T) * 1.4, 0.0, 1.0);
+  float thick = mix(clamp((d - T) * 1.4, 0.0, 1.0), 0.55, uFlat);   // (flat slider: same depth colour everywhere)
   float oilF = clamp(D.b / d, 0.0, 1.0), foamF = clamp(D.a / d, 0.0, 1.0);
-  vec3 n = normalize(vec3(-g * mix(2.2, 0.45, thick) * (1.0 - oilF * 0.55), 1.0));
+  vec3 n = normalize(vec3(-g * mix(2.2, 0.45, thick) * (1.0 - oilF * 0.55) * uRelief * (1.0 - uFlat), 1.0));   // 3D relief (slider: 0 = flat)
 
   vec2 off = n.xy * (0.006 + 0.01 * thick);
   vec3 refr = bgAt(vUv + off);
@@ -4943,17 +5171,17 @@ void main(){
   vec3 oilT = mix(vec3(0.85, 0.58, 0.14), vec3(0.32, 0.17, 0.03), thick);
   vec3 ocol = mix(refr * vec3(0.85, 0.7, 0.35), oilT, 0.6 + 0.35 * thick);
   vec3 film = 0.5 + 0.5 * cos(6.2832 * (vec3(0.0, 0.33, 0.67) + dot(n.xy, vec2(1.6, 1.2)) + d * 0.8 + uTime * 0.05));
-  ocol = mix(ocol, film, 0.32 * (1.0 - smoothstep(0.0, 0.5, thick)));
+  ocol = mix(ocol, film, 0.22 * smoothstep(T + 0.06, T + 0.2, d) * (1.0 - smoothstep(0.2, 0.6, thick)));   // rainbow sheen only inside the oil (it made a coloured fringe at the borders)
   vec3 col = mix(wcol, ocol, oilF);
 
   vec3 L = normalize(vec3(-0.45, 0.55, 0.75));
   vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
   float spec = pow(max(dot(n, H), 0.0), mix(70.0, 120.0, oilF));
   float fres = pow(1.0 - n.z, 2.0);
-  col += spec * mix(0.85, 1.3, oilF) + fres * 0.35;
+  col += (spec * mix(0.85, 1.3, oilF) + fres * 0.35) * min(uRelief, 1.0);
 
   float rim = smoothstep(T - 0.05, T + 0.02, d) * (1.0 - smoothstep(T + 0.02, T + 0.13, d));
-  col = mix(col, mix(uDeep, vec3(0.08, 0.05, 0.0), oilF) * 0.75, rim * 0.45);
+  col = mix(col, mix(uDeep, vec3(0.08, 0.05, 0.0), oilF) * 0.75, rim * 0.45 * (1.0 - uFlat * 0.7));
 
   float sp = D.g / d;
   col = mix(col, vec3(1.0), smoothstep(0.55, 1.0, sp) * 0.4 * (1.0 - oilF));   // fast water: a bit lighter (less white than before)
@@ -4965,6 +5193,18 @@ void main(){
     fc += spec * 0.2;
     col = mix(col, fc, smoothstep(0.12, 0.6, foamF));
   }
+  if (uToon > 0.5) {                 // cartoon water: flat colour bands, white shine stripe, dark outline
+    vec3 base = mix(mix(mix(uShallow, uDeep, 0.35), uDeep, step(0.5, thick)), mix(vec3(0.98, 0.72, 0.2), vec3(0.6, 0.33, 0.05), step(0.45, thick)), step(0.5, oilF));
+    float shine = step(0.35, dot(normalize(n.xy + 1e-4), vec2(-0.6, 0.8)) * length(n.xy) * 4.0) * step(T + 0.2, d);
+    col = mix(base, vec3(1.0), shine * 0.55 * (1.0 - oilF * 0.5));
+    col = mix(col, vec3(0.96, 0.98, 1.0), step(0.35, foamF));
+    float w = fwidth(d) * 1.2 + 0.004;
+    float ol = 1.0 - smoothstep(T - 0.03, T + 0.03, min(min(a1, b1), min(a2, b2)));   // outline: a neighbour 2.5 px away is outside
+    col = mix(col, mix(uDeep * 0.3, vec3(0.25, 0.12, 0.0), oilF), ol);
+    a = smoothstep(T - w, T + w, d);
+    shadow = step(0.25, sh) * 0.18;
+  }
+  if (uHard > 0.5) { a = step(T, d); shadow = step(0.25, sh) * 0.15; }   // one resolution, hard pixels: each pixel is water or not
   o = vec4(mix(bg * (1.0 - shadow), col, a), 1.0);
 }`;
 
@@ -4978,19 +5218,39 @@ void main(){
 }`;
 const FS_F_VEL = `#version 300 es
 precision highp float; in vec2 vUv;
-uniform sampler2D uVel, uScal, uCurl, uSolid;
-uniform vec2 uTexel, uInvDomain, uUp; uniform float uDt, uBuoy, uVort, uVmax;
+uniform sampler2D uVel, uScal, uCurl, uSolid, uWindT;
+uniform vec2 uTexel, uInvDomain, uUp; uniform float uWS, uWA; uniform float uDt, uBuoy, uVort, uVmax, uTime, uTurb, uEddy, uWind, uCalm, uRes, uSide;
 out vec4 o;
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float pot(vec2 p){ return vn(p) + 0.5 * vn(p * 2.03 + 17.3); }
 void main(){
   vec2 v = texture(uVel, vUv).xy;
-  vec2 nv = texture(uVel, vUv - v * uDt * uInvDomain).xy * 0.985;
+  vec2 vm = texture(uVel, vUv - v * uDt * 0.5 * uInvDomain).xy;        // midpoint backtrace (RK2): steady even with big steps
+  vec2 nv = texture(uVel, vUv - vm * uDt * uInvDomain).xy * exp(-0.6 * uCalm * uDt);
   vec4 s = texture(uScal, vUv);
-  nv += uUp * (s.r + s.a * 0.8 + s.b * 0.5 - s.g * 0.06) * uBuoy * uDt;
+  float T = s.r + s.a * 0.8;
+  nv += uUp * (T + s.b * 0.5 - s.g * 0.06) * uBuoy * uDt;                     // hot gas rises, smoke is a bit heavy
+  nv += vec2(uUp.y, -uUp.x) * uWind * clamp(T + s.g + s.b, 0.0, 1.0) * uDt;   // wind pushes flames & smoke sideways
+  vec2 wz = texture(uWindT, vUv).gb * 2.0 - 1.0; float wf = length(wz);       // wind tool zones (same as for water)
+  if (wf > 0.02 && uWA > 0.0) { vec2 wd = wz / wf; float vt = dot(nv, wd), tg = uWS * wf; nv += wd * clamp(tg - vt, 0.0, uWA * wf * uDt); }
+  // vorticity confinement: keeps the swirls alive (they would blur away on a coarse grid)
   float c = texture(uCurl, vUv).x;
   float cL = abs(texture(uCurl, vUv - vec2(uTexel.x, 0.)).x), cR = abs(texture(uCurl, vUv + vec2(uTexel.x, 0.)).x);
   float cB = abs(texture(uCurl, vUv - vec2(0., uTexel.y)).x), cT = abs(texture(uCurl, vUv + vec2(0., uTexel.y)).x);
   vec2 g = vec2(cR - cL, cT - cB); g /= length(g) + 1e-4;
   nv += vec2(g.y, -g.x) * c * uVort * uDt;
+  // turbulence: a divergence-free curl-noise push, only where it is hot -> flames break into licking tongues & eddies
+  if (T > 0.02) {
+    vec2 q = vUv / uInvDomain * 0.16 / (uEddy * max(1.0, uRes * 0.6)) - uUp * vec2(1., -1.) * uTime * 1.6;
+    float e = 0.35, p0 = pot(q), px = pot(q + vec2(e, 0.)), py = pot(q + vec2(0., e));
+    nv += vec2(py - p0, -(px - p0)) / e * min(T, 1.2) * uTurb * uDt;
+  }
+  if (uSide < 0.999) {             // side pull: cold air flowing sideways into the fires (they lean toward each other) is weakened
+    vec2 side = vec2(uUp.y, -uUp.x); float sv = dot(nv, side);
+    nv -= side * sv * (1.0 - uSide) * (1.0 - smoothstep(0.05, 0.4, T)) * min(1.0, 10.0 * uDt);
+  }
   float l = length(nv); if (l > uVmax) nv *= uVmax / l;
   nv *= 1.0 - texture(uSolid, vUv).r;
   o = vec4(nv, 0., 1.);
@@ -5017,61 +5277,118 @@ void main(){
   vec2 v = texture(uVel, vUv).xy - 0.5 * vec2(R - L, T - B);
   o = vec4(v * (1.0 - texture(uSolid, vUv).r), 0., 1.);
 }`;
+const FS_F_ADV = `#version 300 es
+precision highp float; in vec2 vUv; uniform sampler2D uVel, uScal; uniform vec2 uInvDomain; uniform float uDt; out vec4 o;
+void main(){ vec2 v = texture(uVel, vUv).xy; v = texture(uVel, vUv - v * uDt * 0.5 * uInvDomain).xy; o = texture(uScal, vUv - v * uDt * uInvDomain); }`;
 const FS_F_SCAL = `#version 300 es
 precision highp float; in vec2 vUv;
-uniform sampler2D uVel, uScal, uSrc, uSolid; uniform vec2 uInvDomain; uniform float uDt, uTime, uSize;
+uniform sampler2D uVel, uScal, uAdv, uSrc, uSolid; uniform vec2 uInvDomain, uTexel; uniform float uDt, uTime, uSize, uMaxF, uShape, uSharp, uFlick, uFRate, uLen, uSmoke, uSmokeL, uSteam; uniform vec2 uFine;
 out vec4 o;
 void main(){
-  vec2 v = texture(uVel, vUv).xy;
-  vec4 s = texture(uScal, vUv - v * uDt * uInvDomain);
+  vec2 v = texture(uVel, vUv).xy; v = texture(uVel, vUv - v * uDt * 0.5 * uInvDomain).xy; vec2 d = v * uDt * uInvDomain;
+  vec4 s1 = texture(uAdv, vUv);                                 // plain semi-Lagrangian result
+  vec4 back = texture(uAdv, vUv + d);                            // ...advected back again
+  vec4 s = s1 + 0.5 * uSharp * (texture(uScal, vUv) - back);              // MacCormack: remove the blur error
+  vec2 p = (vUv - d) / uTexel - 0.5, f = floor(p) + 0.5;          // clamp to the 4 source texels -> no overshoot
+  vec4 a0 = texture(uScal, f * uTexel), a1 = texture(uScal, (f + vec2(1, 0)) * uTexel), a2 = texture(uScal, (f + vec2(0, 1)) * uTexel), a3 = texture(uScal, (f + vec2(1, 1)) * uTexel);
+  s = clamp(s, min(min(a0, a1), min(a2, a3)), max(max(a0, a1), max(a2, a3)));
   vec4 src = texture(uSrc, vUv);
-  vec2 q = vUv * vec2(70.0, 52.0) + vec2(0.0, uTime * 2.5);       // smooth moving noise: flames flicker softly, no per-frame jitter
+  if (uShape > 0.5) {                     // flames start at the real edge of the wood (full resolution), not on the 5-px heat cells
+    vec2 a = vec2(uFine.x * 1.5, 0.0), b = vec2(0.0, uFine.y * 1.5), A = a * 3.5, B = b * 3.5;
+    float wH = texture(uSolid, vUv).g;
+    float wN = max(max(texture(uSolid, vUv + a).g, texture(uSolid, vUv - a).g), max(texture(uSolid, vUv + b).g, texture(uSolid, vUv - b).g));
+    float wC = max(wH, max(max(texture(uSolid, vUv + A).g, texture(uSolid, vUv - A).g), max(texture(uSolid, vUv + B).g, texture(uSolid, vUv - B).g)));
+    float inside = wH, atEdge = wN * (1.0 - wH);                    // the pixel is wood / air touching wood / plain air
+    src.r *= mix(mix(1.0, uShape, atEdge), 0.3, inside);   // brightest right at the wood surface, weak inside it, unchanged in the air around (no empty rim)
+  }
+  vec2 q = vUv * vec2(140.0, 104.0) + vec2(0.0, uTime * 2.5 * uFRate);       // smooth moving noise: flames flicker softly, no per-frame jitter
   vec2 qi = floor(q), qf = fract(q); qf = qf * qf * (3.0 - 2.0 * qf);
   float h00 = fract(sin(dot(qi, vec2(12.9898, 78.233))) * 43758.5453), h10 = fract(sin(dot(qi + vec2(1, 0), vec2(12.9898, 78.233))) * 43758.5453);
   float h01 = fract(sin(dot(qi + vec2(0, 1), vec2(12.9898, 78.233))) * 43758.5453), h11 = fract(sin(dot(qi + vec2(1, 1), vec2(12.9898, 78.233))) * 43758.5453);
   float n = mix(mix(h00, h10, qf.x), mix(h01, h11, qf.x), qf.y);
-  s.r = s.r * exp(-4.2 / uSize * uDt) + src.r * (0.55 + 0.9 * n) * uDt * 6.5 * (0.6 + 0.4 * uSize);
+  float r0 = s.r; s.r = s.r * exp(-(2.6 + 2.2 * s.r) / (uSize * uLen) * uDt);   // hot gas cools (the hottest fastest) -> tongues taper off
+  s.g += (r0 - s.r) * 0.12 * uSmoke;   // burnt-out flame tips leave a little smoke
+  s.r = s.r + src.r * max(0.0, 1.0 + (n - 0.5) * 0.9 * uFlick) * uDt * 6.5 * (0.6 + 0.4 * uSize);
   s.a = s.a * exp(-3.5 * uDt) + src.a * uDt * 14.0;
-  s.g = s.g * exp(-0.9 * uDt) + max(src.g, src.a * 0.6) * uDt * 1.1;
-  s.b = s.b * exp(-1.2 * uDt) + src.b * uDt * 5.0;
-  o = clamp(s, 0., 3.) * (1.0 - texture(uSolid, vUv).r);
+  s.g = s.g * exp(-0.9 / uSmokeL * uDt) + max(src.g, src.a * 0.6) * uDt * 1.1 * uSmoke;
+  s.b = s.b * exp(-1.2 * uDt) + src.b * uDt * 5.0 * uSteam;
+  o = clamp(s, 0., 10.) * (1.0 - texture(uSolid, vUv).r);
+  o.r = min(o.r, uMaxF);   // big fires: the flames stop growing (no huge blaze over big objects); small flames are unchanged
 }`;
 const FS_FIRE = `#version 300 es
 precision highp float; in vec2 vUv;
-uniform sampler2D uScal; uniform vec2 uTexel, uUp; uniform float uTime, uAspect;
+uniform sampler2D uScal, uPrev; uniform float uMix; uniform vec2 uTexel, uPx, uUp; uniform float uTime, uAspect, uHard, uToon, uT0, uT1, uT2, uT3, uTOl, uTOlD, uTSoft, uTSm, uTSmA;
 out vec4 o;
-float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec4 SC(vec2 uv){ return mix(texture(uPrev, uv), texture(uScal, uv), uMix); }   // between the last two flame steps: smooth at any step rate
+// --- noise (cheap value noise, 3-octave fBm) ---
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ return vn(p) * 0.55 + vn(p * 2.07 + 13.1) * 0.3 + vn(p * 4.13 + 37.7) * 0.15; }
+// --- black-body like colour: dark red -> orange -> yellow -> white-hot core ---
+uniform vec3 uC0, uC1, uC2, uC3, uC4; uniform float uFlick, uFRate, uSoft, uBright, uCore, uGlow, uSmokeD;
+vec3 fireCol(float t){                 // palette: 5 colours from coolest edge to hottest core
+  vec3 c = mix(uC0, uC1, smoothstep(0.0, 0.35, t));
+  c = mix(c, uC2, smoothstep(0.3, 0.65, t));
+  c = mix(c, uC3, smoothstep(0.6, 0.95, t));
+  return mix(c, uC4, smoothstep(0.95, 1.3, t) * min(uCore, 1.0));
+}
 void main(){
   vec2 fu = vec2(vUv.x, 1.0 - vUv.y);
-  vec2 q = fu * vec2(uAspect, 1.0) * 26.0 - uUp * uTime * 4.0;
-  float n = vn(q) * 0.6 + vn(q * 2.3 + 7.1) * 0.4;
-  vec4 s = texture(uScal, fu + (n - 0.5) * uTexel * 2.5);
-  float T = min(s.r + s.a, 1.35) * (0.6 + 0.8 * n);
-  float I = smoothstep(0.12, 0.8, T);
-  vec3 ramp = vec3(1.0, 0.22, 0.03) * smoothstep(0.1, 0.5, T) + vec3(0.0, 0.5, 0.16) * smoothstep(0.45, 1.05, T)
-            + vec3(0.0, 0.22, 0.6) * smoothstep(1.0, 1.8, T);
-  vec3 fire = ramp * I * 0.95;
+  // glow taps first: nothing near -> nothing to draw (most of the screen, cheap)
   float g = 0.0;
-  for (int k = 0; k < 4; k++) { float a = float(k) * 1.5708 + 0.4; g += texture(uScal, fu + vec2(cos(a), sin(a)) * uTexel * 8.0).r; }
-  vec3 glow = vec3(1.0, 0.5, 0.15) * smoothstep(0.1, 1.5, g * 0.25) * 0.22;
-  float smokeA = clamp(s.g * 0.45, 0.0, 0.5) * (0.75 + 0.5 * n) * (1.0 - I);
-  float steamA = clamp(s.b * 0.45, 0.0, 0.6) * (0.75 + 0.5 * n) * (1.0 - I);
-  vec3 rgb = fire + glow + vec3(0.13, 0.12, 0.12) * smokeA * (1.0 - steamA) + vec3(0.95) * steamA;
-  o = vec4(rgb, 1.0 - (1.0 - smokeA) * (1.0 - steamA));
+  for (int k = 0; k < 4; k++) { float a = float(k) * 1.5708 + 0.4; g += SC( fu + vec2(cos(a), sin(a)) * max(uPx * 9.0, uTexel * 2.0)).r; }
+  vec4 s0 = SC( fu);
+  if (g < 0.004 && s0.r + s0.g + s0.b + s0.a < 0.004) { o = vec4(0.0); return; }
+  // flame frame: 'along' points up (follows tilt), 'across' sideways
+  vec2 U = vec2(uUp.x, -uUp.y), P = fu * vec2(uAspect, 1.0);
+  float along = dot(P, U), across = dot(P, vec2(-U.y, U.x));
+  // licking tongues: noise stretched upwards and rising fast, plus a slower large swirl
+  float t = uTime * uFRate;
+  vec2 q = vec2(across * 34.0, along * 13.0 - t * 3.4);
+  float w1 = fbm(q * 0.45 + vec2(0.0, -t * 0.9));                    // big slow warp
+  float n = fbm(q + vec2(w1 * 2.2 - 1.1, 0.0));                        // detail, warped sideways = flickering tongues
+  vec2 wp = ((vec2(w1, n) - 0.5) * uPx * 3.0 - vec2(U.x, -U.y) * uPx.y * 4.0 * n) * uFlick;  // pull flame tips upward in tongues
+  vec4 s = SC( fu + wp);
+  float T = s.r + s.a * 0.8;
+  // erode the edges with the noise: a blob turns into separate tongues, the hot core stays solid
+  float F = T * (1.0 + (n - 0.6) * 0.5 * uFlick) - (1.0 - n) * 0.12 * uFlick * (1.0 - smoothstep(0.5, 1.1, T));
+  float A = smoothstep(0.04 * uSoft, 0.04 + 0.26 * uSoft, F);
+  float heat = clamp(F * 1.15, 0.0, 1.4);
+  vec3 col = fireCol(heat) * (0.75 + 0.6 * uCore * smoothstep(0.55, 1.1, F)) * uBright;  // brighter core
+  vec3 fire = col * A;
+  if (uToon > 0.5) {                  // cartoon: flat colour bands, a dark outline, no soft gradients
+    float w = fwidth(F) * 0.8 * uTSoft + 0.002 + 0.03 * (uTSoft - 1.0) * step(1.0, uTSoft);   // anti-aliased edges (softness slider)
+    float b0 = smoothstep(uT0 - w, uT0 + w, F), b1 = smoothstep(uT1 - w, uT1 + w, F), b2 = smoothstep(uT2 - w, uT2 + w, F), b3 = smoothstep(uT3 - w, uT3 + w, F);
+    float ol = b0 * (1.0 - smoothstep(uT0 + uTOl - w, uT0 + uTOl + w, F));   // rim just inside the edge
+    col = mix(mix(mix(uC1, uC2, b1), uC3, b2), uC4, b3 * min(uCore, 1.0)) * uBright;
+    col = mix(col, uC0 * (1.0 - uTOlD), ol * step(0.001, uTOl));
+    A = b0; fire = col * A;
+  }
+  vec3 glow = mix(uC1, uC2, 0.4) * smoothstep(0.05, 1.4, g * 0.25) * 0.16 * uGlow; // warm light around the flames
+  // smoke & steam: wispy (their own slower noise), smoke lit orange from the fire below
+  float ns = fbm(vec2(across * 9.0, along * 6.0 - t * 0.7) + w1);
+  float smokeA0 = clamp(s.g * 0.5 * max(1.0, uSmokeD), 0.0, 0.55 + 0.3 * max(0.0, uSmokeD - 1.0)) * (0.45 + 0.9 * ns) * (1.0 - A);
+  float steamA = clamp(s.b * 0.45, 0.0, 0.6) * (0.5 + 0.8 * ns) * (1.0 - A);
+  float smokeA = uToon > 0.5 ? smoothstep(uTSm - 0.02, uTSm + 0.02, smokeA0) * uTSmA : smokeA0; if (uToon > 0.5) steamA = smoothstep(uTSm - 0.02, uTSm + 0.02, steamA) * min(1.0, uTSmA + 0.1);   // cartoon puffs: flat
+  vec3 smokeC = mix(mix(vec3(0.55, 0.54, 0.53), vec3(0.12, 0.11, 0.11), min(uSmokeD, 1.0)), uC1 * 0.35, clamp(g * 0.15, 0.0, 0.6));
+  if (uHard > 0.5) {                 // one resolution, hard pixels: each pixel is flame or not
+    float Ak = step(0.35, A); fire = A > 0.001 ? fire / A * Ak : vec3(0.0); A = Ak;   // hard flame edge, real colours inside (no pattern)
+  }
+  vec3 rgb = fire + glow + smokeC * smokeA * (1.0 - steamA) + vec3(0.95) * steamA;
+  o = vec4(rgb, A * (uToon > 0.5 ? 1.0 : 0.55) + (1.0 - A) * (1.0 - (1.0 - smokeA) * (1.0 - steamA)));   // flames glow (mostly additive), smoke covers
 }`;
 const VS_EMB = `#version 300 es
-in vec4 aE; uniform vec2 uInvDomain; uniform float uScale; out vec2 vLK;
+in vec4 aE; uniform vec2 uInvDomain; uniform float uScale, uSpk; out vec2 vLK;
 void main(){
   vec2 c = aE.xy * uInvDomain;
   gl_Position = vec4(c.x * 2.0 - 1.0, 1.0 - c.y * 2.0, 0.0, 1.0);
   float l = aE.z, k = aE.w;
-  gl_PointSize = k > 5.5 ? uScale * (1.6 + (1.0 - l) * 2.2) : k > 4.5 ? uScale * (5.0 + (1.0 - l) * 11.0) : (k < 0.5 ? uScale * (0.65 + l * 0.85) * (k > 0.2 ? 2.0 : 1.0) : (k < 1.5 ? uScale * (5.0 + (1.0 - l) * 7.0) : (k < 2.5 ? uScale * (0.8 + l * 0.6) : uScale * 2.4)));
+  gl_PointSize = k > 5.5 ? uScale * (1.6 + (1.0 - l) * 2.2) : k > 4.5 ? uScale * (5.0 + (1.0 - l) * 11.0) : (k < 0.5 ? uScale * uSpk * (0.65 + l * 0.85) * (k > 0.2 ? 2.0 : 1.0) : (k < 1.5 ? uScale * (5.0 + (1.0 - l) * 7.0) : (k < 2.5 ? uScale * (0.8 + l * 0.6) : uScale * 2.4)));
   vLK = aE.zw;
 }`;
 const FS_EMB = `#version 300 es
-precision mediump float; in vec2 vLK; out vec4 o;
+precision mediump float; in vec2 vLK; uniform float uSpkB; uniform vec3 uPalE; uniform float uPalM; out vec4 o;
 void main(){
   vec2 q = gl_PointCoord * 2.0 - 1.0; float r2 = dot(q, q);
   if (r2 > 1.0) discard;
@@ -5093,7 +5410,8 @@ void main(){
   } else {                           // fire ember / spark (mostly additive)
     float a = (1.0 - r2) * l;
     vec3 c = k < 0.5 ? mix(vec3(1.0, 0.25, 0.04), vec3(1.0, 0.85, 0.35), l) : mix(vec3(1.0, 0.5, 0.1), vec3(1.0, 1.0, 0.8), l);
-    o = vec4(c * a * 1.5, a * 0.25);
+    if (k < 0.5) { a *= uSpkB; c = mix(c, uPalE, uPalM); }
+    o = vec4(c * a * 1.5, min(a, 1.0) * 0.25);
   }
 }`;
 
@@ -5101,17 +5419,26 @@ const FS_F_COPY = `#version 300 es
 precision highp float; in vec2 vUv; uniform sampler2D uVel; out vec4 o;
 void main(){ o = vec4(texture(uVel, vUv).xy, 0., 1.); }`;
 
+const FIRE_PAL = [   // edge → core; all real flame colours (differences: more red / orange / yellow / white)
+  [[0.45, 0.03, 0.0], [1.0, 0.28, 0.02], [1.0, 0.62, 0.12], [1.0, 0.88, 0.45], [1.0, 0.98, 0.85]],   // classic wood fire
+  [[0.475, 0.055, 0.0], [1.0, 0.34, 0.035], [1.0, 0.71, 0.21], [1.0, 0.915, 0.525], [1.0, 0.99, 0.85]],   // golden (between classic and bright yellow)
+  [[0.55, 0.14, 0.0], [1.0, 0.5, 0.06], [1.0, 0.76, 0.22], [1.0, 0.92, 0.55], [1.0, 1.0, 0.9]],      // yellow (dry wood, candle)
+  [[0.35, 0.0, 0.0], [0.85, 0.1, 0.02], [1.0, 0.32, 0.04], [1.0, 0.58, 0.15], [1.0, 0.8, 0.45]],     // deep red (cool, smouldering)
+  [[0.5, 0.06, 0.0], [1.0, 0.36, 0.0], [1.0, 0.52, 0.04], [1.0, 0.7, 0.2], [1.0, 0.9, 0.6]],         // strong orange blaze
+  [[0.4, 0.04, 0.02], [0.95, 0.2, 0.04], [1.0, 0.45, 0.1], [1.0, 0.68, 0.3], [1.0, 0.85, 0.6]],      // oily (red-orange, sooty)
+  [[0.6, 0.12, 0.0], [1.0, 0.55, 0.12], [1.0, 0.85, 0.45], [1.0, 0.97, 0.8], [1.0, 1.0, 1.0]],       // white-hot (very hot fire)
+  [[0.5, 0.08, 0.0], [1.0, 0.4, 0.05], [1.0, 0.8, 0.3], [1.0, 0.95, 0.6], [1.0, 1.0, 0.85]]];        // bright yellow-white (gas-rich)
 class FireFX {
   constructor(R) {
     this.R = R; const gl = this.gl = R.gl;
     this.ok = R.floatFB;
     const P = fs => R.program(VS_FULL, fs);
     this.pCurl = P(FS_F_CURL); this.pVel = P(FS_F_VEL); this.pDiv = P(FS_F_DIV); this.pJac = P(FS_F_JAC);
-    this.pProj = P(FS_F_PROJ); this.pScal = P(FS_F_SCAL); this.pDraw = P(FS_FIRE); this.pCopy = P(FS_F_COPY);
+    this.pProj = P(FS_F_PROJ); this.pScal = P(FS_F_SCAL); this.pAdv = P(FS_F_ADV); this.pDraw = P(FS_FIRE); this.pCopy = P(FS_F_COPY);
     this.rbOk = true; this.rb = null;          // the flame flow, read back small & without waiting: sparks & smoke follow it
     this.pEmb = R.program(VS_EMB, FS_EMB);
     this.srcTex = R.tex(); this.solidTex = R.tex();
-    this.w = 0; this.h = 0; this.world = null; this.solidVer = -1;
+    this.w = 0; this.h = 0; this.world = null; this.solidVer = -1; this.windVer = -1;
     this.eVao = gl.createVertexArray(); gl.bindVertexArray(this.eVao);
     this.eVbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.eVbo);
     gl.bufferData(gl.ARRAY_BUFFER, MAX_EMBERS * 16, gl.DYNAMIC_DRAW);
@@ -5126,27 +5453,30 @@ class FireFX {
     const fw = Math.max(32, Math.round(world.MW / CFG.fireRes)), fh = Math.max(32, Math.round(world.MH / CFG.fireRes));
     if (this.ok && (fw !== this.w || fh !== this.h)) {
       const del = t => { if (t) { gl.deleteTexture(t[0]); gl.deleteFramebuffer(t[1]); } };
-      if (this.vel) { this.vel.forEach(del); this.scal.forEach(del); this.prs.forEach(del); del(this.curl); del(this.div); }
+      if (this.vel) { this.vel.forEach(del); this.scal.forEach(del); this.prs.forEach(del); del(this.curl); }
       this.w = fw; this.h = fh;
       const T = () => this.R.makeTarget(fw, fh, true);
-      this.vel = [T(), T()]; this.scal = [T(), T()]; this.prs = [T(), T()]; this.curl = T(); this.div = T();
-      if (!this.vel[0]) { this.ok = false; }
+      this.vel = [T(), T()]; this.scal = [T(), T()]; this.prs = [T(), T()]; this.curl = T();   // (also holds the divergence; the spare pressure texture holds the advection step -> 7 textures, not 9)
+      if (![...this.vel, ...this.scal, ...this.prs, this.curl].every(Boolean)) { this.ok = false; }   // any texture failed (out of GPU memory) -> simple fire
       else this.clear();
     }
     if (world !== this.world) {
       this.world = world; this.solidVer = -1;
-      this.srcBuf = new Uint8Array(world.NX * world.NY * 4); this.solBuf = new Uint8Array(world.NX * world.NY * 4);
+      this.srcBuf = new Uint8Array(world.NX * world.NY * 4); this.solBuf = new Uint8Array(world.NX * world.NY * 4); this.windVer = -1;
       for (const t of [this.srcTex, this.solidTex]) {
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, world.NX, world.NY, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       }
+      this.wallTex = this.wallTex || this.R.tex();            // walls at full simulation resolution: flames hug the real wall shapes (not 5-px blocks)
+      gl.bindTexture(gl.TEXTURE_2D, this.wallTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, world.MW, world.MH, 0, gl.RG, gl.UNSIGNED_BYTE, null);   // r: stone (blocks flames) · g: wood & coal (flames start at its edge)
+      this.wallBuf = new Uint8Array(world.MW * world.MH * 2);
       if (this.ok) this.clear();
     }
   }
   clear() {
     const gl = this.gl;
     gl.clearColor(0, 0, 0, 0);
-    for (const t of [...this.vel, ...this.scal, ...this.prs, this.curl, this.div]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t[1]); gl.clear(gl.COLOR_BUFFER_BIT); }
+    for (const t of [...this.vel, ...this.scal, ...this.prs, this.curl]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t[1]); gl.clear(gl.COLOR_BUFFER_BIT); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   upload(world) {
@@ -5158,6 +5488,11 @@ class FireFX {
     }
     gl.bindTexture(gl.TEXTURE_2D, this.srcTex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NY, gl.RGBA, gl.UNSIGNED_BYTE, b);
+    if ((world.windVer || 0) !== this.windVer) {           // wind zones -> g,b of the small solid texture (flames feel the wind)
+      this.windVer = world.windVer || 0; const s = this.solBuf, wx = world.windX, wy = world.windY;
+      for (let c = 0; c < n; c++) { s[c * 4 + 1] = Math.round(128 + 127 * wx[c]); s[c * 4 + 2] = Math.round(128 + 127 * wy[c]); }
+      this.solidVer = -1;                                      // re-upload below
+    }
     if (world.wallsVersion !== this.solidVer) {
       this.solidVer = world.wallsVersion;
       const s = this.solBuf, so = world.solid, fu = world.fuel;
@@ -5165,42 +5500,50 @@ class FireFX {
       for (let c = 0; c < n; c++) s[c * 4] = (so[c] && wn[c] === 0) ? 255 : 0;
       gl.bindTexture(gl.TEXTURE_2D, this.solidTex);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NY, gl.RGBA, gl.UNSIGNED_BYTE, s);
+      const wb = this.wallBuf, wl = world.wall, wm = world.mat, nP = world.MW * world.MH; for (let i = 0; i < nP; i++) { const fu = wl[i] && (wm[i] === 2 || wm[i] === 4); wb[2 * i] = wl[i] && !fu ? 255 : 0; wb[2 * i + 1] = fu ? 255 : 0; }   // stone & pencil block the flames (wood & coal burn, so not)
+      gl.bindTexture(gl.TEXTURE_2D, this.wallTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, world.MW, world.MH, gl.RG, gl.UNSIGNED_BYTE, wb); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     }
   }
   run(p, target, texs, set) {
     const gl = this.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target[1] : null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target[1] : (this.R.outFbo || null));
     gl.useProgram(p);
     let unit = 0;
     for (const k in texs) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, texs[k]); gl.uniform1i(this.loc(p, k), unit); unit++; }
     if (set) set(n => this.loc(p, n));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  step(world, dt, time) {
+  step(world, dt, time, last = true, first = true) {
     this.ensure(world);
-    this.upload(world);
+    if (first) this.upload(world);   // the sources change once per frame
     if (!this.ok) return;
     const gl = this.gl, tx = 1 / this.w, ty = 1 / this.h, U = world.U;
     gl.disable(gl.BLEND); gl.bindVertexArray(this.R.emptyVao); gl.viewport(0, 0, this.w, this.h);
-    dt = Math.min(dt, 1 / 30);
+    dt = Math.min(dt, 1 / 25);
     const swap = k => { const t = this[k][0]; this[k][0] = this[k][1]; this[k][1] = t; };
     const texel = L => gl.uniform2f(L('uTexel'), tx, ty);
     this.run(this.pCurl, this.curl, { uVel: this.vel[0][0] }, texel);
-    this.run(this.pVel, this.vel[1], { uVel: this.vel[0][0], uScal: this.scal[0][0], uCurl: this.curl[0], uSolid: this.solidTex }, L => {
+    this.run(this.pVel, this.vel[1], { uVel: this.vel[0][0], uScal: this.scal[0][0], uCurl: this.curl[0], uSolid: this.wallTex, uWindT: this.solidTex }, L => {
+      gl.uniform1f(L('uWS'), CFG.windSpeed * U * CFG.fxWindTool); gl.uniform1f(L('uWA'), CFG.windAccel * U * CFG.fxWindTool);
       texel(L); gl.uniform2f(L('uInvDomain'), 1 / world.MW, 1 / world.MH); gl.uniform2f(L('uUp'), world.upX, world.upY);
-      gl.uniform1f(L('uDt'), dt); gl.uniform1f(L('uBuoy'), 650 * U * Math.sqrt(CFG.fireSize)); gl.uniform1f(L('uVort'), 5.0); gl.uniform1f(L('uVmax'), 900 * U);
+      gl.uniform1f(L('uDt'), dt); gl.uniform1f(L('uBuoy'), 650 * U * Math.sqrt(CFG.fireSize) * CFG.fxRise); gl.uniform1f(L('uVort'), CFG.fxVortex * 27.0 / Math.sqrt(CFG.fireRes) * Math.sqrt(CFG.fxRise)); gl.uniform1f(L('uVmax'), 900 * U);   // (curl per cell already grows with the cell size -> constant factor = same swirls at every detail)
+      gl.uniform1f(L('uTime'), time); gl.uniform1f(L('uTurb'), CFG.fireSwirl * 260 * U * CFG.fxRise); gl.uniform1f(L('uEddy'), CFG.fxEddy); gl.uniform1f(L('uWind'), -CFG.fxWind * 120 * U); gl.uniform1f(L('uCalm'), CFG.fxCalm); gl.uniform1f(L('uRes'), CFG.fireRes); gl.uniform1f(L('uSide'), CFG.fxSide);
     });
     swap('vel');
-    this.run(this.pDiv, this.div, { uVel: this.vel[0][0] }, texel);
-    for (let k = 0; k < 6; k++) { this.run(this.pJac, this.prs[1], { uP: this.prs[0][0], uDiv: this.div[0] }, texel); swap('prs'); }
-    this.run(this.pProj, this.vel[1], { uVel: this.vel[0][0], uP: this.prs[0][0], uSolid: this.solidTex }, texel);
+    this.run(this.pDiv, this.curl, { uVel: this.vel[0][0] }, texel);
+    for (let k = 0; k < (CFG.fxPress | 0); k++) { this.run(this.pJac, this.prs[1], { uP: this.prs[0][0], uDiv: this.curl[0] }, texel); swap('prs'); }
+    this.run(this.pProj, this.vel[1], { uVel: this.vel[0][0], uP: this.prs[0][0], uSolid: this.wallTex }, texel);
     swap('vel');
-    this.run(this.pScal, this.scal[1], { uVel: this.vel[0][0], uScal: this.scal[0][0], uSrc: this.srcTex, uSolid: this.solidTex }, L => {
+    this.run(this.pAdv, this.prs[1], { uVel: this.vel[0][0], uScal: this.scal[0][0] }, L => { gl.uniform2f(L('uInvDomain'), 1 / world.MW, 1 / world.MH); gl.uniform1f(L('uDt'), dt); });
+    this.run(this.pScal, this.scal[1], { uVel: this.vel[0][0], uScal: this.scal[0][0], uAdv: this.prs[1][0], uSrc: this.srcTex, uSolid: this.wallTex }, L => {
+      texel(L);
       gl.uniform2f(L('uInvDomain'), 1 / world.MW, 1 / world.MH); gl.uniform1f(L('uDt'), dt); gl.uniform1f(L('uTime'), time);
-      gl.uniform1f(L('uSize'), CFG.fireSize);
+      gl.uniform1f(L('uSize'), CFG.fireSize); gl.uniform1f(L('uMaxF'), CFG.flameMax); gl.uniform1f(L('uShape'), CFG.flameEdge ? CFG.flameEdgeK : 0); gl.uniform2f(L('uFine'), 1 / world.MW, 1 / world.MH);
+      gl.uniform1f(L('uSharp'), CFG.fxSharp); gl.uniform1f(L('uFlick'), CFG.fxFlicker); gl.uniform1f(L('uFRate'), CFG.fxFlickRate); gl.uniform1f(L('uLen'), CFG.fxLength); gl.uniform1f(L('uSmoke'), CFG.fxSmoke); gl.uniform1f(L('uSmokeL'), CFG.fxSmokeLife); gl.uniform1f(L('uSteam'), CFG.fxSteam);
     });
     swap('scal');
-    this.readFlow(world);
+    if (last) this.readFlow(world);
   }
   readFlow(world) {
     if (!this.rbOk) return;
@@ -5229,16 +5572,23 @@ class FireFX {
       rb.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
     } catch (e) { this.rbOk = false; world.fv = null; }
   }
-  draw(world, time) {
-    const gl = this.gl, cv = this.R.canvas;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
+  draw(world, time, mixA = 1) {
+    this.ensure(world);   // (the first frame can draw before the first flame step - textures must exist)
+    if (this.ok && !this.scal) return;
+    this.mixA = Math.max(0, Math.min(1, mixA));
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.R.outFbo || null); gl.viewport(0, 0, this.R.ow || this.R.canvas.width, this.R.oh || this.R.canvas.height);
     gl.bindVertexArray(this.R.emptyVao);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const tex = this.ok ? this.scal[0][0] : this.srcTex;
     const tw = this.ok ? this.w : world.NX, th = this.ok ? this.h : world.NY;
-    this.run(this.pDraw, null, { uScal: tex }, L => {
+    const prev = this.ok ? this.scal[1][0] : tex;
+    this.run(this.pDraw, null, { uScal: tex, uPrev: prev }, L => {
+      gl.uniform1f(L('uMix'), this.ok ? this.mixA : 1);
       gl.uniform2f(L('uTexel'), 1 / tw, 1 / th); gl.uniform2f(L('uUp'), world.upX, world.upY);
-      gl.uniform1f(L('uTime'), time); gl.uniform1f(L('uAspect'), world.MW / world.MH);
+      gl.uniform1f(L('uTime'), time); gl.uniform1f(L('uAspect'), world.MW / world.MH); gl.uniform2f(L('uPx'), 1 / world.MW, 1 / world.MH); gl.uniform1f(L('uToon'), CFG.fxToon || CFG.toonAll ? 1 : 0); gl.uniform1f(L('uHard'), (CFG.oneRes && !CFG.oneResAA && CFG.fxHardEdge ? 1 : 0)); for (const [u, k] of [['uT0', 'tEdge'], ['uT1', 'tB1'], ['uT2', 'tB2'], ['uT3', 'tB3'], ['uTOl', 'tOl'], ['uTOlD', 'tOlD'], ['uTSoft', 'tSoft'], ['uTSm', 'tSm'], ['uTSmA', 'tSmA']]) gl.uniform1f(L(u), CFG[k]);
+      const P = FIRE_PAL[CFG.fxPal | 0] || FIRE_PAL[0]; ['uC0', 'uC1', 'uC2', 'uC3', 'uC4'].forEach((n, i) => gl.uniform3f(L(n), P[i][0], P[i][1], P[i][2]));
+      gl.uniform1f(L('uFlick'), CFG.fxFlicker); gl.uniform1f(L('uFRate'), CFG.fxFlickRate); gl.uniform1f(L('uSoft'), CFG.fxSoft); gl.uniform1f(L('uBright'), CFG.fxBright); gl.uniform1f(L('uCore'), CFG.fxCore); gl.uniform1f(L('uGlow'), CFG.fxGlow); gl.uniform1f(L('uSmokeD'), CFG.fxSmokeDark);
     });
     gl.disable(gl.BLEND);
   }
@@ -5246,10 +5596,11 @@ class FireFX {
     const n = world.nEmb; if (!n) return;
     const gl = this.gl, e = world.emb, b = this.eBuf;
     for (let i = 0; i < n; i++) { const j = i * 7, k = i * 4; b[k] = e[j]; b[k + 1] = e[j + 1]; b[k + 2] = e[j + 4] / e[j + 5]; b[k + 3] = e[j + 6]; }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.R.canvas.width, this.R.canvas.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.R.outFbo || null); gl.viewport(0, 0, this.R.ow || this.R.canvas.width, this.R.oh || this.R.canvas.height);
     gl.useProgram(this.pEmb);
     gl.uniform2f(this.loc(this.pEmb, 'uInvDomain'), 1 / world.MW, 1 / world.MH);
-    gl.uniform1f(this.loc(this.pEmb, 'uScale'), this.R.canvas.width / world.MW * world.U * 1.3);
+    gl.uniform1f(this.loc(this.pEmb, 'uScale'), (this.R.ow || this.R.canvas.width) / world.MW * world.U * 1.3); gl.uniform1f(this.loc(this.pEmb, 'uSpk'), CFG.fxSparkSize); gl.uniform1f(this.loc(this.pEmb, 'uSpkB'), CFG.fxSparkBright);
+    { const P = (FIRE_PAL[CFG.fxPal | 0] || FIRE_PAL[0])[2]; gl.uniform3f(this.loc(this.pEmb, 'uPalE'), P[0], P[1], P[2]); gl.uniform1f(this.loc(this.pEmb, 'uPalM'), CFG.fxPal ? 0.6 : 0); }
     gl.bindVertexArray(this.eVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.eVbo);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, b, 0, n * 4);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -5278,7 +5629,7 @@ class Renderer {
     this.pWater = this.program(VS_FULL, FS_WATER);
     this.pBlit = this.program(VS_FULL, FS_BLIT);
     this.pSprite = this.program(VS_SPRITE, FS_SPRITE);
-    this.pSand = this.program(VS_SAND, FS_SAND);
+    this.pSand = this.program(VS_SAND, FS_SAND); this.pOut = this.program(VS_FULL, FS_OUT); this.pOvl = this.program(VS_FULL, FS_OVL);
     this.pLava = this.program(VS_LAVA, FS_LAVA);
     this.uLv = this.uniforms(this.pLava, ['uInvDomain', 'uSize', 'uW']);
     this.pLavaC = this.program(VS_FULL, FS_LAVA_COMP);
@@ -5355,6 +5706,8 @@ class Renderer {
     BG.dirty = null;
   }
   uploadBgDirty() {
+    const flt = CFG.oneRes && !CFG.oneResAA ? 1 : 0;   // one resolution without AA: hard pixels
+    if (flt !== this.bgFlt) { this.bgFlt = flt; const gl = this.gl, F = flt ? gl.NEAREST : gl.LINEAR; gl.bindTexture(gl.TEXTURE_2D, this.bgTex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, F); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, F); }
     const d = BG.dirty; if (!d) return;
     BG.dirty = null;
     const x = d[0], y = d[1], w = d[2] - d[0], h = d[3] - d[1];
@@ -5386,7 +5739,7 @@ class Renderer {
       if (this.lavaTex) { gl.deleteTexture(this.lavaTex); gl.deleteFramebuffer(this.lavaFbo); }
       [this.lavaTex, this.lavaFbo] = (this.floatFB && this.makeTarget(dw, dh, true)) || this.makeTarget(dw, dh, false);
     }
-    const cw = this.canvas.width, ch = this.canvas.height;
+    const [cw, ch] = this.outSize(world);
     if (cw !== this.sw || ch !== this.sh) {
       if (this.sceneTex) { gl.deleteTexture(this.sceneTex); gl.deleteFramebuffer(this.sceneFbo); }
       [this.sceneTex, this.sceneFbo] = this.makeTarget(cw, ch, false);
@@ -5446,7 +5799,7 @@ class Renderer {
     const gl = this.gl, MW = world.MW, MH = world.MH, out = this.sBuf, look = !!CFG.look3d;
     for (const [b, t] of this.bodyTex) if (!world.bodies.includes(b)) { gl.deleteTexture(t); this.bodyTex.delete(b); }
     if (!world.bodies.length) return;
-    gl.useProgram(this.pBody);
+    gl.useProgram(this.pBody); gl.uniform1f(gl.getUniformLocation(this.pBody, 'uToon'), CFG.toonAll ? 1 : 0); 
     gl.bindVertexArray(this.sVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.sVbo);
     gl.uniform1i(this.uBd.uTex, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -5488,8 +5841,16 @@ class Renderer {
     }
     gl.disable(gl.BLEND);
   }
+  outSize(world) { return CFG.oneRes && world ? [world.MW, world.MH] : [this.canvas.width, this.canvas.height]; }
   render(world, time, dt) {
-    const gl = this.gl, cw = this.canvas.width, ch = this.canvas.height;
+    const gl = this.gl, [cw, ch] = this.outSize(world);
+    const one = CFG.oneRes && world;                 // one resolution: draw everything into a small picture at the walls' resolution, then enlarge it
+    if (one && (!this.pix || this.pix.w !== cw || this.pix.h !== ch)) {
+      if (this.pix) { gl.deleteTexture(this.pix.t); gl.deleteFramebuffer(this.pix.f); }
+      const r = this.makeTarget(cw, ch, false); this.pix = r ? { t: r[0], f: r[1], w: cw, h: ch } : null;
+    }
+    this.outFbo = one && this.pix ? this.pix.f : null; this.ow = cw; this.oh = ch;
+    if (this.sw !== cw || this.sh !== ch) this.resize(this.dw, this.dh);
     this.uploadBgDirty();
     if (this.capP < world.maxP) this.allocParticles(world.maxP);
     const N = world.fillRender(this.buf);
@@ -5524,9 +5885,9 @@ class Renderer {
       gl.disable(gl.BLEND);
     }
     // 2) composite
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.outFbo);
     gl.viewport(0, 0, cw, ch);
-    gl.useProgram(this.pWater);
+    gl.useProgram(this.pWater); gl.uniform1f(gl.getUniformLocation(this.pWater, 'uRelief'), CFG.look3d ? CFG.waterRelief : 0);   // 3D look off: flat water too gl.uniform1f(gl.getUniformLocation(this.pWater, 'uFlat'), CFG.liqFlat); gl.uniform1f(gl.getUniformLocation(this.pWater, 'uHard'), (CFG.oneRes && !CFG.oneResAA ? 1 : 0)); gl.uniform1f(gl.getUniformLocation(this.pWater, 'uToon'), CFG.toonAll ? 1 : 0); 
     gl.bindVertexArray(this.emptyVao);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, bgTex);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.denTex);
@@ -5541,7 +5902,7 @@ class Renderer {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // 2b) sand on top of the liquid layer: a sand bed reads as ground with the water resting above it
     if (world.sandN > 0 && CFG.dbgSand) {
-      gl.useProgram(this.pSand);
+      gl.useProgram(this.pSand); gl.uniform1f(gl.getUniformLocation(this.pSand, 'uRel'), (CFG.look3d ? CFG.waterRelief : 0) * (1 - CFG.liqFlat)); gl.uniform1f(gl.getUniformLocation(this.pSand, 'uToon'), CFG.toonAll ? 1 : 0); 
       gl.uniform2f(this.uSd.uInvDomain, 1 / world.MW, 1 / world.MH);
       gl.uniform1f(this.uSd.uSize, 2.7 * world.r * cw / world.MW);
       gl.bindVertexArray(this.sandVao);
@@ -5556,9 +5917,9 @@ class Renderer {
       gl.uniform1f(this.uLv.uSize, 2 * CFG.blobSize * world.r * this.dw / world.MW);
       gl.uniform1f(this.uLv.uW, 0.28 * (3.9 / CFG.blobSize) * (3.9 / CFG.blobSize));
       gl.bindVertexArray(this.sandVao); gl.drawArrays(gl.POINTS, 0, N);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.outFbo); gl.viewport(0, 0, cw, ch);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(this.pLavaC); gl.bindVertexArray(this.emptyVao);
+      gl.useProgram(this.pLavaC); gl.uniform1f(gl.getUniformLocation(this.pLavaC, 'uRel'), (CFG.look3d ? CFG.waterRelief : 0) * (1 - CFG.liqFlat)); gl.uniform1f(gl.getUniformLocation(this.pLavaC, 'uFlat'), CFG.liqFlat); gl.uniform1f(gl.getUniformLocation(this.pLavaC, 'uHard'), (CFG.oneRes && !CFG.oneResAA ? 1 : 0)); gl.uniform1f(gl.getUniformLocation(this.pLavaC, 'uToon'), CFG.toonAll ? 1 : 0);  gl.bindVertexArray(this.emptyVao);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.lavaTex); gl.uniform1i(this.uLc.uDen, 1);
       gl.uniform2f(this.uLc.uTexel, 1 / this.dw, 1 / this.dh); gl.uniform1f(this.uLc.uTime, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -5570,11 +5931,38 @@ class Renderer {
     if (nOver > 0) this.drawSprites(nOver, 1);
     // 4) fire & smoke, embers
     if (world.fxLinger > 0 && CFG.fireFx) {        // the smoke & flame simulation runs every second frame (drawn every frame): about half the cost
-      this.fireDt = (this.fireDt || 0) + dt; this.fireF = (this.fireF || 0) + 1;
-      if (this.fireF & 1) { this.fire.step(world, this.fireDt, time); this.fireDt = 0; }
-      this.fire.draw(world, time);
-    }
+      const fdt = dt * CFG.fxTime;                       // flame time: 'Flame speed' slows or speeds the whole fire, same look
+      this.fireT = (this.fireT || 0) + fdt;
+      this.fireDt = Math.min(0.2, (this.fireDt || 0) + fdt);   // fixed-rate flame steps (in flame time)
+      const sdt = CFG.fxTime / CFG.fxRate;                     // steps per real second stay = the slider
+      if (this.fireDt >= sdt * 0.95) {
+        const n = Math.min(4, Math.max(1, Math.round(this.fireDt / sdt))), h = Math.min(this.fireDt / n, 1 / 25);
+        for (let i = 0; i < n; i++) this.fire.step(world, h, this.fireT - (n - 1 - i) * h, i === n - 1, i === 0);
+        this.fireDt = 0;
+      }
+      this.fireMix = this.fireDt / sdt;
+      this.fire.draw(world, this.fireT || time, this.fireMix ?? 1); this.fireOn = true;
+    } else if (this.fireOn) { this.fireOn = false; if (this.fire.ok) this.fire.clear(); }   // fire died down: forget the old flames (they must not come back later, e.g. when a box lands there)
     this.fire.drawEmbers(world);
+    if (this.outFbo && this.ovLow) {                  // devices, cables, tools … drawn at the same small size, laid over the picture
+      if (!this.ovTex) this.ovTex = this.tex();
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.ovTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ov);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.outFbo); gl.viewport(0, 0, cw, ch);
+      gl.useProgram(this.pOvl); gl.bindVertexArray(this.emptyVao);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1i(gl.getUniformLocation(this.pOvl, 'uTex'), 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND);
+    }
+    if (this.outFbo) {                                // enlarge the small picture to the screen: hard pixels (or smooth)
+      const F = CFG.oneResAA ? gl.LINEAR : gl.NEAREST;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.useProgram(this.pOut); gl.bindVertexArray(this.emptyVao); gl.disable(gl.BLEND);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.pix.t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, F); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, F);
+      gl.uniform1i(gl.getUniformLocation(this.pOut, 'uTex'), 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
   }
 }
 
@@ -5628,14 +6016,16 @@ function layout() {
   Object.assign($('stageClip').style, { left: a.x + 'px', top: a.y + 'px', width: a.w + 'px', height: a.h + 'px' });   // the whole free area: zooming in fills all of it
   Object.assign(stage.style, { left: '0px', top: '0px', width: w + 'px', height: h + 'px' });
   applyZoom();
-  glc.width = Math.round(w * dpr); glc.height = Math.round(h * dpr);
-  ov.width = glc.width; ov.height = glc.height;
-  renderer.resize(Math.max(16, Math.round(w * CFG.denScale)), Math.max(16, Math.round(h * CFG.denScale)));
+  glc.width = Math.round(w * dpr); glc.height = Math.round(h * dpr);   // (one resolution is drawn into a small picture and enlarged by the renderer itself)
+  const ovLow = CFG.oneRes && CFG.oneResAll && world;   // everything on top drawn small too, then put into the same picture
+  ov.width = ovLow ? world.MW : glc.width; ov.height = ovLow ? world.MH : glc.height; ov.style.visibility = ovLow ? 'hidden' : '';
+  if (CFG.oneRes && world) renderer.resize(world.MW, world.MH);
+  else renderer.resize(Math.max(16, Math.round(w * CFG.denScale)), Math.max(16, Math.round(h * CFG.denScale)));
 }
 
 /* ---- build / rebuild the world, carrying over the scene ---- */
-function onWorldBurn(x, y, rad, box) {
-  userStrokes.push({ mode: 'burn', rN: rad / world.MW, pts: [x / world.MW, y / world.MH] });
+function onWorldBurn(x, y, rad, box, mode = 'burn') {
+  userStrokes.push({ mode, rN: rad / world.MW, pts: [x / world.MW, y / world.MH] });
   renderBG(box[0], box[1], box[2], box[3]);
 }
 function rebuildWorld(cap, mask, keep, from) {   // keep: 'all' | 'creatures' | null · from: a stored scene (restart) instead of the current world
@@ -6355,6 +6745,8 @@ function drawBomb(b, time) {
 
 let hintTimer = 0;
 let hintSink = null;        // while a remote player's input is applied, hints go to that player
+window.addEventListener('error', ev => { try { hint('⚠️ ' + ev.message + ' (line ' + ev.lineno + ':' + ev.colno + ')', 8000); console.log(ev.error && ev.error.stack); } catch (e) {} });
+window.addEventListener('unhandledrejection', ev => { try { hint('⚠️ ' + (ev.reason && ev.reason.message || ev.reason), 8000); } catch (e) {} });
 function hint(text, ms = 2600) {
   return;                                       // no text messages on the picture
   if (hintSink) { netHintTo(hintSink, text); return; }
@@ -6938,7 +7330,7 @@ function cannonHolds() {                     // hold a cannon still for a moment
   const now = performance.now();
   for (const st of pointers.values()) {
     if (!st.throwBomb || !st.target || st.target.lit || st.target.dead) continue;
-    if (now - (st.stillSince || st.t0b || now) > 1200) { st.target.lit = true; st.target.left = CFG.fuseTime; }
+    if (now - (st.stillSince || st.t0b || now) > 700) { st.target.lit = true; st.target.left = CFG.fuseTime; }
   }
   for (const [pid, st] of pointers) {
     if (!st.cannon || st.moved || st.drive || st.aimMode || now - st.t0 < 400) continue;
@@ -6983,8 +7375,15 @@ function tapPart(kind, o) {                         // a tap on an electric part
   for (const L of [world.belts, world.pistons]) { const k = L.findIndex(o => distToPath([o.ax, o.ay, o.bx, o.by], p) < 9 * world.U); if (k >= 0) { world.unstampSegs(L[k]); L.splice(k, 1); return true; } }
   return false;
 }
+function shrinkObj(x0, y0, W, H, m) {         // drawn objects: at most 200 px across and 100x100 in area - shrunk around their middle
+  const U = world.U, k = Math.min(1, 200 * U / Math.max(W, H), Math.sqrt(100 * 100 * U * U / (W * H)));
+  if (k >= 1) return { x0, y0, W, H, m };
+  const W2 = Math.max(2, Math.round(W * k)), H2 = Math.max(2, Math.round(H * k)), m2 = new Uint8Array(W2 * H2);
+  for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) m2[j * W2 + i] = m[Math.min(H - 1, ((j + 0.5) * H / H2) | 0) * W + Math.min(W - 1, ((i + 0.5) * W / W2) | 0)];
+  return { x0: Math.round(x0 + (W - W2) / 2), y0: Math.round(y0 + (H - H2) / 2), W: W2, H: H2, m: m2 };
+}
 function boxRect(a, b) {                       // drawn crate: corner to corner, kept to a sensible size
-  const U = world.U, mn = 6 * U, mx = 300 * U, A = 130 * 130 * U * U;
+  const U = world.U, mn = 6 * U, mx = 200 * U, A = 100 * 100 * U * U;
   let w = clamp(Math.abs(b.x - a.x), mn, mx), h = clamp(Math.abs(b.y - a.y), mn, mx);
   if (w * h > A) { const k = Math.sqrt(A / (w * h)); w = Math.max(mn, w * k); h = Math.max(mn, h * k); }
   const sx = b.x >= a.x ? 1 : -1, sy = b.y >= a.y ? 1 : -1, x1 = a.x + sx * w, y1 = a.y + sy * h;
@@ -7036,7 +7435,8 @@ function finishObject(o) {
   if (n < 12) { hint(o.kind === 4 ? 'Paint over a wall to cut it out' : 'Draw a bigger shape'); return; }
   const W = x1 - x0 + 1, H = y1 - y0 + 1, m = new Uint8Array(W * H);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[(y - y0) * W + x - x0] = sel[y * MW + x];
-  const b = world.createBody(x0, y0, W, H, m, o.kind === 4 ? texFromBG : texMaterial);
+  const S = o.kind === 4 ? { x0, y0, W, H, m } : shrinkObj(x0, y0, W, H, m);   // (cut-outs keep their size: they leave a hole of that shape)
+  const b = world.createBody(S.x0, S.y0, S.W, S.H, S.m, o.kind === 4 ? texFromBG : texMaterial);
   if (!b) { hint('Too many objects!'); return; }
   if (o.kind === 4) {        // cut the painted wall pixels out of the drawing
     const stroke = { mode: 'erase', rN: o.rad / MW, pts: [] };
@@ -7074,7 +7474,7 @@ function finishShape(pts, mat) {               // freehand loop -> a solid woode
   if (n < 12) return;
   const W = x1 - x0 + 1, H = y1 - y0 + 1, m = new Uint8Array(W * H);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) m[(y - y0) * W + x - x0] = sel[y * MW + x];
-  world.createBody(x0, y0, W, H, m, texMaterial);
+  const S = shrinkObj(x0, y0, W, H, m); world.createBody(S.x0, S.y0, S.W, S.H, S.m, texMaterial);
 }
 function finishLasso(pts) {
   const MW = world.MW, MH = world.MH, fr = world.frame;
@@ -8278,11 +8678,11 @@ function fmt(v, step) { return step < 1 ? (+v).toFixed(step < 0.1 ? 2 : 1) : Str
 // speed / quality presets: they only change the heavy knobs (see the timing analysis: pressure & drop separation dominate)
 const QUALITY = [
   { name: '⚡ Fast', note: 'Smooth on older iPads · slightly squishier water, coarser flames',
-    v: { pressureIters: 14, separateIters: 1, cell: 6, fireRes: 4, denScale: 0.75, physSub: 5 } },
+    v: { pressureIters: 14, separateIters: 1, cell: 6, fireRes: 3, denScale: 0.75, physSub: 5 } },
   { name: '⚖️ Balanced', note: 'Default · good for most iPads',
-    v: { pressureIters: 20, separateIters: 1, cell: 5, fireRes: 3, denScale: 1, physSub: 8 } },
+    v: { pressureIters: 20, separateIters: 1, cell: 5, fireRes: 2, denScale: 1, physSub: 8 } },
   { name: '✨ Best', note: 'Firmest water, finest flames · for new iPads (M-chip / Pro)',
-    v: { pressureIters: 36, separateIters: 2, cell: 5, fireRes: 2, denScale: 1.25, physSub: 12 } },
+    v: { pressureIters: 36, separateIters: 2, cell: 5, fireRes: 1, denScale: 1.25, physSub: 12 } },
 ];
 function currentQuality() { return QUALITY.findIndex(q => Object.entries(q.v).every(([k, v]) => CFG[k] === v)); }
 let setSection = 'Speed / quality';
@@ -8317,6 +8717,15 @@ function buildSettings() {
     const n = document.createElement('div'); n.className = 'srow';
     n.innerHTML = `<div class="note">${cur >= 0 ? QUALITY[cur].note : 'Custom – you changed the sliders below yourself'}</div>`;
     box.appendChild(n);
+    {                                              // what each preset sets (for information)
+      const rows = [['pressureIters', 'Water firmness (pressure iterations)'], ['separateIters', 'Drop separation iterations'], ['cell', 'Grid cell size (px)'],
+        ['fireRes', 'Flame detail (px per cell)'], ['denScale', 'Liquid render resolution'], ['physSub', 'Object physics sub-steps']];
+      const td = 'style="padding:3px 6px;border-bottom:1px solid rgba(255,255,255,.08)"', th = 'style="padding:3px 6px;text-align:right;color:#ffd23f"';
+      const t = document.createElement('div'); t.style.cssText = 'margin:8px 0 4px;font-size:12px;color:#cfd6ea;overflow-x:auto';
+      t.innerHTML = `<table style="border-collapse:collapse;width:100%"><tr><th style="text-align:left;padding:3px 6px;color:#9fb0d8">Preset sets</th>${QUALITY.map((q, i) => `<th ${th}>${q.name}</th>`).join('')}<th ${th}>Now</th></tr>` +
+        rows.map(([k, l]) => `<tr><td ${td}>${l}</td>${QUALITY.map(q => `<td ${td} align="right">${q.v[k]}</td>`).join('')}<td ${td} align="right"><b>${CFG[k]}</b></td></tr>`).join('') + '</table>';
+      box.appendChild(t);
+    }
   }
   let curG = null;
   for (const s of SETTINGS) {
@@ -8326,18 +8735,20 @@ function buildSettings() {
     const row = document.createElement('div'); row.className = 'srow';
     const lab = document.createElement('label'); lab.textContent = s.l; row.appendChild(lab);
     const rst = document.createElement('button'); rst.className = 'rst'; rst.textContent = '↺'; rst.title = 'Reset to default';
+    const mark = () => row.classList.toggle('chg', CFG[s.k] !== DEFAULTS[s.k]);   // changed: yellow bold; default: grey reset button
+    if (s.sp) { const n = document.createElement('div'); n.className = 'note sp'; n.textContent = '⏱ ' + s.sp; row.appendChild(n); }
     if (s.toggle) {
       const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!CFG[s.k];
-      cb.addEventListener('change', () => { CFG[s.k] = cb.checked ? 1 : 0; applyLive(); });
-      rst.addEventListener('click', () => { CFG[s.k] = DEFAULTS[s.k]; cb.checked = !!CFG[s.k]; applyLive(); });
+      cb.addEventListener('change', () => { CFG[s.k] = cb.checked ? 1 : 0; if (s.layout) setLayout = true; mark(); applyLive(); });
+      rst.addEventListener('click', () => { CFG[s.k] = DEFAULTS[s.k]; cb.checked = !!CFG[s.k]; mark(); applyLive(); });
       row.appendChild(cb); row.appendChild(rst);
     } else {
-      const val = document.createElement('span'); val.textContent = fmt(CFG[s.k], s.step); row.appendChild(val);
+      const val = document.createElement('span'); const vf = () => s.names ? s.names[CFG[s.k]] : fmt(CFG[s.k], s.step); val.textContent = vf(); row.appendChild(val);
       row.appendChild(rst);
       const inp = document.createElement('input'); inp.type = 'range';
       inp.min = s.min; inp.max = s.max; inp.step = s.step; inp.value = CFG[s.k];
       const changed = () => {
-        val.textContent = fmt(CFG[s.k], s.step);
+        val.textContent = vf(); mark();
         if (s.rebuild) setPending = Math.max(setPending, s.rebuild);
         if (s.layout) setLayout = true;
         if (s.wind) setWind = true;
@@ -8348,7 +8759,7 @@ function buildSettings() {
       row.appendChild(inp);
       if (s.rebuild) { const n = document.createElement('div'); n.className = 'note'; n.textContent = 'applied when you press Done'; row.appendChild(n); }
     }
-    box.appendChild(row);
+    mark(); box.appendChild(row);
   }
   const btns = document.createElement('div'); btns.className = 'setBtns';
   const mk = (t, fn) => { const b = document.createElement('button'); b.className = 'pill'; b.textContent = t; b.addEventListener('click', fn); btns.appendChild(b); };
@@ -8368,8 +8779,8 @@ function buildSettings() {
 let lastLook = null;
 function applyLive() {
   $('stats').style.display = CFG.showStats ? '' : 'none';
-  if (world && BG.img && lastLook !== null && lastLook !== CFG.look3d) renderBG(0, 0, world.MW, world.MH);   // re-bake the walls
-  lastLook = CFG.look3d;
+  if (world && BG.img && lastLook !== null && lastLook !== CFG.look3d + 2 * CFG.toonAll + 4 * CFG.wallAA + 8 * CFG.oneRes + 16 * CFG.oneResAA) renderBG(0, 0, world.MW, world.MH);   // re-bake the walls
+  lastLook = CFG.look3d + 2 * CFG.toonAll + 4 * CFG.wallAA + 8 * CFG.oneRes + 16 * CFG.oneResAA;
 }
 let objScale0 = CFG.objScale;
 let maxP0 = CFG.maxParticles;
@@ -8509,12 +8920,19 @@ function frame(t) {
     for (const c of world.charList) { const x = (c % NX) * h, y = ((c / NX) | 0) * h; renderBG(x - 1, y - 1, x + h + 1, y + h + 1, true); }
     world.charList.length = 0;
   }
+  const ovLow = renderer.ovLow = CFG.oneRes && CFG.oneResAll && ov.width === world.MW;
+  if (ovLow) drawOverlay(t / 1000);   // (drawn first: the renderer puts it into the small picture)
   renderer.render(world, t / 1000, dt * CFG.timeScale);
-  drawOverlay(t / 1000);
+  if (!ovLow) drawOverlay(t / 1000);
   if (NET.role === 'host') netHostFrame(t);
   frames++;
   if (t - fpsT > 500) {
-    if (CFG.showStats) $('stats').textContent = `${Math.round(frames * 1000 / (t - fpsT))} fps · sim ${simMs.toFixed(1)} ms · ${world.N} drops · ${world.creatures.length} 🐟` + netStats();
+    if (CFG.showStats) {                      // red = at its limit
+      const P = world.prof || {}, red = (v, full) => full ? `<b style="color:#d22">${v}</b>` : v, f1 = v => (v || 0).toFixed(1);
+      const other = Math.max(0, simMs - (P.water || 0) - (P.obj || 0) - (P.fire || 0));
+      $('stats').innerHTML = `${Math.round(frames * 1000 / (t - fpsT))} fps · sim ${f1(simMs)} ms (water ${f1(P.water)} · objects ${f1(P.obj)} · fire ${f1(P.fire)} · other ${f1(other)}) · ` +
+        `${red(world.N + ' drops', world.N >= world.maxP - 50)} · ${red(world.bodies.length + ' obj', world.bodies.length >= 40)} · ${red(world.creatures.length + ' 🐟', world.creatures.length >= CFG.maxCreatures)}` + netStats();
+    }
     fpsT = t; frames = 0;
   }
 }
