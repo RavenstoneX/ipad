@@ -197,7 +197,6 @@
   /* ---------- multiplayer ---------- */
   #netVideo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; display: none; background: #1d2230; }
   body.guest #netVideo { display: block; }
-  body.guest #stats { display: none; }
   body.guest #bPhoto, body.guest #bEdit, body.guest #bTilt, body.guest #bSettings { display: none; }
   #bNet.live { background: #5be37d; box-shadow: 0 3px 0 #2b9a48, 0 0 0 3px #fff; }
   #netBadge { position: fixed; z-index: 11; left: calc(var(--uiw, 0px) + env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 8px);
@@ -306,6 +305,7 @@
     <button class="tb mode" data-mode="bomb"><div class="in"><span>💣</span><small>Bomb</small></div></button>
     <button class="tb mode" data-mode="fish"><div class="in"><span>🐠</span><small>Animal</small></div></button>
     <button class="tb mode" data-mode="elec"><div class="in"><span>⚡</span><small>Power</small></div></button>
+    <button class="tb" id="bGrid"><div class="in"><svg class="ic" viewBox="0 0 32 32"><g stroke="#28304a" stroke-width="1.6" fill="none"><rect x="5" y="5" width="22" height="22" rx="2"/><path d="M12.3 5v22M19.7 5v22M5 12.3h22M5 19.7h22"/></g></svg><small>Grid</small></div></button>
   </div>
   <div class="grp" id="grpSize" data-t="Size">
     <button class="tb szb" data-sz="0"><div class="in"><span class="dot" style="width:7px;height:7px"></span><small>S</small></div></button>
@@ -314,7 +314,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v34.3</div>
+  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v37.3</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -462,7 +462,7 @@ const DEFAULTS = {
   sandLiquid: 1, autoRestart: 1,
   dbgLiquid: 1, dbgSand: 1, dbgLavaAcid: 1, dbgSprites: 1, dbgOverlay: 1,
   fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50,
-  dprCap: 1, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1, wallAA: 1, fxWaterAir: 1, lavaBoil: 2.5, fxHandAir: 1, steamRise: 1, smokeRise: 0, wallGap: 0.2, bombPhys: 1, waterBehind: 1, wallsFront: 1, lavaBehind: 0, fireBehind: 0, embersBehind: 0, fireBehindWalls: 0, objWater: 0.4, acidVehicle: 0.25, shootInterval: 3, shipFloat: 2, steamPuffs: 1, waterHeavy: 1, oilHeavy: 1, foamHeavy: 1, slimeHeavy: 1, fireEase: 1, wallsBurnThrough: 0, objsBurnThrough: 0, fxSteamLife: 2, fxEddyDetail: 0.5, fxUpdraft: 0.35, fxUpdTex: 0.5, fxUpdOff: 0, fxUpdShift: 0.5, fxSpots: 0.5, fxRegion: 1, fxRegionPad: 1, fxNoDown: 0.5, fxIgnite: 1.5, fxFlickSize: 0.5, fxFlickStretch: 0.5, fxSrcSize: 0.35, liqFlat: 0.5, fxHardEdge: 0, oneRes: 1, oneResAA: 0, oneResAll: 0, waterRelief: 0.6, toonAll: 0, fxWindTool: 0.65, fxTime: 0.65,
+  dprCap: 1, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1, wallAA: 1, fxWaterAir: 1, lavaBoil: 2.5, rWaterLava11: 1, fxHandAir: 1, steamRise: 1, smokeRise: 0, wallGap: 0.2, bombPhys: 1, waterBehind: 1, mpWalls: 1, mpBelts: 0, pistonSpeed: 85, grid: 0, gridSize: 0, gridShow: 1, gridOnlyTool: 1, gridWalls: 1, gridObj: 1, gridPower: 1, gridMach: 1, gridThings: 1, gridMove: 1, gridAngle: 3, gridOpacity: 0.3, beltLen: 1, eraseTint: 1, pzShow: 0, pzDev: 1.3, pzSock: 1.3, pzCable: 2.6, wallsFront: 1, lavaBehind: 0, fireBehind: 0, embersBehind: 0, fireBehindWalls: 0, objWater: 0.4, acidVehicle: 0.25, shootInterval: 3, shipFloat: 2, steamPuffs: 1, waterHeavy: 1, oilHeavy: 1, foamHeavy: 1, slimeHeavy: 1, fireEase: 1, wallsBurnThrough: 0, objsBurnThrough: 0, fxSteamLife: 2, fxEddyDetail: 0.5, fxUpdraft: 0.35, fxUpdTex: 0.5, fxUpdOff: 0, fxUpdShift: 0.5, fxSpots: 0.5, fxRegion: 1, fxRegionPad: 1, fxNoDown: 0.5, fxIgnite: 1.5, fxFlickSize: 0.5, fxFlickStretch: 0.5, fxSrcSize: 0.35, liqFlat: 0.5, fxHardEdge: 0, oneRes: 1, oneResAA: 0, oneResAll: 0, waterRelief: 0.6, toonAll: 0, fxWindTool: 0.65, fxTime: 0.65,
   physSub: 8, physHz: 15, physPush: 100, physFriction: 1, physBounce: 1, physSleep: 1, physSleepTime: 0.5, physShowSleep: 0, autoRemove: 1,
 };
 const CFG_KEY = 'paperSplash.cfg6';
@@ -501,6 +501,13 @@ try {
   if (!saved.v332 && CFG.objWater === 1) CFG.objWater = 0.45;
   if (!saved.v333 && CFG.objWater === 0.45) CFG.objWater = 0.49;
   if (!saved.v336 && CFG.waterCalm === 0.1) CFG.waterCalm = 0.05;
+  if (!saved.v361 && CFG.gridAngle === 1) CFG.gridAngle = 3;
+  if (!saved.v365 && CFG.gridOpacity === 0.45) CFG.gridOpacity = 0.3;
+  if (!saved.v370 && saved.machPush !== undefined) { CFG.mpWalls = saved.machPush ? 0 : 1; CFG.mpBelts = saved.machPush ? 0 : 1; }
+  if (!saved.v371) { CFG.mpWalls = 1; CFG.mpBelts = 0; }   // defaults: walls block a carried crate, belts & pistons do not
+  if (!saved.v367 && CFG.beltLen === 0) CFG.beltLen = 1;
+  if (!saved.v354) { if (CFG.pzDev === 1) CFG.pzDev = 1.3; if (CFG.pzSock === 0.7) CFG.pzSock = 1.3; }
+  if (!saved.v355 && CFG.pzCable === 3) CFG.pzCable = 2.6;
   if (!saved.v342) { if (CFG.wallsFront === 0) CFG.wallsFront = 1; if (CFG.objWater === 0.49) CFG.objWater = 0.4; }
   if (!saved.v340) { if (CFG.fxWaterAir === 0.5) CFG.fxWaterAir = 1; if (CFG.fxSteamLife === 1.5) CFG.fxSteamLife = 2; if (CFG.fxSharp === 1) CFG.fxSharp = 0.75; }
   if (!saved.v337) { if (CFG.flipRatio === 0.82) CFG.flipRatio = 0.7; if (CFG.wallGap === 0.6) CFG.wallGap = 0.2; }
@@ -522,7 +529,7 @@ try {
   if (!saved.v89) { if (saved.ropeSpeed === 5 || saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.woodBurnTime === 7) CFG.woodBurnTime = DEFAULTS.woodBurnTime; }
   if (!saved.v88) { if (saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.millFriction === 0.6) CFG.millFriction = DEFAULTS.millFriction; if (saved.millMass === 2500) CFG.millMass = DEFAULTS.millMass; }
 } catch (e) {}
-function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1, v258: 1, v262: 1, v263: 1, v265: 1, v280: 1, v281: 1, v282: 1, v284: 1, v285: 1, v286: 1, v291: 1, v297: 1, v299: 1, v305: 1, v306: 1, v307: 1, v310: 1, v312: 1, v314: 1, v315: 1, v316: 1, v317: 1, v321: 1, v324: 1, v325: 1, v330: 1, v332: 1, v333: 1, v336: 1, v337: 1, v340: 1, v342: 1 })); } catch (e) {} }
+function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1, v258: 1, v262: 1, v263: 1, v265: 1, v280: 1, v281: 1, v282: 1, v284: 1, v285: 1, v286: 1, v291: 1, v297: 1, v299: 1, v305: 1, v306: 1, v307: 1, v310: 1, v312: 1, v314: 1, v315: 1, v316: 1, v317: 1, v321: 1, v324: 1, v325: 1, v330: 1, v332: 1, v333: 1, v336: 1, v337: 1, v340: 1, v342: 1, v354: 1, v355: 1, v361: 1, v365: 1, v367: 1, v370: 1, v371: 1 })); } catch (e) {} }
 
 const SETTINGS = [
   { g: 'Water simulation' },
@@ -570,6 +577,7 @@ const SETTINGS = [
   { k: 'rAcidOil', l: 'Acid + oil → foam', toggle: 1 },
   { k: 'rAcidLava', l: 'Acid + lava → both fizzle away (smoke & hiss)', toggle: 1 },
   { k: 'rWaterLavaSand', l: 'Water + lava → lava turns into black sand (steam)', toggle: 1 },
+  { k: 'rWaterLava11', l: 'Water + lava destroy each other 2:1 (every 2 water drops that boil away take 1 lava drop with them)', toggle: 1 },
   { k: 'rWaterLavaSteam', l: 'Water + lava → the water boils away (only the water: each water drop touching lava turns to steam – the lava stays)', toggle: 1 },
   { k: 'lavaBoil', l: 'How fast water touching lava boils away (drops boiled per second, per drop – 2.5 = a touching drop lasts about 0.4 s)', min: 0.1, max: 10, step: 0.1 },
   { k: 'lavaStone', l: 'Lava turns into stone (in water / when stuck)', toggle: 1 },
@@ -707,6 +715,32 @@ const SETTINGS = [
   { k: 'millFriction', l: 'Mill friction', min: 0, max: 5, step: 0.05 },
   { k: 'millMass', l: 'Mill heaviness', min: 200, max: 15000, step: 100 },
   { k: 'millCollide', l: 'Mills bump into walls, objects & bombs', toggle: 1 },
+  { k: 'pistonSpeed', l: 'Piston speed (px / s – the same for short & long pistons)', min: 20, max: 400, step: 5 },
+  { h: 'Belts & pistons moving crates' },
+  { k: 'mpWalls', l: 'Walls block them (a crate stops at a wall – a pushing piston stops too)', toggle: 1 },
+  { k: 'mpBelts', l: 'Belts & pistons block them (off: a carried crate passes other belts & pistons)', toggle: 1 },
+  { k: 'eraseTint', l: 'Erase tool: things that can be erased get a light red layer (objects, animals, devices, cables …)', toggle: 1 },
+  { h: '⚡ Power devices – where a press does what (with a power device selected)' },
+  { k: 'pzShow', l: 'Show the coloured areas around devices (green = the device, yellow = socket, blue = new cable, outside = new device)', toggle: 1 },
+  { k: 'pzDev', l: 'Device area (× device size): tap = switch / change, drag = move', min: 0.5, max: 2, step: 0.05 },
+  { k: 'pzSock', l: 'Socket area (× device size): new cable from the socket, or unplug & move its cable', min: 0.3, max: 1.5, step: 0.05 },
+  { k: 'pzCable', l: 'New-cable area around each socket (× device size): a new cable from the closest socket – further out: a new device', min: 1.5, max: 6, step: 0.1 },
+  { g: 'Grid' },
+  { k: 'grid', l: '▦ Grid on (also the ▦ button next to Power) – building snaps to it', toggle: 1 },
+  { k: 'gridSize', l: 'Grid size (Auto = fits the power devices: their sockets sit exactly on the grid)', min: 0, max: 3, step: 1, names: ['Auto', '5 px (1 water cell)', '10 px', '20 px'] },
+  { k: 'gridShow', l: 'Show the grid', min: 0, max: 2, step: 1, names: ['Off', 'Dots', 'Lines'] },
+  { k: 'gridOpacity', l: 'Grid opacity', min: 0.05, max: 1, step: 0.05 },
+  { k: 'beltLen', l: 'Belt ends (grid on)', min: 0, max: 1, step: 1, names: ['On the grid line', 'Half a cell before it'] },
+  { k: 'gridOnlyTool', l: 'Show it only while a building tool is selected', toggle: 1 },
+  { h: 'What snaps to the grid' },
+  { k: 'gridWalls', l: 'Walls & eraser: straight lines, clean shapes (rectangle, circle) and whole-cell wall thickness – free drawing stays free', toggle: 1 },
+  { k: 'gridObj', l: 'Objects: crates (corners & sizes), straight & shaped drawn objects', toggle: 1 },
+  { k: 'gridPower', l: 'Power devices: on grid points, sockets meet exactly', toggle: 1 },
+  { k: 'gridMach', l: 'Machines: belts (top surface on a grid line), pistons, pumps, gates', toggle: 1 },
+  { k: 'gridThings', l: 'Taps, drains & mills', toggle: 1 },
+  { k: 'gridMove', l: 'Moving things that are already there also snaps', toggle: 1 },
+  { k: 'gridAngle', l: 'Angles snap to (turning knobs, belts, pistons, taps…)', min: 0, max: 3, step: 1, names: ['Off (free)', '90°', '45°', '15°'] },
+  { btn: '▦ Snap everything that is already there to the grid', act: 'snapAllToGrid', l: 'Devices, machines, taps, drains & mills (not walls, objects or animals)' },
   { g: 'Animals' },
   { k: 'maxCreatures', sp: 'more = slightly slower (CPU)', l: 'Max animals', min: 0, max: 100, step: 1 },
   { k: 'creatureSize', l: 'Animal size', min: 12, max: 70, step: 1 },
@@ -958,7 +992,7 @@ function blastOval(A, MW, MH, x, y, a, b, nx, ny, frame, onPix) {   // oval crat
   }
   return [x0, y0, x1 + 1, y1 + 1];
 }
-function tubeRadii(rad, U) { const ri = rad; return [ri + 9 * U, ri]; }   // tube: hollow = brush size, walls equally thick   // pipe: hollow = brush size +20%, walls always equally thick
+function tubeRadii(rad, U, tw) { const ri = rad; return [ri + (tw || 9 * U), ri]; }   // (tw: a grid pipe's own wall thickness)   // tube: hollow = brush size, walls equally thick   // pipe: hollow = brush size +20%, walls always equally thick
 function tubeDir(p, k, sgn) {                      // the pipe's direction at one end (looking ~12 px along it)
   const n = p.length / 2, x0 = p[2 * k], y0 = p[2 * k + 1]; let j = k;
   do { j += sgn; } while (j > 0 && j < n - 1 && Math.hypot(p[2 * j] - x0, p[2 * j + 1] - y0) < 12);
@@ -981,7 +1015,7 @@ function tubeEndProbe(W, s, pre) {           // how a pipe's end should look, fr
   let j = n - 4; while (j > 0 && Math.hypot(p[j] * MW - x, p[j + 1] * MH - y) < 6) j -= 2;   // the direction of the last few px
   if (j < 0) return { oE: 0 };
   const L = Math.hypot(x - p[j] * MW, y - p[j + 1] * MH) || 1, ux = (x - p[j] * MW) / L, uy = (y - p[j + 1] * MH) / L;
-  const [ro, ri] = tubeRadii(s.rN * MW, Math.max(MW, MH) / 800), D = ro + ri + 2;
+  const [ro, ri] = tubeRadii(s.rN * MW, Math.max(MW, MH) / 800, s.tw && s.tw * MW), D = ro + ri + 2;
   for (let d = 0.5; d <= D; d += 0.5) {          // ended just before the edge of a painted area: open through to the outside
     const q = at(x + ux * d, y + uy * d);
     if (q & 64) return { oE: 4, eX: d / MW, eU: [ux, uy] };    // ...or into another pipe right there
@@ -991,7 +1025,7 @@ function tubeEndProbe(W, s, pre) {           // how a pipe's end should look, fr
 }
 function applyStrokeAll(A, MW, MH, s, frame) {
   if (s.mode === 'tube') {                       // whole pipe: all walls first, then all the hollow
-    const [ro, ri] = tubeRadii(s.rN * MW, Math.max(MW, MH) / 800), p = s.pts.map((v, i) => v * (i & 1 ? MH : MW)), n = p.length;
+    const [ro, ri] = tubeRadii(s.rN * MW, Math.max(MW, MH) / 800, s.tw && s.tw * MW), p = s.pts.map((v, i) => v * (i & 1 ? MH : MW)), n = p.length;
     if (n === 2) { applyStroke(A, MW, MH, p[0], p[1], p[0], p[1], ro, 'tubeWall', frame); applyStroke(A, MW, MH, p[0], p[1], p[0], p[1], ri, 'tubeHole', frame); return; }
     for (let i = 0; i + 3 < n; i += 2) applyStroke(A, MW, MH, p[i], p[i + 1], p[i + 2], p[i + 3], ro, 'tubeWall', frame);
     const ext = Math.sqrt(Math.max(0, ro * ro - ri * ri)) + 1.5, d = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay) || 1; return [(bx - ax) / L * ext, (by - ay) / L * ext]; };   // open end: the hollow runs just past the walls' round end - the channel keeps its full width to the very end
@@ -1109,6 +1143,7 @@ function renderBG(x0, y0, x1, y1, sameShape) {      // box in mask px
   const gp = w.gatePix;
   const wv = (xx, yy) => (xx < fr || yy < fr || xx >= MW - fr || yy >= MH - fr) ? 0 : (gp && gp[yy * MW + xx] ? 0 : wall[yy * MW + xx]);
   const occ = (px, py) => { const ix = Math.floor(px), iy = Math.floor(py), tx = px - ix, ty = py - iy; return (wv(ix, iy) * (1 - tx) + wv(ix + 1, iy) * tx) * (1 - ty) + (wv(ix, iy + 1) * (1 - tx) + wv(ix + 1, iy + 1) * tx) * ty; };
+  const GB = false && gridBgKey() ? (G0 => ({ g: G0, f: fr, sh: CFG.gridShow, nx: Math.round((MW - 2 * fr) / G0), ny: Math.round((MH - 2 * fr) / G0), mp: CFG.oneRes && !CFG.oneResAA, rm: CFG.oneRes && !CFG.oneResAA ? 1 : Math.max(1, Math.round(kx * 1.1)), rM: CFG.oneRes && !CFG.oneResAA ? 2 : Math.max(2, Math.round(kx * 1.9)) }))(gridStep()) : null;   // the grid is painted into the background: under the walls, water and everything else
   for (let by = by0; by < by1; by++) {
     const fy = (by + 0.5) / ky - 0.5, iy = clamp(Math.floor(fy), 0, MH - 2), ty = clamp(fy - iy, 0, 1);
     const ny = clamp(Math.round(fy), 0, MH - 1), my = (by + 0.5) / ky;
@@ -1119,6 +1154,16 @@ function renderBG(x0, y0, x1, y1, sameShape) {      // box in mask px
       let gr = r, gg = g, gb = b;
       if (burnt[n] || (pw[n] && !wall[n])) { const q = n * 3; gr = paper[q]; gg = paper[q + 1]; gb = paper[q + 2]; }
       if (w.plast[n]) { const nn = vnoise(bx * 0.25, by * 0.25); gr = 140 + 34 * nn; gg = 64 + 22 * nn; gb = 200 + 30 * nn; }
+      if (GB) {                          // grid: every dot / line locked to whole picture pixels - all exactly the same, none blurred or shifted
+        const g = GB.g, ix2 = Math.round(((bx + 0.5) / kx - GB.f) / g), iy2 = Math.round(((by + 0.5) / ky - GB.f) / g);
+        if (ix2 >= 0 && iy2 >= 0 && ix2 <= GB.nx && iy2 <= GB.ny) {
+          let dx, dy;
+          if (GB.mp) { dx = Math.floor((bx + 0.5) / kx) - Math.round(GB.f + ix2 * g); dy = Math.floor((by + 0.5) / ky) - Math.round(GB.f + iy2 * g); }   // one resolution: locked to the simulation pixels (what is shown)
+          else { dx = bx - Math.floor((GB.f + ix2 * g) * kx); dy = by - Math.floor((GB.f + iy2 * g) * ky); }
+          let a = 0;
+          if (GB.sh === 1) { const major = ix2 % 4 === 0 && iy2 % 4 === 0, r = major ? GB.rM : GB.rm; if (dx >= -(r >> 1) && dx < r - (r >> 1) && dy >= -(r >> 1) && dy < r - (r >> 1)) a = major ? 0.75 : 0.6; }
+          else { const lx = dx === 0 ? (ix2 % 4 ? 0.18 : 0.34) : 0, ly = dy === 0 ? (iy2 % 4 ? 0.18 : 0.34) : 0; a = Math.max(lx, ly); }
+          if (a > 0) { gr = gr * (1 - a) + 30 * a; gg = gg * (1 - a) + 38 * a; gb = gb * (1 - a) + 64 * a; } } }
       let cov = (wv(ix, iy) * (1 - tx) + wv(ix + 1, iy) * tx) * (1 - ty) + (wv(ix, iy + 1) * (1 - tx) + wv(ix + 1, iy + 1) * tx) * ty;
       if (wallAA && (cov > 0 && cov < 1 || (cov === 1 && sd(fx, fy) > -3.2) || (cov === 0 && sd(fx, fy) < 3.2)) && !(gp && gp[n]) && fx > fr + 5 && fy > fr + 5 && fx < MW - fr - 6 && fy < MH - fr - 6) {   // smooth edge: blurred distance field, anti-aliased to one picture pixel (no pixel staircase)
         let oc = occ(fx, fy) * 2; for (let k = 0; k < 8; k++) oc += occ(fx + EBX[k], fy + EBY[k]) + occ(fx + EBX[k] * 0.5, fy + EBY[k] * 0.5); oc /= 18;   // blurred wall coverage: long pixel steps of shallow edges vanish
@@ -1190,7 +1235,8 @@ function domainSize(aspect) {
   const L = CFG.maskLong, c = CFG.cell;
   let W, H;
   if (aspect >= 1) { W = L; H = L / aspect; } else { H = L; W = L * aspect; }
-  return { W: Math.max(c * 12, Math.round(W / c) * c), H: Math.max(c * 12, Math.round(H / c) * c) };
+  const q = 3 * c;                                 // the picture is a whole number of 15 px grid cells (3 water cells): the grid fits on all sides
+  return { W: Math.max(q * 4, Math.round(W / q) * q), H: Math.max(q * 4, Math.round(H / q) * q) };
 }
 function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 
@@ -1502,6 +1548,7 @@ function fusePoint(rb, t) {
 }
 
 /* ---- rigid body helpers ---- */
+const BELT_T = 6;   // belt thickness (half, px × scale) - thick enough to carry crates well
 const CANNON_R = 15, SHOT_G = 0.5;   // (catapult & ship: 25 % bigger)
 const OBJK = () => CFG.objScale / 50;           // 'Objects scale' setting: mills, cannons, bombs, pipes, sewers, crates
 const MAT_DENS = [0, 2.4, 0.38, 0.9, 1.5];   // 4 = coal: sinks, burns for ever          // per body pixel: 1 stone (sinks), 2 wood (floats high: ~40% under water)
@@ -2180,7 +2227,7 @@ class World {
       const U = this.U, R0 = CFG.sewerRadius * U * OBJK(), pull0 = CFG.sewerPull * U * dt;
       for (const s of this.sewers) {
         if (s.off) continue;                       // closed drain
-        const sz = SEWER_SIZES[s.sz ?? 1], R = R0 * sz.r, R2 = R * R, P2 = 9 * R2, pull = pull0 * sz.p;
+        const sz = SEWER_SIZES[s.sz ?? 1], R = gridOn('Things') ? sewerR(s) : R0 * sz.r, R2 = R * R, P2 = 9 * R2, pull = pull0 * sz.p;
         s.cap = Math.min((s.cap || 0) + this.pipeRate() * sz.c * dt, 40);   // swallowing speed: medium drain = one pipe's flow
         for (let i = this.N - 1; i >= 0; i--) {
           const dx = s.x - px[i], dy = s.y - py[i], d2 = dx * dx + dy * dy;
@@ -2208,7 +2255,7 @@ class World {
       for (let i = this.N - 1; i >= 0; i--) {
         if (pt[i] !== 0) continue;
         const c = this.cellOf(px[i], py[i]);
-        if (evap[c] > 0) { evap[c]--; this.removeAt(i); }
+        if (evap[c] > 0) { evap[c]--; this.removeAt(i); if (CFG.rWaterLava11 && this.lavaN && (this.denL[c] > 0 || this.denL[c - 1] > 0 || this.denL[c + 1] > 0 || this.denL[c - this.NX] > 0 || this.denL[c + this.NX] > 0)) this.lavaDebt = (this.lavaDebt || 0) + 0.5; }   // (2:1: water boiled by the lava's heat takes lava with it too)
       }
       evap.fill(0); this.evapAny = false;
     }
@@ -2531,10 +2578,13 @@ class World {
           tx += (upx * 0.7 + Math.cos(c.heading) * 0.3) * p * sw * 1.6;
           ty += (upy * 0.7 + Math.sin(c.heading) * 0.3) * p * sw * 1.6;
         } else { tx += Math.cos(c.heading) * sw; ty += Math.sin(c.heading) * sw; }
-        const a = Math.min(1, 2.5 * dt);
+        if (!c.wasWet) { const vd = -(c.vx * upx + c.vy * upy); c.dive = vd > 60 * U ? 0.9 : 0; }   // just fell in: it plunges on, deeper (then starts to swim)
+        if (c.dive > 0) c.dive -= dt;
+        const a = Math.min(1, (c.dive > 0 ? 0.6 : 2.5) * dt);
         c.vx += (tx - c.vx) * a; c.vy += (ty - c.vy) * a;
+        c.wasWet = true;
       } else {                                   // out of water: fall & flop
-        c.vx += gx * dt; c.vy += gy * dt; c.vx *= 0.997;
+        c.vx += gx * dt; c.vy += gy * dt; c.vx *= 0.997; c.wasWet = false;
       }
       // wind carries animals partially
       const wx = this.windX[cell], wy = this.windY[cell];
@@ -3097,10 +3147,23 @@ class World {
       if (b.sleep) continue;
       const bnd = b.bnd, c = b.c, s = b.s, lim = Math.min(SDF_CLAMP - 2, 0.6 + 1 + (Math.hypot(b.vx, b.vy) + Math.abs(b.w) * b.R) * dt);   // (the wall distance map ends at SDF_CLAMP)
       P.length = 0;
+      const gh = b.ghost > 0 && b.ghCap, ux0 = this.upX, uy0 = this.upY;
       for (let k = 0; k < bnd.length; k += 2) {
         const lx = bnd[k], ly = bnd[k + 1], wx = b.x + lx * c - ly * s, wy = b.y + lx * s + ly * c;
+        if (gh) {                                      // B (Setup): carried by a belt / piston - the walls are ignored, it lies only on its carrier (a clean round bar: no snagging)
+          const C = b.ghCap, ex = C[2] - C[0], ey = C[3] - C[1], L2 = ex * ex + ey * ey || 1, t = clamp(((wx - C[0]) * ex + (wy - C[1]) * ey) / L2, 0, 1), qx = wx - C[0] - ex * t, qy = wy - C[1] - ey * t, ql = Math.hypot(qx, qy) || 1e-6, dc = ql - C[4];
+          if (dc < lim) P.push(wx, wy, qx / ql, qy / ql, dc - 0.6);
+          if (b.ghAll && dc < 4) continue;               // (right at the belt: the belt alone carries it - a wall merged with the belt does not trip it)
+          const d = this.sdfAt(wx, wy); if (d >= lim) continue;
+          { const g0 = this.sdfGrad(wx, wy), ix = (wx - g0[0] * (Math.max(d, 0) + 1)) | 0, iy = (wy - g0[1] * (Math.max(d, 0) + 1)) | 0, pi = iy * this.MW + ix;
+            if (this.wall[pi] && this.blocks(pi)) { P.push(wx, wy, g0[0], g0[1], d - 0.6); continue; } }   // what blocks (Setup) still blocks
+          if (d < -3) continue;   // it still lands on surfaces facing up (a floor, a piston's plate at the belt's end...) - everything else in its way is ignored
+          const g = this.sdfGrad(wx, wy); if (g[0] * ux0 + g[1] * uy0 > 0.7) P.push(wx, wy, g[0], g[1], d - 0.6);
+          continue;
+        }
         const d = this.sdfAt(wx, wy); if (d >= lim) continue;
-        const g = this.sdfGrad(wx, wy); P.push(wx, wy, g[0], g[1], d - 0.6);
+        const g = this.sdfGrad(wx, wy);
+        P.push(wx, wy, g[0], g[1], d - 0.6);
       }
       if (P.length) this.manifold(out, b, null, P, 0.12 * CFG.physBounce, 0.6 * CFG.physFriction);
     }
@@ -3250,7 +3313,7 @@ class World {
     const gx = this.gx, gy = this.gy, ux = this.upX, uy = this.upY, rest = this.restDensity, h = this.h, dens = this.density;
     if (B.length !== this.nBodies0) { this.nBodies0 = B.length; for (const b of B) this.wakeBody(b); }   // something appeared / vanished: all re-check
     for (const b of B) {
-      b.c = Math.cos(b.th); b.s = Math.sin(b.th);
+      b.c = Math.cos(b.th); b.s = Math.sin(b.th); if (b.ghost > 0) b.ghost -= dt;
       if (b.sleep && (!CFG.physSleep || b.grab || b.vx || b.vy || b.w || b.x !== b.slX || b.y !== b.slY || b.th !== b.slT)) this.wakeBody(b);   // pushed by something
       if (b.sleep && ((this.bodyTick = (this.bodyTick || 0) + 1) % 6) === 0) {     // water came: float again
         const bnd = b.bnd; for (let k = 0; k < bnd.length; k += 8) { const cc = this.cellOf(b.x + bnd[k] * b.c - bnd[k + 1] * b.s, b.y + bnd[k] * b.s + bnd[k + 1] * b.c); if (dens[cc] > rest * 0.4) { this.wakeBody(b); break; } }
@@ -3573,13 +3636,15 @@ class World {
     for (let k = 0; k < Math.min(10, dmg / 3); k++) { const a = Math.random() * 6.283, v = (60 + Math.random() * 160) * U; this.spawnEmber(c.x, c.y, Math.cos(a) * v, Math.sin(a) * v, 0.2 + Math.random() * 0.3, 2); }
     if (c.hp > 0) return;
     c.dead = true;                               // broken: it falls apart in a puff of smoke and sparks
-    this.booms.push({ x: c.x, y: c.y, kind: 6, dmgMul: 0.6, wMul: 0.7, szMul: 0.75 });       // crater (25 % smaller)
-    this.mush.push({ x: c.x, y: c.y, t: 0, dur: 1.6, s: 0.92 * 0.75 * OBJK(), wb: 7.5, smoky: 1 });   // a big fire mushroom, wide base, smoke after
+    const Rb = CANNON_R * U * OBJK() * (c.sc || 1), mb = c.mount && !c.mount.dead ? c.mount : null;   // the blast sits low: on the vehicle's body, not above the cannon
+    const ex = mb ? mb.x : c.x - this.upX * Rb * 0.7, ey = mb ? mb.y : c.y - this.upY * Rb * 0.7;
+    this.booms.push({ x: ex, y: ey, kind: 6, dmgMul: 0.6, wMul: 0.7, szMul: 0.75 });       // crater (25 % smaller)
+    this.mush.push({ x: ex, y: ey, t: 0, dur: 1.6, s: 0.92 * 0.75 * OBJK(), wb: 7.5, smoky: 1 });   // a big fire mushroom, wide base, smoke after
     for (let k = 0; k < 80; k++) {                                              // lots of fire, spread out sideways from the base
       const a = Math.random() * 6.283, v = (50 + Math.random() * 175) * U, side = (Math.random() - 0.5) * 2, tx = -this.upY, ty = this.upX;
-      this.spawnEmber(c.x + tx * side * 11 * U, c.y + ty * side * 14 * U, Math.cos(a) * v * 0.5 + tx * side * v + this.upX * 70 * U, Math.sin(a) * v * 0.5 + ty * side * v + this.upY * 70 * U, 0.6 + Math.random() * 1.0, k % 4 ? 0.3 : 2);
+      this.spawnEmber(ex + tx * side * 11 * U, ey + ty * side * 14 * U, Math.cos(a) * v * 0.5 + tx * side * v + this.upX * 70 * U, Math.sin(a) * v * 0.5 + ty * side * v + this.upY * 70 * U, 0.6 + Math.random() * 1.0, k % 4 ? 0.3 : 2);
     }
-    const fc = this.cellOf(c.x, c.y); this.flashSrc[fc] = Math.max(this.flashSrc[fc], 1); this.flashOn = true; this.fxLinger = 3;
+    const fc = this.cellOf(ex, ey); this.flashSrc[fc] = Math.max(this.flashSrc[fc], 1); this.flashOn = true; this.fxLinger = 3;
   }
   cannonTouch(x, y, Rc, c) {                   // probes around the outline (works at any size); objects get pushed away
     let gnx = 0, gny = 0, pen = 0, wsum = 0, body = null, bp = 0;
@@ -3662,7 +3727,7 @@ class World {
         continue;
       }
       if (t === 4 && denL[c] < rest * 0.6 && (denW[c] > rest * 0.3 || (Math.abs(this.vx[i]) + Math.abs(this.vy[i]) < 25 * this.U && this.sdfAt(px[i], py[i]) < this.r * 2.5)) && Math.random() < 1.5 * dt) {   // (also a thin, too-thin-to-see film of lava lying on the floor)   // a lone lava drop in water cools off & is gone (no endless steam from invisible lava)
-        steamSrc[c] = Math.max(steamSrc[c], 0.6); this.hot = true; this.removeAt(i); continue;
+        steamSrc[c] = Math.max(steamSrc[c], 0.6); this.hot = true; this.removeAt(i); if (CFG.rWaterLava11 && denW[c] > rest * 0.3) boiled += 2; continue;   // (2:1: it takes two water drops with it)
       }
       if (t === 4 && CFG.rWaterLavaSand && near(denW) > rest * 0.2 && Math.random() < 1.6 * dt) {   // water cools the lava: black sand, a hiss of steam & smoke
         pt[i] = 3; pl[i] = 2; this.lavaN--; this.sandN++; steamSrc[c] = Math.max(steamSrc[c], 0.4); smokeSrc[c] = Math.max(smokeSrc[c], 0.2); this.hot = true; this.fxLinger = 3; boiled++;
@@ -3671,12 +3736,22 @@ class World {
       if (t === 4 && CFG.lavaStone && ((near(denW) > rest * 0.2 && (pl[i] += dt) > 1.5 && Math.random() < 0.16 * dt) || (this.sdfAt(px[i], py[i]) < this.r * 2.2 && Math.abs(this.vx[i]) + Math.abs(this.vy[i]) < 15 * this.U && Math.random() < 0.3 * dt))) { pl[i] = -1; steamSrc[c] = 1; }
       else if (t === 3 && CFG.sandStone && near(denL) > rest * 0.2 && Math.random() < 0.7 * dt) { pl[i] = -1; smokeSrc[c] = 0.5; }
     }
-    if (CFG.rWaterLavaSteam) {                      // water touching the lava boils away (no water left lying on hot lava)
+    if (CFG.rWaterLavaSteam || CFG.rWaterLava11) {  // water touching the lava boils away (no water left lying on hot lava)
       const NXg = this.NX, th = rest * 0.1, pB = CFG.lavaBoil * dt;
+      let eat = CFG.rWaterLava11 ? this.lavaDebt || 0 : 0; this.lavaDebt = 0;   // 2:1 (Setup): every 2 boiled water drops take one lava drop with it
       for (let i = this.N - 1; i >= 0; i--) {
         if (pt[i] !== 0) continue; const c = this.cellOf(px[i], py[i]);
         if (denL[c] > th || denL[c - 1] > th || denL[c + 1] > th || denL[c - NXg] > th || denL[c + NXg] > th) {
-          if (boiled > 0 || Math.random() < pB) { this.removeAt(i); boiled--; this.steamSrc[c] = 1; this.hot = true; this.fxLinger = 3; } }
+          if (boiled > 0 || Math.random() < pB) { if (boiled <= 0 && CFG.rWaterLava11) eat += 0.5; this.removeAt(i); boiled--; this.steamSrc[c] = 1; this.hot = true; this.fxLinger = 3; } }
+      }
+      if (eat % 1) { this.lavaDebt = eat % 1; eat -= eat % 1; }   // (half a lava drop: kept for the next step)
+      if (eat > 0) {                                // the lava drops nearest the water go first (those touching it)
+        const tw = rest * 0.05;
+        for (let pass = 0; pass < 2 && eat > 0; pass++) for (let i = this.N - 1; i >= 0 && eat > 0; i--) {
+          if (pt[i] !== 4) continue; const c = this.cellOf(px[i], py[i]);
+          if (pass === 1 || denW[c] > tw || denW[c - 1] > tw || denW[c + 1] > tw || denW[c - NXg] > tw || denW[c + NXg] > tw) {
+            this.removeAt(i); eat--; this.steamSrc[c] = Math.max(this.steamSrc[c], 0.6); }
+        }
       }
     }
     if (Math.random() < 6 * dt) {                 // a few sparks fly off the hot surface
@@ -4208,13 +4283,14 @@ class World {
   /* ---- electricity: cables join sources (battery, sensors, mills) to users (gates, burners, water taps) ---- */
   devR() { return 13 * this.U * OBJK(); }
   devAt(x, y) { const R = this.devR() * 1.85; for (const d of this.devs) if (Math.hypot(d.x - x, d.y - y) < R) return d; return null; }
-  addDev(type, x, y) {
+  addDev(type, x, y, io) {
     if (this.devs.length >= 80) return null;
-    const d = { type, x, y, on: type === 'battery' || type === 'blinker' ? 1 : 0, out: 0, pow: 0, pix: [], face: 1 };   // input on the left, the beam shoots to the right   // a laser points into the picture
+    const d = { type, x, y, io: io ? 1 : 0, on: type === 'battery' || type === 'blinker' ? 1 : 0, out: 0, pow: 0, pix: [], face: 1 };   // input on the left, the beam shoots to the right   // a laser points into the picture
+    if (!d.io) delete d.io;
     this.devs.push(d); this.stampDev(d); return d;
   }
   devFrame(d) {                                    // the device's own axes: 'along' (ax, ay) and 'up' (vx, vy), turned by d.rot
-    const c = Math.cos(d.rot || 0), s = Math.sin(d.rot || 0), vx = this.upX * c - this.upY * s, vy = this.upX * s + this.upY * c;
+    const r = ROTATABLE.has(d.type) ? d.rot || 0 : 0, c = Math.cos(r), s = Math.sin(r), vx = this.upX * c - this.upY * s, vy = this.upX * s + this.upY * c;
     return { ax: -vy, ay: vx, vx, vy };
   }
   stampDev(d) {                                    // the box is solid: things can stand on it (and press the plate)
@@ -4226,7 +4302,7 @@ class World {
     for (let y = Math.max(fr, Math.floor(d.y - ext)); y <= Math.min(MH - 1 - fr, Math.ceil(d.y + ext)); y++)
       for (let x = Math.max(fr, Math.floor(d.x - ext)); x <= Math.min(MW - 1 - fr, Math.ceil(d.x + ext)); x++) {
         const dx = x + 0.5 - d.x, dy = y + 0.5 - d.y, a = dx * ux + dy * uy, b = dx * vx + dy * vy;
-        if (Math.abs(a) > R || Math.abs(b) > R * 0.8) continue;
+        if (Math.abs(a) > Math.max(R, gridAuto()) || b > gridAuto() || b < -R * 0.8) continue;
         const i = y * MW + x; if (wall[i]) continue;
         wall[i] = 1; mat[i] = 1; burnt[i] = 0; gatePix[i] = 1; d.pix.push(i);
       }
@@ -4261,20 +4337,21 @@ class World {
   portsOf(kind, o) {
     const U = this.U, K = OBJK();
     if (kind === 'dev') {
-      const R = this.devR(), F = this.devFrame(o), ax = F.ax, ay = F.ay, off = R * 1.75;   // sockets a bit away from the box: easy to hit
+      const R = this.devR(), F = this.devFrame(o), ax = F.ax, ay = F.ay, off = 2 * Math.max(this.h, Math.round(R * 0.875 / this.h) * this.h);   // sockets exactly 2 grid cells from the centre (auto grid)   // sockets a bit away from the box: easy to hit
       if (o.type === 'laser') { const f = o.face || 1; return [[o.x - ax * off * f, o.y - ay * off * f]]; }
-      if (o.type === 'and' || o.type === 'or' || o.type === 'memory') { const F = this.devFrame(o), up = R * 0.42; return [[o.x - ax * off + F.vx * up, o.y - ay * off + F.vy * up], [o.x - ax * off - F.vx * up, o.y - ay * off - F.vy * up], [o.x + ax * off, o.y + ay * off]]; }
-      return o.type === 'switch' || o.type === 'not' || o.type === 'timer' || o.type === 'pulser' || o.type === 'oneshot' ? [[o.x - ax * off, o.y - ay * off], [o.x + ax * off, o.y + ay * off]] : [SOURCES.has(o.type) ? [o.x + ax * off, o.y + ay * off] : [o.x - ax * off, o.y - ay * off]];   // one socket: a source gives power on the right, a user takes it on the left
+      if (o.type === 'and' || o.type === 'or' || o.type === 'xor' || o.type === 'memory') { const F = this.devFrame(o), up = off / 2; return [[o.x - ax * off + F.vx * up, o.y - ay * off + F.vy * up], [o.x - ax * off - F.vx * up, o.y - ay * off - F.vy * up], [o.x + ax * off, o.y + ay * off]]; }
+      return o.io || o.type === 'switch' || o.type === 'not' || o.type === 'timer' || o.type === 'pulser' || o.type === 'oneshot' || o.type === 'lag' ? [[o.x - ax * off, o.y - ay * off], [o.x + ax * off, o.y + ay * off]] : [SOURCES.has(o.type) ? [o.x + ax * off, o.y + ay * off] : [o.x - ax * off, o.y - ay * off]];   // one socket: a source gives power on the right, a user takes it on the left
     }
-    if (kind === 'gate') { const G = this.gateGeom(o), nx = -G.uy, ny = G.ux; return [[o.ax + nx * (G.bw + 7 * U * K), o.ay + ny * (G.bw + 7 * U * K)]]; }
-    if (kind === 'pipe') { const L = PIPE_MID * U * K, s = 13 * U * K, c = Math.cos(o.a), n = Math.sin(o.a); return [[o.x - c * L - n * s, o.y - n * L + c * s]]; }   // on the side of the pipe (left when it points down)
+    if (kind === 'gate') { const G = this.gateGeom(o), nx = -G.uy, ny = G.ux, d = gridOn('Mach') ? Math.max(1, Math.round((G.bw + 7 * U * K) / gridStep())) * gridStep() : G.bw + 7 * U * K; return [[o.ax + nx * d, o.ay + ny * d]]; }
+    if (kind === 'pipe') { const G = pipeGeo(o), L = G.mid, s = G.sock, c = Math.cos(o.a), n = Math.sin(o.a); return [[o.x - c * L - n * s, o.y - n * L + c * s]]; }   // on the side of the pipe (left when it points down)
     if (kind === 'mill') return [[o.x, o.y]];
     if (kind === 'cannon') { const t = o.tilt ?? 0, c = Math.cos(t), sn = Math.sin(t), back = Math.cos((o.a ?? 0) - t) >= 0 ? -1 : 1, lx = back * 25 * U * K, ly = (o.ship ? 4 : 8) * U * K; return [[o.x + lx * c - ly * sn, o.y + lx * sn + ly * c]]; }   // socket a bit away, at its back (opposite to where it aims)
-    if (kind === 'sewer') { const r = CFG.sewerRadius * U * K * SEWER_SIZES[o.sz ?? 1].r + 6 * U * K; return [[o.x - r, o.y]]; }
+    if (kind === 'sewer') { const r = gridOn('Things') ? Math.ceil((sewerR(o) + 4 * U * K) / gridStep()) * gridStep() : sewerR(o) + 6 * U * K; return [[o.x - r, o.y]]; }
     if (kind === 'belt') { const dx = o.bx - o.ax, dy = o.by - o.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = dy / L, ny = -dx / L, d = 9 * U * K, s = nx * this.upX + ny * this.upY > 0 ? -1 : 1, mx = (o.ax + o.bx) / 2, my = (o.ay + o.by) / 2, g = 5 * U * K;
+      if (gridOn('Mach')) { const G = gridStep(), bo = beltOff(o), c = snapG({ x: mx - bo.x, y: my - bo.y }, 'Mach'), sx = nx * s, sy = ny * s; return [[c.x - ux * G + sx * G, c.y - uy * G + sy * G], [c.x + ux * G + sx * G, c.y + uy * G + sy * G]]; }   // grid: on the grid points one cell under its top surface
       return [[mx - ux * g + nx * d * s, my - uy * g + ny * d * s], [mx + ux * g + nx * d * s, my + uy * g + ny * d * s]]; }   // two sockets side by side under the middle
-    if (kind === 'piston') { const G = this.pistonGeom(o), nx = -G.uy, ny = G.ux, d = G.base * 0.9; return [[o.ax + nx * d, o.ay + ny * d], [o.ax - nx * d, o.ay - ny * d]]; }   // up / down
-    if (kind === 'pump') { const dx = o.bx - o.ax, dy = o.by - o.ay, L = Math.hypot(dx, dy) || 1; return [[o.ax - dy / L * 10 * U * K, o.ay + dx / L * 10 * U * K]]; }
+    if (kind === 'piston') { const G = this.pistonGeom(o), nx = G.uy, ny = -G.ux, d = G.sock, bx = o.ax - G.ux * (G.sockBack || 0), by = o.ay - G.uy * (G.sockBack || 0); return [[bx + nx * d, by + ny * d], [bx - nx * d, by - ny * d]]; }   // up (left when it points up) / down (right)
+    if (kind === 'pump') { const rx = Math.cos(this.upAng), ry = Math.sin(this.upAng), d = gridOn('Mach') ? gridStep() : pumpR() + 4 * U * K; return [[o.ax - rx * d, o.ay - ry * d]]; }   // socket on the left of its round bottom
     return [];
   }
   allPorts() {
@@ -4292,7 +4369,8 @@ class World {
   }
   elecHook(x, y, self) {                         // nearest socket first, otherwise a point on another cable
     const U = this.U, K = OBJK(); let best = null, bd = 20 * U * K;
-    for (const P of this.allPorts()) { const d = Math.hypot(P.x - x, P.y - y); if (d < bd) { bd = d; best = { t: 'port', kind: P.kind, o: P.o, k: P.k }; } }
+    const oth = self && self.hook ? self.hook.find(h => h && h.t === 'port') : null;   // (never the socket its other end is already in - two sockets on top of each other: the other one)
+    for (const P of this.allPorts()) { if (oth && oth.o === P.o && oth.k === P.k) continue; const d = Math.hypot(P.x - x, P.y - y); if (d < bd) { bd = d; best = { t: 'port', kind: P.kind, o: P.o, k: P.k }; } }
     if (best) return best;
     const dv = this.devAt(x, y);                   // dropped on a device: its nearest socket
     if (dv) { const P = this.portsOf('dev', dv); let k = 0, kd = 1e9; P.forEach((q, j) => { const d = Math.hypot(q[0] - x, q[1] - y); if (d < kd) { kd = d; k = j; } }); return { t: 'port', kind: 'dev', o: dv, k }; }
@@ -4340,12 +4418,14 @@ class World {
   splitCableAt(c, j, dev) {                       // a device dropped on a cable: the cable is cut and both halves plug into it
     j = clamp(j, 1, c.n - 2);
     const a = Array.from(c.p.subarray(0, 2 * j + 2)), b = Array.from(c.p.subarray(2 * j));
-    const two = dev.type === 'switch' || dev.type === 'not' || dev.type === 'timer' || dev.type === 'pulser' || dev.type === 'oneshot' || dev.type === 'and' || dev.type === 'or' || dev.type === 'memory';
+    const two = dev.io || dev.type === 'switch' || dev.type === 'not' || dev.type === 'timer' || dev.type === 'pulser' || dev.type === 'oneshot' || dev.type === 'and' || dev.type === 'or' || dev.type === 'xor' || dev.type === 'memory' || dev.type === 'lag';
     let kIn = 0, kOut = two ? LOGIC_OUT[dev.type] ?? 1 : 0;
     if (two) {                                    // each half goes into the socket on its own side (shortest way), not crossed over
       const P = this.portsOf('dev', dev), A = a.length >= 4 ? [a[a.length - 4], a[a.length - 3]] : [a[0], a[1]], Bp = b.length >= 4 ? [b[2], b[3]] : [b[0], b[1]];
       const dd = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-      if (P[kIn] && P[kOut] && dd(A, P[kOut]) + dd(Bp, P[kIn]) < dd(A, P[kIn]) + dd(Bp, P[kOut])) { const t = kIn; kIn = kOut; kOut = t; }
+      const isSrc = h => !!h && h.t === 'port' && h.kind === 'dev' && ((SOURCES.has(h.o.type) && !h.o.io) || LOGIC_OUT[h.o.type] === h.k);   // a battery, sensor or a logic part's output
+      const srcA = c.live ? (c.dir || 1) > 0 : isSrc(c.hook[0]) ? true : isSrc(c.hook[1]) ? false : null;   // which half the power comes from
+      if (srcA === false || (srcA === null && P[kIn] && P[kOut] && dd(A, P[kOut]) + dd(Bp, P[kIn]) < dd(A, P[kIn]) + dd(Bp, P[kOut]))) { const t = kIn; kIn = kOut; kOut = t; }   // the input faces the power (else: the shortest way)
     }
     const c1 = this.makeCable(a, [c.hook[0], { t: 'port', kind: 'dev', o: dev, k: kIn }]); c1.owner = c.owner;
     const c2 = this.makeCable(b, [{ t: 'port', kind: 'dev', o: dev, k: kOut }, c.hook[1]]); c2.owner = c.owner;
@@ -4424,27 +4504,48 @@ class World {
     if (x1 >= 0) { const box = [x0 - 2, y0 - 2, x1 + 3, y1 + 3]; this.refreshWalls(box); if (this.onBg) this.onBg(box); }
   }
   unstampSegs(o) { this.stampSegs(o, []); }
-  addBelt(ax, ay, bx, by) { const b = { ax, ay, bx, by, dir: 0, pix: [], ph: 0 }; this.belts.push(b); this.stampSegs(b, [[ax, ay, bx, by, 4 * this.U * OBJK()]]); return b; }
+  addBelt(ax, ay, bx, by) { const b = { ax, ay, bx, by, dir: 0, pix: [], ph: 0 }; this.belts.push(b); this.stampSegs(b, beltSeg(b)); return b; }
   addPiston(ax, ay, bx, by) { const p = { ax, ay, bx, by, e: 0, target: 0, pix: [] }; this.pistons.push(p); this.stampPiston(p); return p; }
-  pistonGeom(p) { const dx = p.bx - p.ax, dy = p.by - p.ay, L = Math.hypot(dx, dy) || 1, K = OBJK(), U = this.U; return { ux: dx / L, uy: dy / L, L, base: 9 * U * K, half: 16 * U * K, T: 2.6 * U * K }; }
+  pistonGeom(p) { const dx = p.bx - p.ax, dy = p.by - p.ay, L = Math.hypot(dx, dy) || 1, K = OBJK(), U = this.U;
+    if (gridOn('Mach')) { const g = gridStep(); return { ux: dx / L, uy: dy / L, len: L, L: L - g / 2, base: g / 2, half: 2 * g, T: g / 2, back: g, hh: g, hf: 0, knob: 2 * g, sock: g, sockBack: g }; }   // (base: 30 x 15 px)   // grid: plate 60 x 15 px, its top on a grid line at both ends; sockets & knob on grid points
+    const base = 9 * U * K; return { ux: dx / L, uy: dy / L, len: L, L, base, half: 16 * U * K, T: 4.5 * U * K, back: base * 0.95, hh: base * 0.55, hf: base * 0.55, knob: base * 0.95 + 10 * U * K, sock: base * 0.9 }; }
   stampPiston(p) {
     const G = this.pistonGeom(p), { ux, uy } = G, nx = -uy, ny = ux, reach = G.base + (G.L - G.base) * p.e, hx = p.ax + ux * reach, hy = p.ay + uy * reach;
-    this.stampSegs(p, [[p.ax - ux * G.base * 0.4, p.ay - uy * G.base * 0.4, p.ax + ux * G.base * 0.6, p.ay + uy * G.base * 0.6, G.base * 0.55],   // housing
-      [p.ax, p.ay, hx, hy, 1.6 * this.U * OBJK()],                                                                  // rod
+    const hc = (G.hf - G.back) / 2, hr = (G.hf + G.back) / 2, hw = Math.max(0, G.hh - hr);   // housing: a rounded box (grid: 30 x 15 px)
+    void hc; void hr; void hw;                      // (the base is not solid - things fall through it, like through the power devices)
+    this.stampSegs(p, [                             // only the yellow plate is solid (the rod & the base are not)
       [hx - nx * G.half, hy - ny * G.half, hx + nx * G.half, hy + ny * G.half, G.T]]);                             // platform
   }
+  pixSetOf(o) { const m = this._pxs || (this._pxs = new WeakMap()); let e = m.get(o); if (!e || e.pix !== o.pix) { e = { pix: o.pix, set: new Set(o.pix) }; m.set(o, e); } return e.set; }   // (a machine's own wall pixels - kept out of saved scenes)
+  machPixSet() { if (this._mpT === this.stepN && this._mps) return this._mps; const S = new Set(); for (const L of [this.belts, this.pistons]) for (const o of L) for (const i of o.pix) S.add(i); this._mps = S; this._mpT = this.stepN; return S; }   // belt & piston pixels
+  blocks(i) { return this.machPixSet().has(i) ? !!CFG.mpBelts : !!CFG.mpWalls; }   // (Setup: what stops a carried crate)
+  bodyBlocked(o, dx, dy, own) {                    // would this object, moved by (dx, dy), go into a wall (not counting 'own' pixels: the pusher itself)?
+    const { wall, MW, MH } = this; if (!o.bnd) return false;
+    const inW = (x, y) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= MW || y >= MH) return true; const i = y * MW + x; return !!wall[i] && !(own && own.has(i)) && this.blocks(i); };
+    for (let k = 0; k < o.bnd.length; k += 2) { const lx = o.bnd[k] * o.c - o.bnd[k + 1] * o.s, ly = o.bnd[k] * o.s + o.bnd[k + 1] * o.c;
+      if (inW(o.x + dx + lx, o.y + dy + ly) && !inW(o.x + lx, o.y + ly)) return true; }   // a new wall contact in front (resting on the floor does not count)
+    return false;
+  }
   stepBelts(dt) {                                  // a running belt carries what lies on it
+    this.stepN = (this.stepN || 0) + 1;
     const U = this.U, K = OBJK(), sp = 55 * U * K, rb = this.bombR();
     for (const b of this.belts) {
-      const dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L * (b.dir || 1), uy = dy / L * (b.dir || 1), T = 4 * U * K;
+      const dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L * (b.dir || 1), uy = dy / L * (b.dir || 1), T = beltT();
       if (b.dir) b.ph = (b.ph + sp * dt) % (8 * U);
       const near = (x, y, R) => { const t = clamp(((x - b.ax) * dx + (y - b.ay) * dy) / (L * L), 0, 1); return Math.hypot(b.ax + dx * t - x, b.ay + dy * t - y) < R; };
       for (const o of this.bodies) {
         if (o.grab || !near(o.x, o.y, o.R + T + 3 * U)) continue;
-        let touch = false; for (let k = 0; k < o.bnd.length && !touch; k += 2) { const wx = o.x + o.bnd[k] * o.c - o.bnd[k + 1] * o.s, wy = o.y + o.bnd[k] * o.s + o.bnd[k + 1] * o.c; if (near(wx, wy, T + 1.5 * U)) touch = true; }
+        const bl = Math.hypot(dx, dy) || 1; let nx = -dy / bl, ny = dx / bl; if (nx * this.upX + ny * this.upY < 0) { nx = -nx; ny = -ny; }   // the belt's top side
+        const lying = Math.abs(nx * this.upX + ny * this.upY) > 0.3;   // (a standing belt: both sides carry)
+        if (lying && (o.x - b.ax) * nx + (o.y - b.ay) * ny < T) continue;   // only what lies ON the belt (not a crate pushed through it)
+        let touch = false, below = false; for (let k = 0; k < o.bnd.length; k += 2) { const wx = o.x + o.bnd[k] * o.c - o.bnd[k + 1] * o.s, wy = o.y + o.bnd[k] * o.s + o.bnd[k + 1] * o.c; if (near(wx, wy, T + 1.5 * U)) touch = true; const tt = ((wx - b.ax) * dx + (wy - b.ay) * dy) / (L * L); if (lying && tt > 0.02 && tt < 0.98 && (wx - b.ax) * nx + (wy - b.ay) * ny < T - (o.ghost > 0 ? 5 : 2.5) * U) { below = true; break; } }
+        const tc = ((o.x - b.ax) * dx + (o.y - b.ay) * dy) / (L * L), offEnd = b.dir && (b.dir > 0 ? tc > 0.9 : tc < 0.1);   // near / past the end it runs to
+        if (below && !offEnd) touch = false;   // only a crate that is fully above the belt is carried - at the end it is carried right off (no hanging on the round end)
         if (!touch) continue;
-        const vt = o.vx * ux + o.vy * uy, want = b.dir ? sp : 0, d = want - vt, g = 900 * U * dt;   // grip: no sliding, but a hard push still moves it
+        if (offEnd && (tc > 1 || tc < 0)) { o.vx += ux * 300 * U * dt; o.vy += uy * 300 * U * dt; o.w *= Math.exp(-6 * dt); o.sleep = false; }   // its middle is past the end: pushed off, barely turning   // its middle is past the end: it is pushed off (never balances on the round end)
+        const vt = o.vx * ux + o.vy * uy, want = b.dir ? sp : 0, d = want - vt, g = 2400 * U * dt;   // grip: the crate takes the belt's speed (a hard push still moves it)
         const a = Math.max(-g, Math.min(g, d)); o.vx += ux * a; o.vy += uy * a;
+        if (b.dir) { const mx = ux * sp * dt * 0.6, my = uy * sp * dt * 0.6; if (!CFG.mpWalls || !CFG.mpBelts) { const e = beltExt(), lx = dx / L, ly = dy / L; o.ghost = 0.12; o.ghAll = true; o.ghCap = [b.ax - lx * e, b.ay - ly * e, b.bx + lx * e, b.by + ly * e, T]; } if (!this.bodyBlocked(o, mx, my, this.pixSetOf(b))) { o.x += mx; o.y += my; o.sleep = false; } }   // (A: not into a wall)   // and is carried along by the surface (wall friction can't hold it back)
       }
       if (!b.dir) continue;                      // stopped belt: only holds boxes
       for (const o of this.bombs) if (!o.dead && !o.held && near(o.x, o.y, rb + T + 2 * U)) { const vt = (o.vx || 0) * ux + (o.vy || 0) * uy; if (vt < sp) { o.vx = (o.vx || 0) + ux * Math.min(sp - vt, 300 * U * dt); o.vy = (o.vy || 0) + uy * Math.min(sp - vt, 300 * U * dt); } }
@@ -4472,11 +4573,24 @@ class World {
       if (Math.abs(p.e - p.target) < 1e-4) { p.e = p.target; p.moving = false; continue; }
       if (!p.moving) { p.moving = true; sfx('piston'); }
       const G = this.pistonGeom(p), old = p.e;
-      p.e = p.target > p.e ? Math.min(1, p.e + dt * 0.9) : Math.max(0, p.e - dt * 0.9);
+      const de = dt * CFG.pistonSpeed * this.U / Math.max(1, G.L - G.base);   // the plate always moves at the same speed (a long piston just takes longer)
+      p.e = p.target > p.e ? Math.min(1, p.e + de) : Math.max(0, p.e - de);
       const v = (p.e - old) * (G.L - G.base) / dt, hx = p.ax + G.ux * (G.base + (G.L - G.base) * p.e), hy = p.ay + G.uy * (G.base + (G.L - G.base) * p.e);
-      for (const o of this.bodies) {                 // what stands on the platform rides along
-        if (o.grab || Math.hypot(o.x - hx, o.y - hy) > o.R + G.half + 4 * U) continue;
-        const vn = o.vx * G.ux + o.vy * G.uy; if (v > 0 && vn < v) { o.vx += G.ux * (v - vn); o.vy += G.uy * (v - vn); }
+      const dp = v * dt, nx = -G.uy, ny = G.ux, fr = G.T + 1.5 * U;   // how far the platform moved · its front face
+      const touched = [], own = this.pixSetOf(p);
+      for (const o of this.bodies) {                 // the platform is solid: what it touches in front is pushed / carried exactly as far as it moves
+        if (o.grab || Math.hypot(o.x - hx, o.y - hy) > o.R + G.half + 6 * U) continue;
+        let touch = false;
+        if (dp > 0) for (let k = -4; k <= 4 && !touch; k++) { const qx = hx + nx * G.half * k / 4 + G.ux * (fr + dp), qy = hy + ny * G.half * k / 4 + G.uy * (fr + dp); if (sampleBody(o, qx, qy) < 1) touch = true; }
+        else if (G.ux * this.upX + G.uy * this.upY > 0.5) for (let k = -4; k <= 4 && !touch; k++) { const qx = hx + nx * G.half * k / 4 + G.ux * fr, qy = hy + ny * G.half * k / 4 + G.uy * fr; if (sampleBody(o, qx, qy) < 1) touch = true; }   // going back: what rests on it follows (gravity does the rest)
+        if (touch) touched.push(o);
+      }
+      if (dp > 0 && touched.some(o => this.bodyBlocked(o, G.ux * dp, G.uy * dp, own))) { p.e = old; continue; }   // A (Setup): a crate stuck at a wall stops the piston (it pushes on when the way is free)
+      for (const o of touched) {
+        o.sleep = false; if ((!CFG.mpWalls || !CFG.mpBelts) && dp > 0) { o.ghost = 0.12; o.ghAll = false; o.ghCap = [hx - nx * G.half, hy - ny * G.half, hx + nx * G.half, hy + ny * G.half, G.T]; }
+        const vn = o.vx * G.ux + o.vy * G.uy, upward = G.ux * this.upX + G.uy * this.upY > 0.5;
+        if (dp > 0) { o.x += G.ux * dp; o.y += G.uy * dp; if (vn > 0) { o.vx -= G.ux * vn; o.vy -= G.uy * vn; } continue; }   // moved exactly with the plate (no extra speed: it stays ON the plate, not ahead of it)
+        if ((v > 0 && vn < v) || (v < 0 && upward && vn > v)) { o.vx += G.ux * (v - vn); o.vy += G.uy * (v - vn); }
       }
       for (const b of this.bombs) if (!b.dead && Math.hypot(b.x - hx, b.y - hy) < G.half + this.bombR() + 3 * U && v > 0) { b.vx = (b.vx || 0) + G.ux * v * 0.5; b.vy = (b.vy || 0) + G.uy * v * 0.5; }
       this.stampPiston(p);
@@ -4648,7 +4762,7 @@ class World {
       for (let e = 0; e < 2; e++) if (c.hook[e] && !this.hookAlive(c.hook[e])) c.hook[e] = null;
       { const endXY = e => { if (c.drag[e]) return [c.drag[e].x, c.drag[e].y]; const h = c.hook[e]; return h && this.hookAlive(h) ? this.hookXY(h) : null; };
         const A = endXY(0), B = endXY(1);           // both ends held: length between the straight distance and +30 %
-        if (A && B && c.n > 1 && !c.mid) { const D = Math.hypot(B[0] - A[0], B[1] - A[1]), T = c.L * (c.n - 1), want = clamp(T, D, D * 1.3);
+        if (A && B && c.n > 1 && !c.mid) { const D = Math.hypot(B[0] - A[0], B[1] - A[1]), T = c.L * (c.n - 1), DG = this.dragDevs, devMove = DG && DG.size && c.hook.some(h => h && DG.has(h.o)), want = T < D * 1.04 ? D * 1.04 : (devMove ? Math.min(T, D * 1.1) : T);   // grows when pulled · gets shorter (to +10 %) only while one of its devices is moved - a moved cable stays loose
           if (want !== T) c.L = Math.max(0.2 * this.U, c.L + (want / (c.n - 1) - c.L) * 0.25); } }
       if (c.L > 6 * this.U && c.n < 120 && !c.drag[0] && !c.drag[1]) this.refineCable(c);   // stretched: twice as many links (stays soft, devices can drop on its middle)
       const { n, p, q } = c, L = c.L;
@@ -4667,12 +4781,31 @@ class World {
           if (h.t === 'cable') { const o = h.o, mx = (tx + p[2 * li]) / 2, my = (ty + p[2 * li + 1]) / 2; p[2 * li] = mx; p[2 * li + 1] = my; o.p[2 * h.i] = mx; o.p[2 * h.i + 1] = my; }
           else { p[2 * li] = tx; p[2 * li + 1] = ty; }
         }
-        if (c.mid) { p[2 * c.mid.i] = c.mid.x; p[2 * c.mid.i + 1] = c.mid.y; }
+        if (c.mid) { p[2 * c.mid.i] = c.mid.x; p[2 * c.mid.i + 1] = c.mid.y;   // dragged by its middle: same length, gently smoothed (no sharp kink at the finger)
+          if (it >= 7) for (let i = 1; i < n - 1; i++) { if (Math.abs(i - c.mid.i) < 1) continue; const j = 2 * i; p[j] += ((p[j - 2] + p[j + 2]) * 0.5 - p[j]) * 0.25; p[j + 1] += ((p[j - 1] + p[j + 3]) * 0.5 - p[j + 1]) * 0.25; } }
+        if (it >= 6 && !c.drag[0] && !c.drag[1] && !c.mid && this.devs.length) {   // a cable lying still keeps away from the devices (box AND its sockets): never hidden under one, easy to follow to its socket
+          const R0 = this.devR(), RR = R0 * 1.1, own0 = c.hook[0] && c.hook[0].o, own1 = c.hook[1] && c.hook[1].o, DG = this.dragDevs;
+          const e0x = p[0], e0y = p[1], e1x = p[2 * n - 2], e1y = p[2 * n - 1], ex2 = (R0 * 0.9) ** 2;
+          for (const d of this.devs) {
+            if (DG && DG.has(d)) continue;                                     // the device being moved: no pushing (other cables stay as they are)
+            const hl = d === own0 || d === own1 ? R0 * 0.35 : R0 * 1.75;       // other devices: box + both sockets · its own device: only the box (it comes out of its socket)
+            const F = this.devFrame(d), ax = F.ax, ay = F.ay, ext = hl + RR;
+            for (let i = 1; i < n - 1; i++) {
+              const x = p[2 * i], y = p[2 * i + 1], dx = x - d.x, dy = y - d.y;
+              if (dx > ext || dx < -ext || dy > ext || dy < -ext) continue;
+              if ((x - e0x) ** 2 + (y - e0y) ** 2 < ex2 || (x - e1x) ** 2 + (y - e1y) ** 2 < ex2) continue;   // right at its own socket: may come in
+              const t = clamp(dx * ax + dy * ay, -hl, hl), cx = d.x + ax * t, cy = d.y + ay * t, qx = x - cx, qy = y - cy, dd = Math.hypot(qx, qy);
+              if (dd >= RR) continue;
+              if (dd > 1e-3) { p[2 * i] = cx + qx / dd * RR; p[2 * i + 1] = cy + qy / dd * RR; } else { p[2 * i] = cx + F.vx * RR; p[2 * i + 1] = cy + F.vy * RR; }
+            }
+          }
+        }
       }
     }
     for (let k = this.cables.length - 1; k >= 0; k--) { const c = this.cables[k];   // a cable plugged in nowhere at one end is removed
       if (c.mid || c.drag[0] || c.drag[1]) continue;
-      if (!c.hook[0] || !c.hook[1]) { this.cables.splice(k, 1); for (const o of this.cables) for (let e = 0; e < 2; e++) if (o.hook[e] && o.hook[e].t === 'cable' && o.hook[e].o === c) o.hook[e] = null; }
+      const same = c.hook[0] && c.hook[1] && c.hook[0].t === 'port' && c.hook[1].t === 'port' && c.hook[0].o === c.hook[1].o && c.hook[0].k === c.hook[1].k;   // both ends in one socket: not a real connection (it only showed a ring)
+      if (!c.hook[0] || !c.hook[1] || same) { this.cables.splice(k, 1); for (const o of this.cables) for (let e = 0; e < 2; e++) if (o.hook[e] && o.hook[e].t === 'cable' && o.hook[e].o === c) o.hook[e] = null; }
     }
     if (this.freezing) return;                     // paused: only the cables move
     if (!this.cables.length && !this.devs.length && !this.pumps.length && !this.belts.length && !this.pistons.length) return;
@@ -4700,7 +4833,7 @@ class World {
         d.out = h > 0.45 ? 1 : 0; }
       else if (d.type === 'water') { let m = 0; for (const [ox, oy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) m = Math.max(m, this.denW[this.cellOf(d.x + ox * D * 1.2, d.y + oy * D * 1.2)]); d.out = m > rest * 0.3 ? 1 : 0; }
       else if (d.type === 'press') {
-        const F = this.devFrame(d), px = d.x + F.vx * (D * 0.8 + 2.5 * U), py = d.y + F.vy * (D * 0.8 + 2.5 * U); let hit = 0;
+        const F = this.devFrame(d), ht = gridAuto() + 2.5 * U, px = d.x + F.vx * ht, py = d.y + F.vy * ht; let hit = 0;
         for (const b of this.bodies) if (Math.abs(b.x - px) < b.R + 4 * U && Math.abs(b.y - py) < b.R + 4 * U && sampleBody(b, px, py) < 3 * U) { hit = 1; break; }
         if (!hit) for (const b of this.bombs) if (!b.dead && Math.hypot(b.x - px, b.y - py) < this.bombR() + 3.5 * U) { hit = 1; break; }
         if (!hit) for (const c of this.cannons) if (Math.hypot(c.x - px, c.y - py) < CANNON_R * U * OBJK() + 3 * U) { hit = 1; break; }
@@ -4733,7 +4866,7 @@ class World {
     for (let pass = 0; pass < 5; pass++) {
       pow = new Set(); const q = [];
       for (const c of this.cables) c.live = false;
-      for (const d of this.devs) if (d.out && SOURCES.has(d.type)) { pow.add(d); q.push(d); }
+      for (const d of this.devs) if (d.out && SOURCES.has(d.type) && !d.io) { pow.add(d); q.push(d); }   // (Sensors I/O are no source: they pass power on)
       for (const m of this.mills) if (Math.abs(m.om) > 0.30) { pow.add(m); q.push(m); }   // even a slowly turning mill makes power
       for (const v of logic) if (v.lo) for (const c of this.cables) for (let e = 0; e < 2; e++) {
         const h = c.hook[e]; if (h && h.t === 'port' && h.o === v && h.k === LOGIC_OUT[v.type] && !pow.has(c)) { pow.add(c); c.live = true; c.dir = e === 0 ? 1 : -1; q.push(c); }
@@ -4744,7 +4877,7 @@ class World {
           if (pow.has(m)) continue;
           pow.add(m);
           if (this._cset.has(m)) { m.live = true; if (dir) m.dir = dir; q.push(m); }
-          else if (m.type === 'switch' && m.on) q.push(m);   // a switch passes the power on only when switched on
+          else if ((m.type === 'switch' && m.on) || (m.io && m.out)) q.push(m);   // a switch passes the power on only when switched on · a Sensor I/O only while it senses something
         }
       }
       liveP = null; let changed = false;
@@ -4754,7 +4887,8 @@ class World {
         else if (v.type === 'and') on = inLive(v, 0) && inLive(v, 1) ? 1 : 0;
         else if (v.type === 'or') on = inLive(v, 0) || inLive(v, 1) ? 1 : 0;
         else if (v.type === 'pulser') on = inLive(v, 0) && ((v.pt || 0) % (2 * (v.pp || 0.5))) < (v.pp || 0.5) ? 1 : 0;   // pulser: power in -> on / off / on ... out
-        else if (v.type === 'oneshot') on = (v.left || 0) > 0 ? 1 : 0;   // timer: on while its time runs
+        else if (v.type === 'oneshot') on = inLive(v, 0) && (v.left ?? (v.dur || 2)) > 0 ? 1 : 0;   // timer: on while powered and time is left
+        else if (v.type === 'xor') on = inLive(v, 0) !== inLive(v, 1) ? 1 : 0;   // XOR: exactly one input
         else if (v.type === 'memory') on = inLive(v, 0) ? 1 : (inLive(v, 1) ? 0 : v.lo);   // memory: top input = ON, bottom input = OFF, keeps it in between
         if (on !== v.lo) { v.lo = on; changed = true; }
       }
@@ -4767,10 +4901,16 @@ class World {
         if ((v.tc || 0) >= D) { v.lo = v.lo ? 0 : 1; v.tc = 0; }
         v.tt = (v.tc || 0) / D * 2;
       }
+      if (v.type === 'lag') {                      // delay: the input comes out unchanged, just the set time later
+        const q = v.lagQ || (v.lagQ = [[-1e9, 0]]), D = v.lag || 1; v.lt = (v.lt || 0) + dt; const i = inLive(v, 0) ? 1 : 0;
+        if (q[q.length - 1][1] !== i) { q.push([v.lt, i]); if (q.length > 300) q.splice(1, 1); }
+        while (q.length > 1 && q[1][0] <= v.lt - D) q.shift();
+        v.lo = q[0][1]; }
       if (v.type === 'pulser') v.pt = inLive(v, 0) ? (v.pt || 0) + dt : 0;
-      if (v.type === 'oneshot') { const i = inLive(v, 0);          // timer: power comes on -> runs its time, then stops (power must go off & on to start again)
-        if (i && !v.pin) v.left = v.dur || 2; v.pin = i;
-        if ((v.left || 0) > 0) { v.left -= dt; v.lo = v.left > 0 ? 1 : 0; } else v.lo = 0; }
+      if (v.type === 'oneshot') { const i = inLive(v, 0);          // timer: counts only while its input has power (keeps the count while off) - output on while powered until the time is used up
+        if (v.left === undefined || (v.done && i && !v.pin)) { v.left = v.dur || 2; v.done = false; }   // used up: power off & on again starts a new count
+        if (i && v.left > 0) { v.left -= dt; if (v.left <= 0) { v.left = 0; v.done = true; } }
+        v.pin = i; v.lo = i && v.left > 0 ? 1 : 0; }
       v.out = v.lo;
     }
     for (const d of this.devs) if (d.manual && !SOURCES.has(d.type) && LOGIC_OUT[d.type] === undefined && !this.isWired(d)) pow.add(d);   // switched on by hand
@@ -4815,7 +4955,7 @@ class World {
       if (!wu && !wd) { p.cyc = 0; p.pu = p.pd = false; continue; }
       const ru = u && !p.pu, rd = d && !p.pd;          // a new power impulse (power has to go off before the next one counts)
       if (wu !== wd) { if ((ru || rd) && !p.cyc) p.cyc = 1; }                       // one cable: each impulse = one full push out and back
-      else { p.cyc = 0; p.target = u && !d ? 1 : (d && !u ? 0 : p.e); }             // two cables: power on one = platform goes up, on the other = down, none (or both) = stops where it is
+      else { p.cyc = 0; if (ru && !rd) p.target = 1; else if (rd && !ru) p.target = 0; }   // two cables: power on the first = goes all the way up, on the second = all the way down (it keeps going when the power stops)
       p.pu = u; p.pd = d;
       if (p.cyc === 1) { p.target = 1; if (p.e >= 1) p.cyc = 2; }
       if (p.cyc === 2) { p.target = 0; if (p.e <= 0) p.cyc = 0; }
@@ -4860,7 +5000,7 @@ class World {
       const half = (G.L - 2 * G.bh) / 2, sh = half * (1 - o);
       if (sh > 0.5) { segs.push([...P(G.bh), ...P(G.bh + sh), G.T]); segs.push([...P(G.L - G.bh - sh), ...P(G.L - G.bh), G.T]); }
     } else if (g.type >= 2) {                     // door / swing: the bar turns around the box
-      const an = o * Math.PI / 2, rx = ux * Math.cos(an) - uy * Math.sin(an), ry = ux * Math.sin(an) + uy * Math.cos(an);
+      const an = -o * Math.PI / 2, rx = ux * Math.cos(an) - uy * Math.sin(an), ry = ux * Math.sin(an) + uy * Math.cos(an);
       segs.push([g.ax + rx * G.bh, g.ay + ry * G.bh, g.ax + rx * G.L, g.ay + ry * G.L, G.T]);
     } else {
       const len = (G.L - G.bh) * (1 - o);
@@ -5145,10 +5285,10 @@ class World {
     for (const L of [this.pipes, this.sewers, this.mills]) for (const o of L) { const A = o.att; if (!A) continue;   // taps, drains & mills stuck on objects / hanging on chains
       if (A.t === 'body') { const b = A.b; if (!this.bodies.includes(b)) { o.att = null; continue; } o.x = b.x + A.lx * b.c - A.ly * b.s; o.y = b.y + A.lx * b.s + A.ly * b.c; if (o.a !== undefined && L === this.pipes) o.a = (b.th || 0) + A.la; }
       else if (A.t === 'belt') { const b = A.b; if (!this.belts.includes(b)) { o.att = null; continue; } o.x = b.ax + (b.bx - b.ax) * A.tt; o.y = b.ay + (b.by - b.ay) * A.tt;
-        if (L === this.pipes) { const hm = PIPE_MID * this.U * OBJK(); o.x += Math.cos(o.a) * hm; o.y += Math.sin(o.a) * hm; } }   // a tap sits on its middle (same point as on a chain)
+        if (L === this.pipes) { const hm = pipeGeo(o).mid; o.x += Math.cos(o.a) * hm; o.y += Math.sin(o.a) * hm; } }   // a tap sits on its middle (same point as on a chain)
       else { const ch = A.ch; if (!this.chains.includes(ch) || (ch.alive && !ch.alive[A.i])) { o.att = null; continue; } o.x = ch.p[2 * A.i]; o.y = ch.p[2 * A.i + 1];
         if (L === this.pipes) { if (ch.n > 1) { const j = A.i === 0 ? 1 : A.i - 1; o.a = Math.atan2(o.y - ch.p[2 * j + 1], o.x - ch.p[2 * j]); }   // a tap on a chain points the way the chain's end goes,
-          const hm = PIPE_MID * this.U * OBJK(); o.x += Math.cos(o.a) * hm; o.y += Math.sin(o.a) * hm; } } }   // ... held at its middle   // a tap on a chain points the way the chain's end goes
+          const hm = pipeGeo(o).mid; o.x += Math.cos(o.a) * hm; o.y += Math.sin(o.a) * hm; } } }   // ... held at its middle   // a tap on a chain points the way the chain's end goes
   }
   freezeStep(dt) {              // pause: no gravity, no fire, no timers - only what the finger moves, and the liquid it pushes
     const gx0 = this.gx, gy0 = this.gy; this.gx = 0; this.gy = 0;
@@ -5327,9 +5467,26 @@ const FS_WALLS = `#version 300 es
 precision mediump float;
 in vec2 vUv; uniform sampler2D uTex; uniform float uBgB; out vec4 o;
 void main(){ vec4 c = texture(uTex, vec2(vUv.x, 1.0 - vUv.y)); float a = clamp((1.0 - c.a) * 1.275, 0.0, 1.0); o = vec4(c.rgb * uBgB, a); }`;
+const GRID_GLSL = `
+uniform vec4 uGrid; uniform vec3 uGN; uniform vec3 uGCol;
+float gridA(){                                   // the grid in whole screen pixels: 1 px lines / dots, never between two pixels
+  if (uGrid.z <= 0.0) return 0.0;
+  vec2 p = vec2(floor(gl_FragCoord.x), floor(uGN.z - gl_FragCoord.y));
+  vec2 i = floor((p + 0.5 - uGrid.y) / uGrid.x + 0.5);
+  if (i.x < 0.0 || i.y < 0.0 || i.x > uGN.x || i.y > uGN.y) return 0.0;
+  vec2 d = p - floor(uGrid.y + i * uGrid.x + 0.5);
+  bool mx = mod(i.x, 4.0) < 0.5, my = mod(i.y, 4.0) < 0.5;
+  if (uGrid.w > 1.5) { float a = 0.0; if (d.x == 0.0) a = mx ? 1.0 : 0.55; if (d.y == 0.0) a = max(a, my ? 1.0 : 0.55); return a * uGrid.z; }
+  if (mx && my) return (d.x >= -1.0 && d.x <= 1.0 && d.y >= -1.0 && d.y <= 1.0) ? uGrid.z : 0.0;   // every 4th: 3 x 3 px
+  return (d.x >= 0.0 && d.x <= 1.0 && d.y >= 0.0 && d.y <= 1.0) ? uGrid.z * 0.85 : 0.0;   // 2 x 2 px
+}`;
 const FS_OUT = `#version 300 es
-precision mediump float; in vec2 vUv; uniform sampler2D uTex; out vec4 o;
-void main(){ o = vec4(texture(uTex, vUv).rgb, 1.0); }`;
+precision highp float; in vec2 vUv; uniform sampler2D uTex, uBgW; uniform vec2 uPix; uniform float uBgR; out vec4 o;
+${GRID_GLSL}
+void main(){ vec3 c = texture(uTex, vUv).rgb; float a = gridA();
+  if (a > 0.0) { vec2 uc = (floor(vUv * uPix) + 0.5) / uPix; vec4 b = texture(uBgW, vec2(uc.x, 1.0 - uc.y));   // only where the plain background shows (no wall, nothing drawn on it)
+    if (b.a > 0.995 && all(lessThan(abs(c - b.rgb * uBgR), vec3(0.016)))) c = mix(c, uGCol, a); }
+  o = vec4(c, 1.0); }`;
 const FS_OVL = `#version 300 es
 precision mediump float; in vec2 vUv; uniform sampler2D uTex; out vec4 o;
 void main(){ o = texture(uTex, vec2(vUv.x, 1.0 - vUv.y)); }`;
@@ -5338,7 +5495,7 @@ in vec4 aV; out vec2 vT;
 void main(){ gl_Position = vec4(aV.xy, 0.0, 1.0); vT = aV.zw; }`;
 const FS_BODY = `#version 300 es
 precision mediump float;
-in vec2 vT; uniform sampler2D uTex; uniform vec2 uTexel, uL; uniform float uMode, uToon; out vec4 o;
+in vec2 vT; uniform sampler2D uTex; uniform vec2 uTexel, uL; uniform float uMode, uToon, uRed; out vec4 o;
 float A(vec2 uv){ return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? 0.0 : texture(uTex, uv).a; }
 void main(){
   vec4 c = texture(uTex, vT);
@@ -5355,11 +5512,12 @@ void main(){
     o = vec4(mix(k, vec3(0.12, 0.08, 0.06), edge) * c.a, c.a);
   }
   if (uMode < -0.5) o.rgb = mix(o.rgb, vec3(0.25, 0.55, 1.0) * c.a, 0.45);   // debug: sleeping object
+  o.rgb = mix(o.rgb, vec3(1.0, 0.25, 0.2) * o.a, uRed);                    // Erase tool: a light red layer on what can be erased
 }`;
 const FS_SPRITE = `#version 300 es
 precision mediump float;
-in vec2 vT; uniform sampler2D uTex; uniform float uAlpha; out vec4 o;
-void main(){ o = texture(uTex, vT) * uAlpha; }`;
+in vec2 vT; uniform sampler2D uTex; uniform float uAlpha, uRed; out vec4 o;
+void main(){ o = texture(uTex, vT) * uAlpha; o.rgb = mix(o.rgb, vec3(1.0, 0.25, 0.2) * o.a, uRed); }`;   // (uRed: Erase tool tint)
 const FS_WATER = `#version 300 es
 precision highp float;
 in vec2 vUv;
@@ -5384,12 +5542,14 @@ float cells(vec2 p){
   }
   return sqrt(m);
 }
-uniform float uBgB;
+uniform float uBgB; uniform sampler2D uBgW; uniform float uBgR;
+${GRID_GLSL}
 vec3 bgAt(vec2 uv){ return texture(uBg, vec2(uv.x, mix(uv.y, 1.0 - uv.y, uFlipBg))).rgb * uBgB; }
 void main(){
   vec4 D = texture(uDen, vUv);
   float d = D.r;
   vec3 bg = bgAt(vUv);
+  { float ga = gridA(); if (ga > 0.0) { vec4 b = texture(uBgW, vec2(vUv.x, 1.0 - vUv.y)); if (b.a > 0.995 && all(lessThan(abs(bg - b.rgb * uBgR), vec3(0.016)))) bg = mix(bg, uGCol, ga); } }   // the grid: under everything but the background
   float sh = texture(uDen, vUv + vec2(-uTexel.x * 3.0, uTexel.y * 4.0)).r;
   float shadow = smoothstep(0.05, 0.5, sh) * 0.22 * min(uRelief, 1.5);
   if (d < T - 0.06) { o = vec4(bg * (1.0 - shadow), 1.0); return; }
@@ -5952,7 +6112,7 @@ class Renderer {
     this.uB = this.uniforms(this.pBlit, ['uTex', 'uBgB']);
     this.uS = this.uniforms(this.pSprite, ['uTex', 'uAlpha']);
     this.pBody = this.program(VS_SPRITE, FS_BODY);
-    this.uBd = this.uniforms(this.pBody, ['uTex', 'uTexel', 'uL', 'uMode']);
+    this.uBd = this.uniforms(this.pBody, ['uTex', 'uTexel', 'uL', 'uMode', 'uRed']);
     this.allocParticles(CFG.maxParticles);
     // sprites
     this.sVao = gl.createVertexArray(); gl.bindVertexArray(this.sVao);
@@ -6102,7 +6262,7 @@ class Renderer {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.sVbo);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.sBuf, 0, n * 4);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
-    gl.uniform1i(this.uS.uTex, 0); gl.uniform1f(this.uS.uAlpha, alpha);
+    gl.uniform1i(this.uS.uTex, 0); gl.uniform1f(this.uS.uAlpha, alpha); gl.uniform1f(gl.getUniformLocation(this.pSprite, 'uRed'), mode === 'erase' && CFG.eraseTint ? 0.2 : 0);   // animals: red in Erase too
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLES, 0, n);
     gl.disable(gl.BLEND);
@@ -6141,7 +6301,7 @@ class Renderer {
       gl.uniform1f(this.uBd.uMode, 1);
       for (const b of world.bodies) { if (b.isBomb) continue; bind(b); quad(b, sh, sh); }
     }
-    gl.uniform1f(this.uBd.uMode, 0);
+    gl.uniform1f(this.uBd.uMode, 0); gl.uniform1f(this.uBd.uRed, typeof mode !== 'undefined' && mode === 'erase' && CFG.eraseTint ? 0.2 : 0);
     for (const b of world.bodies) {
       if (b.isBomb) continue;   // (a bomb's round body is drawn as the bomb)
       bind(b);
@@ -6184,6 +6344,15 @@ class Renderer {
       }
       this.fireMix = this.fireDt / sdt;
       this.fire.draw(world, this.fireT || time, this.fireMix ?? 1); this.fireOn = true;
+  }
+  gridUniforms(prog, world, on) {                  // the grid, drawn in screen pixels (always sharp, whatever the screen size)
+    const gl = this.gl, L = n => gl.getUniformLocation(prog, n);
+    const show = on && world && CFG.grid && CFG.gridShow && (!CFG.gridOnlyTool || gridToolActive());
+    if (!show) { gl.uniform4f(L('uGrid'), 1, 0, 0, 0); return; }
+    const k = this.canvas.width / world.MW, g = gridStep(), f = world.frame;
+    gl.uniform4f(L('uGrid'), g * k, f * k, CFG.gridOpacity, CFG.gridShow);
+    gl.uniform3f(L('uGN'), Math.round((world.MW - 2 * f) / g), Math.round((world.MH - 2 * f) / g), this.canvas.height);
+    gl.uniform3f(L('uGCol'), 0.11, 0.14, 0.26);
   }
   outSize(world) { return CFG.oneRes && world ? [world.MW, world.MH] : [this.canvas.width, this.canvas.height]; }
   render(world, time, dt) {
@@ -6249,6 +6418,8 @@ class Renderer {
     gl.uniform1f(this.uW.uAspect, world.MW / world.MH);
     gl.uniform1f(this.uW.uFlipBg, flip);
     gl.uniform1f(this.uW.uBgB, flip ? CFG.bgBright : 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.bgTex); gl.uniform1i(gl.getUniformLocation(this.pWater, 'uBgW'), 2); gl.uniform1f(gl.getUniformLocation(this.pWater, 'uBgR'), CFG.bgBright);
+    this.gridUniforms(this.pWater, world, !this.outFbo); gl.activeTexture(gl.TEXTURE0);
     const pal = PALETTES[this.palette];
     gl.uniform3fv(this.uW.uShallow, pal.shallow); gl.uniform3fv(this.uW.uDeep, pal.deep);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -6297,6 +6468,9 @@ class Renderer {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.pix.t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, F); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, F);
       gl.uniform1i(gl.getUniformLocation(this.pOut, 'uTex'), 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.bgTex); gl.uniform1i(gl.getUniformLocation(this.pOut, 'uBgW'), 1); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform2f(gl.getUniformLocation(this.pOut, 'uPix'), this.pix.w, this.pix.h); gl.uniform1f(gl.getUniformLocation(this.pOut, 'uBgR'), CFG.bgBright);
+      this.gridUniforms(this.pOut, world, true);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   }
@@ -6313,10 +6487,14 @@ let mode = 'pour', liquid = 0;
 let uiMode = 'pour', action = 'create', lastTool = 'pour';          // the tool button that is lit, and Create / Hand / Erase
 const tool = { objDraw: 3, elecPick: 0, wallPick: 'stone', eraseLiq: 0, erase: 1, pipeSz: 1, gateSz: 1, vSize: 1, bombSz: 1, fishSz: 1, moveL: 0, vehicle: 0, pour: 1, wall: 1, wallMode: 'stone', wind: 1, mill: 1, fish: -2, fire: 1, bomb: 0, plast: 1, obj: 0, objSize: 1, cannon: 1, chain: 0, sewer: 1, gate: 0, elec: 0 };
 const ELEC_TYPES = ['cable', 'battery', 'switch', 'heat', 'water', 'press', 'burner', 'not', 'laser', 'bulb', 'pump', 'hand', 'delete',
-                    'and', 'or', 'timer', 'blinker', 'light', 'alarm', 'freezer', 'heater', 'belt', 'piston', 'boxmaker', 'feeder', 'radar', 'fishgen', 'memory', 'pulser', 'oneshot'];
-const LOGIC_OUT = { not: 1, timer: 1, and: 2, or: 2, memory: 2, pulser: 1, oneshot: 1 };                 // which socket is the output
+                    'and', 'or', 'timer', 'blinker', 'light', 'alarm', 'freezer', 'heater', 'belt', 'piston', 'boxmaker', 'feeder', 'radar', 'fishgen', 'memory', 'pulser', 'oneshot',
+                    'heat', 'water', 'press', 'light', 'radar',   // 30-34: Sensors I/O (same sensors with power in & out)
+                    'xor', 'lag'];                                // 35 XOR · 36 Delay (the signal comes out the set time later)
+const ELEC_IO = 30;
+const LOGIC_OUT = { not: 1, timer: 1, and: 2, or: 2, xor: 2, memory: 2, pulser: 1, oneshot: 1, lag: 1 };                 // which socket is the output
 const SOURCES = new Set(['battery', 'heat', 'water', 'press', 'blinker', 'light', 'radar']);
-const ROTATABLE = new Set(['press', 'laser', 'burner', 'heat', 'water', 'light', 'alarm', 'radar', 'boxmaker', 'feeder', 'fishgen']);
+const ROTATABLE = new Set(['press', 'laser', 'burner', 'radar', 'boxmaker', 'feeder']);   // (heat, water, eye, siren, fish maker: they work the same any way round)
+function sewerR(o) { return gridOn('Things') ? gu([0.5, 1, 1.5][o.sz ?? 1]) : CFG.sewerRadius * world.U * OBJK() * SEWER_SIZES[o.sz ?? 1].r; }   // grid: S / M / L drains are 15 / 30 / 45 px across
 const SEWER_SIZES = [{ r: 0.65, p: 0.3, c: 1.0 }, { r: 1, p: 0.55, c: 1.5 }, { r: 1.5, p: 1, c: 2.2 }];   // c: how many pipes' worth of water it swallows   // small / medium / large drain: size & suction
 let tiltOn = false;
 const grav = { x: 0, y: CFG.gravity }, gravTarget = { x: 0, y: 1 };
@@ -6329,7 +6507,7 @@ function stageArea() {
   const ww = window.innerWidth, wh = window.innerHeight, land = ww >= wh;
   document.body.classList.toggle('land', land); document.body.classList.toggle('port', !land);
   // buttons live on the short side: a column on the left (landscape) or a strip at the bottom (portrait); 14 buttons long
-  const b = Math.max(34, Math.min(60, Math.floor(((land ? wh : ww) - 120) / 13 - 4)));
+  const b = Math.max(34, Math.min(60, Math.floor(((land ? wh : ww) - 120) / 14 - 4)));
   document.documentElement.style.setProperty('--b', b + 'px');
   const r = $('ui').getBoundingClientRect(), m = 6;
   document.documentElement.style.setProperty('--uiw', (land ? r.right : 0) + 'px');
@@ -6445,6 +6623,7 @@ function drawOverlay(time) {
   if (NET.role === 'host') drawNetMarkers(octx, ov.width / world.MW, view.dpr, false);
 }
 function drawOverlayScene(time) {
+  { const mk = (CFG.grid ? 1 : 0) + ':' + CFG.gridMach + ':' + (world ? gridStep() : 0) + ':' + CFG.beltLen; if (mk !== machGridKey) { const first = machGridKey === ''; machGridKey = mk; if (!first) { for (const b of world.belts) world.stampSegs(b, beltSeg(b)); for (const p of world.pistons) world.stampPiston(p); for (const g of world.gates) world.stampGate(g); } } }   // grid switched: belts, pistons & gates get their solid shape again (new sizes)
   const k = ov.width / world.MW;
   octx.setTransform(k, 0, 0, k, 0, 0);
   drawZones(octx);
@@ -6455,6 +6634,7 @@ function drawOverlayScene(time) {
   }
   if (mode === 'wind' || mode === 'erase' || mode === 'hand' || NET.windView) for (const w of world.winds) drawWind(w, time);
   for (const w of drawingWinds) drawWind(w, time);
+  drawPortWires();
   for (const s of world.sewers) drawSewer(s);
   for (const m of world.mills) drawMill(m);
   for (const p of world.pipes) drawPipe(p);
@@ -6541,12 +6721,20 @@ function drawOverlayScene(time) {
     octx.restore();
   }
   for (const f of world.food) { octx.beginPath(); octx.arc(f.x, f.y, (1.2 + 1.6 * f.amt) * world.U, 0, 7); octx.fillStyle = '#c99a3a'; octx.fill(); octx.strokeStyle = '#6b4520'; octx.lineWidth = 0.8; octx.stroke(); }
+  if (CFG.pzShow && isDevTool()) {                  // Setup: the areas around devices - where a press does what
+    const Rd = world.devR(); octx.save();
+    for (const d of world.devs) for (const q of world.portsOf('dev', d)) { octx.beginPath(); octx.arc(q[0], q[1], CFG.pzCable * Rd, 0, 7); octx.fillStyle = 'rgba(63,169,255,.1)'; octx.fill(); octx.strokeStyle = 'rgba(63,169,255,.45)'; octx.lineWidth = 1; octx.stroke(); }   // new-cable area: around each socket
+    for (const d of world.devs) { octx.beginPath(); octx.arc(d.x, d.y, CFG.pzDev * Rd, 0, 7); octx.fillStyle = 'rgba(91,227,125,.3)'; octx.fill();
+      for (const q of world.portsOf('dev', d)) { octx.beginPath(); octx.arc(q[0], q[1], CFG.pzSock * Rd, 0, 7); octx.fillStyle = 'rgba(255,210,63,.35)'; octx.fill(); } }
+    octx.restore();
+  }
   for (const d of world.devs) drawDev(d, time);
   for (const g of world.gates) drawGate(g);
   for (const l of drawingGates) drawGatePreview(l);
   for (const S of drawingShapes) { const P = S.pts; octx.save(); octx.lineCap = 'round'; octx.lineJoin = 'round'; octx.lineWidth = 2 * S.rad; octx.strokeStyle = S.erase ? 'rgba(255,255,255,.55)' : 'rgba(60,64,76,.55)';
     octx.beginPath(); octx.moveTo(P[0], P[1]); for (let k = 2; k < P.length; k += 2) octx.lineTo(P[k], P[k + 1]); octx.stroke(); octx.restore(); }   // a clean wall shape being moved
-  for (const l of drawingStraight) { octx.save(); octx.lineCap = 'round'; octx.setLineDash([6 * world.U, 4 * world.U]); octx.lineWidth = Math.max(2, l.w); octx.strokeStyle = 'rgba(60,64,76,.55)'; octx.beginPath(); octx.moveTo(l.ax, l.ay); octx.lineTo(l.bx, l.by); octx.stroke(); octx.restore(); }
+  const centreDash = (ax, ay, bx, by) => { octx.save(); octx.setLineDash([6 * world.U, 4 * world.U]); octx.strokeStyle = 'rgba(40,48,74,.7)'; octx.lineWidth = 1.5; octx.lineCap = 'round'; octx.beginPath(); octx.moveTo(ax, ay); octx.lineTo(bx, by); octx.stroke(); octx.restore(); };
+  for (const l of drawingStraight) { octx.save(); octx.lineCap = 'round'; octx.lineWidth = Math.max(2, l.w); octx.strokeStyle = 'rgba(60,64,76,.3)'; octx.beginPath(); octx.moveTo(l.ax, l.ay); octx.lineTo(l.bx, l.by); octx.stroke(); octx.restore(); centreDash(l.ax, l.ay, l.bx, l.by); }   // straight wall: faint band + the dashed centre line (like objects)
   for (const st of pointers.values()) if (false) {   // object: held still = a faint circle (a straight piece comes next)
     octx.save(); octx.fillStyle = 'rgba(60,64,76,.3)'; octx.beginPath(); octx.arc(st.start.x, st.start.y, st.obj.rad, 0, 7); octx.fill(); octx.setLineDash([4 * world.U, 4 * world.U]); octx.strokeStyle = 'rgba(40,48,74,.6)'; octx.lineWidth = 1.2; octx.stroke(); octx.restore();
   } else if (st.obj && st.straight && st.obj.pts.length >= 4) { const q = st.obj.pts;   // ... and the straight piece as a dashed line
@@ -6555,13 +6743,14 @@ function drawOverlayScene(time) {
     const E = st.er, r = E.rN * world.MW; octx.save(); octx.lineCap = 'round';
     const faint = E.wall ? 'rgba(60,64,76,.38)' : 'rgba(240,236,226,.5)';
     if (E.line) { octx.strokeStyle = faint; octx.lineWidth = 2 * r; octx.beginPath(); octx.moveTo(E.line.ax, E.line.ay); octx.lineTo(E.line.bx, E.line.by); octx.stroke();
-      octx.setLineDash([4 * world.U, 4 * world.U]); octx.strokeStyle = 'rgba(40,48,74,.6)'; octx.lineWidth = 1.2; for (const q of [[E.line.ax, E.line.ay], [E.line.bx, E.line.by]]) { octx.beginPath(); octx.arc(q[0], q[1], r, 0, 7); octx.stroke(); } }
+      octx.restore(); octx.save(); centreDash(E.line.ax, E.line.ay, E.line.bx, E.line.by); }
     else if (false) { octx.fillStyle = faint; octx.beginPath(); octx.arc(st.start.x, st.start.y, r, 0, 7); octx.fill(); octx.setLineDash([4 * world.U, 4 * world.U]); octx.strokeStyle = 'rgba(40,48,74,.6)'; octx.lineWidth = 1.2; octx.stroke(); }
     octx.restore();
   }
   for (const l of drawingChains) drawChainPreview(l);
   for (const c of world.cannons) drawCannon(c, time);
   for (const sh of world.shots) drawShot(sh, time);
+  if (mode === 'erase' && CFG.eraseTint) { octx.save(); octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = 'rgba(255,60,50,.2)'; octx.fillRect(0, 0, octx.canvas.width, octx.canvas.height); octx.restore(); }   // Erase tool: a light red layer on what can be erased (devices, cables, taps, cannons …)
   if (limitFlash) {
     const F = limitFlash, age = (performance.now() - F.t) / 1000;
     if (age > 0.25) limitFlash = null;
@@ -6574,7 +6763,7 @@ function drawOverlayScene(time) {
     }
   }
   if (mode === 'erase' && tool.erase !== 3) {            // eraser: a circle shows what S / M / L will rub out
-    const U = world.U, Rw = [CFG.wallS, CFG.wallM, CFG.wallL][Math.min(2, tool.erase)] * U, pts = [];
+    const U = world.U, Rw = wallRad(tool.erase), pts = [];
     for (const st of pointers.values()) if (st.last && (st.er || st.brush)) pts.push([st.last.x, st.last.y, Rw]);
     if (!pts.length && eraseHover) pts.push([eraseHover.x, eraseHover.y, Rw]);
     for (const q of pts) { octx.save(); octx.lineWidth = 1.2 * U; octx.strokeStyle = 'rgba(255,255,255,.9)'; octx.beginPath(); octx.arc(q[0], q[1], q[2], 0, 7); octx.stroke();
@@ -6603,7 +6792,7 @@ function drawWind(w, time) {
   c.restore();
 }
 function drawSewer(s) {
-  const R = CFG.sewerRadius * world.U * OBJK() * SEWER_SIZES[s.sz ?? 1].r + 2, c = octx;
+  const R = sewerR(s) + 2, c = octx;
   c.save(); c.translate(s.x, s.y);
   c.beginPath(); c.arc(0, 1.5, R + 2.5, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.25)'; c.fill();
   c.beginPath(); c.arc(0, 0, R + 2.5, 0, Math.PI * 2); c.fillStyle = '#8b95a5'; c.fill();
@@ -6634,7 +6823,7 @@ function drawSewer(s) {
   c.restore();
 }
 function drawPipe(p) {
-  const c = octx, U = world.U, W = CFG.pipeWidth * (p.w || 1) * U * OBJK() + 4, L = 24 * U * OBJK(), rim = 6.5 * U * OBJK();
+  const c = octx, U = world.U, G = pipeGeo(p), W = G.W, L = G.body, rim = Math.min(6.5 * U * OBJK(), L * 0.27);
   c.save(); c.translate(p.x, p.y); c.rotate(p.a);
   c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(-L + 2, -W / 2 + 2, L, W);
   const g = c.createLinearGradient(0, -W / 2, 0, W / 2);
@@ -6646,7 +6835,7 @@ function drawPipe(p) {
   c.fillStyle = g2; c.fillRect(-rim, -W / 2 - 3, rim, W + 6);
   c.strokeStyle = '#7a3608'; c.lineWidth = 1.1;
   c.strokeRect(-L, -W / 2, L - rim, W); c.strokeRect(-rim, -W / 2 - 3, rim, W + 6);
-  const closed = p.wired ? !p.powered : p.off, KL = PIPE_KNOB * U * OBJK();
+  const closed = p.wired ? !p.powered : p.off, KL = G.knob;
   c.strokeStyle = '#1f2430'; c.lineWidth = 2 * U; c.beginPath(); c.moveTo(-L, 0); c.lineTo(-KL, 0); c.stroke();   // rotation handle behind the tap: drag it to turn the tap
   c.beginPath(); c.arc(-KL, 0, 3.5 * U * OBJK(), 0, 7); c.fillStyle = '#c99a3a'; c.fill(); c.lineWidth = 1.2; c.stroke();
   if (closed) {
@@ -6654,7 +6843,12 @@ function drawPipe(p) {
   }
   c.restore();
 }
-const PIPE_KNOB = 40, PIPE_MID = 20;              // (tap: from its spout back to its middle - it turns around that)                              // how far behind the spout the tap's turning handle sits
+const PIPE_KNOB = 40, PIPE_MID = 20;
+function pipeGeo(o) {                             // a tap's measures: normal, or on the grid (M: 30 px long, 20 wide · S 15 · L 30 wide; middle on a grid point, handle 15 px behind it)
+  const U = world.U, K = OBJK(), w = o && o.w || 1;
+  if (gridOn('Things')) { const g = gridStep(); return { mid: g, body: 2 * g, knob: 3 * g, sock: g, W: g * (w < 0.8 ? 1 : w < 1.3 ? 4 / 3 : 2), grid: true }; }
+  return { mid: PIPE_MID * U * K, body: 24 * U * K, knob: PIPE_KNOB * U * K, sock: 13 * U * K, W: CFG.pipeWidth * w * U * K + 4 };
+}              // (tap: from its spout back to its middle - it turns around that)                              // how far behind the spout the tap's turning handle sits
 const MILL_COLORS = ['#ff5a5a', '#ffd23f', '#3fa9ff', '#5be37d'];
 function drawMill(m) {
   const c = octx, U = world.U, R = CFG.millSize * U * m.mul * OBJK(), hub = R * 0.18;
@@ -6720,7 +6914,7 @@ function drawGate(g) {
   };
   if (g.type === 1) { const half = (L - 2 * bh) / 2, sh = half * (1 - g.o); bar(bh, bh + sh); bar(L - bh - sh, L - bh); }
   else if (g.type >= 2) {                         // door: a wooden panel on a hinge that swings 90°
-    x.save(); x.rotate(g.o * Math.PI / 2);
+    x.save(); x.rotate(-g.o * Math.PI / 2);   // (the door opens counter-clockwise)
     const L0 = bh, L1 = L, gr = x.createLinearGradient(0, -T, 0, T); gr.addColorStop(0, '#c99a62'); gr.addColorStop(1, '#7a4f26');
     x.fillStyle = gr; x.strokeStyle = '#3a2410'; x.lineWidth = 1.2; x.beginPath(); x.roundRect(L0, -T * 1.15, L1 - L0, 2.3 * T, T * 0.5); x.fill(); x.stroke();
     x.strokeStyle = 'rgba(58,36,16,.6)'; x.lineWidth = 0.8; for (let s = L0 + (L1 - L0) / 3; s < L1 - 1; s += (L1 - L0) / 3) { x.beginPath(); x.moveTo(s, -T); x.lineTo(s, T); x.stroke(); }   // planks
@@ -6761,25 +6955,25 @@ function drawStraightPreview(l) {
   x.beginPath(); x.moveTo(l.ax, l.ay); x.lineTo(l.bx, l.by); x.stroke(); x.restore();
 }
 function drawBelt(b, time) {
-  const x = octx, U = world.U, K = OBJK(), dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy), T = 4 * U * K;
+  const x = octx, U = world.U, K = OBJK(), dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy), T = beltT();
   x.save(); x.translate(b.ax, b.ay); x.rotate(Math.atan2(dy, dx));
-  x.fillStyle = '#2a2e36'; x.strokeStyle = '#11141a'; x.lineWidth = 1.4; x.beginPath(); x.roundRect(-T, -T, L + 2 * T, 2 * T, T); x.fill(); x.stroke();
-  x.save(); x.beginPath(); x.roundRect(-T, -T, L + 2 * T, 2 * T, T); x.clip();
+  const be = beltExt(); x.fillStyle = '#2a2e36'; x.strokeStyle = '#11141a'; x.lineWidth = 1.4; x.beginPath(); x.roundRect(-T - be, -T, L + 2 * T + 2 * be, 2 * T, T); x.fill(); x.stroke();
+  x.save(); x.beginPath(); x.roundRect(-T - be, -T, L + 2 * T + 2 * be, 2 * T, T); x.clip();
   x.strokeStyle = '#4a505c'; x.lineWidth = 1.6 * U; const off = (b.ph || 0) * (b.dir || 0);
   for (let s = -T + (off % (8 * U) + 8 * U) % (8 * U); s < L + T; s += 8 * U) { x.beginPath(); x.moveTo(s, -T); x.lineTo(s - 2 * U, T); x.stroke(); }
   x.restore();
-  for (const cx of [0, L]) { x.beginPath(); x.arc(cx, 0, T * 0.6, 0, 7); x.fillStyle = '#8b95a5'; x.fill(); x.beginPath(); x.arc(cx, 0, T * 0.2, 0, 7); x.fillStyle = '#2a2e36'; x.fill(); }
-  if (b.dir) { x.fillStyle = '#ffd23f'; const ax = L / 2, s = b.dir; x.beginPath(); x.moveTo(ax + s * 4 * U, 0); x.lineTo(ax - s * 2 * U, -2.6 * U); x.lineTo(ax - s * 2 * U, 2.6 * U); x.fill(); }
+  for (const cx of [-be, L + be]) { x.beginPath(); x.arc(cx, 0, T * 0.6, 0, 7); x.fillStyle = '#8b95a5'; x.fill(); x.beginPath(); x.arc(cx, 0, T * 0.2, 0, 7); x.fillStyle = '#2a2e36'; x.fill(); }
+  if (b.dir) { x.fillStyle = '#ffd23f'; const P = world.portsOf('belt', b), ax = P.length === 2 ? ((P[0][0] + P[1][0]) / 2 - b.ax) * dx / (L || 1) + ((P[0][1] + P[1][1]) / 2 - b.ay) * dy / (L || 1) : L / 2, s = b.dir; x.beginPath(); x.moveTo(ax + s * 4 * U, 0); x.lineTo(ax - s * 2 * U, -2.6 * U); x.lineTo(ax - s * 2 * U, 2.6 * U); x.fill(); }
   x.restore();
 }
 function drawPiston(p) {
   const x = octx, G = world.pistonGeom(p), U = world.U, K = OBJK(), reach = G.base + (G.L - G.base) * p.e;
   x.save(); x.translate(p.ax, p.ay); x.rotate(Math.atan2(G.uy, G.ux));
-  x.strokeStyle = 'rgba(40,48,74,.25)'; x.setLineDash([3 * U, 3 * U]); x.lineWidth = 1; x.beginPath(); x.moveTo(reach, 0); x.lineTo(G.L, 0); x.stroke(); x.setLineDash([]);   // how far it can go
+  x.strokeStyle = 'rgba(40,48,74,.25)'; x.setLineDash([3 * U, 3 * U]); x.lineWidth = 1; x.beginPath(); x.moveTo(reach, 0); x.lineTo(G.len, 0); x.stroke(); x.setLineDash([]);   // how far it can go
   x.fillStyle = '#c4cbd4'; x.strokeStyle = '#28304a'; x.lineWidth = 1; x.fillRect(0, -1.6 * U * K, reach, 3.2 * U * K); x.strokeRect(0, -1.6 * U * K, reach, 3.2 * U * K);
-  x.fillStyle = '#3a3f4c'; x.beginPath(); x.roundRect(-G.base * 0.95, -G.base * 0.55, G.base * 1.5, G.base * 1.1, 2 * U); x.fill(); x.stroke();
+  x.fillStyle = '#3a3f4c'; x.beginPath(); x.roundRect(-G.back, -G.hh, G.back + G.hf, 2 * G.hh, 2 * U); x.fill(); x.stroke();
   x.fillStyle = '#ffd23f'; x.fillRect(reach - G.T, -G.half, 2 * G.T, 2 * G.half); x.strokeRect(reach - G.T, -G.half, 2 * G.T, 2 * G.half);
-  x.fillStyle = '#28304a'; x.font = `bold ${4 * U * K}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.beginPath(); x.arc(G.len, 0, 3.5 * U * K, 0, 7); x.fillStyle = '#ffd23f'; x.fill(); x.strokeStyle = '#28304a'; x.lineWidth = 1.2; x.stroke();   // far-end handle: drag = longer / shorter & turn
   x.restore();
 }
 function drawPump(pm, time) {
@@ -6787,22 +6981,30 @@ function drawPump(pm, time) {
   x.save(); x.lineCap = 'round';
   x.strokeStyle = 'rgba(20,24,36,.16)'; x.lineWidth = 7 * U * K; x.beginPath(); x.moveTo(pm.ax, pm.ay); x.lineTo(pm.bx, pm.by); x.stroke();   // the hidden hose: just a shadow
   if (pm.pow) { x.setLineDash([3 * U, 7 * U]); x.lineDashOffset = -time * 50 * U; x.strokeStyle = 'rgba(63,169,255,.55)'; x.lineWidth = 2.5 * U * K; x.stroke(); x.setLineDash([]); }
-  x.beginPath(); x.arc(pm.ax, pm.ay, 7 * U * K, 0, 7); x.fillStyle = '#1f2430'; x.fill(); x.strokeStyle = '#3fa9ff'; x.lineWidth = 2 * U * K; x.stroke();   // intake
-  x.strokeStyle = '#6c7686'; x.lineWidth = 1.2 * U * K; for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(pm.ax + k * 3 * U * K, pm.ay - 5 * U * K); x.lineTo(pm.ax + k * 3 * U * K, pm.ay + 5 * U * K); x.stroke(); }
+  const pr = pumpR();                                       // intake: a round bottom, 30 px across
+  x.beginPath(); x.arc(pm.ax, pm.ay, pr, 0, 7); x.fillStyle = '#1f2430'; x.fill(); x.strokeStyle = pm.pow ? '#5be37d' : '#3fa9ff'; x.lineWidth = 2 * U * K; x.stroke();
+  x.strokeStyle = '#6c7686'; x.lineWidth = 1.2 * U * K; for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(pm.ax + k * pr * 0.4, pm.ay - pr * 0.65); x.lineTo(pm.ax + k * pr * 0.4, pm.ay + pr * 0.65); x.stroke(); }
   x.translate(pm.bx, pm.by); x.rotate(Math.atan2(uy, ux));                     // outlet nozzle
   x.fillStyle = '#8b95a5'; x.strokeStyle = '#28304a'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-6 * U * K, -4 * U * K); x.lineTo(4 * U * K, -5.5 * U * K); x.lineTo(4 * U * K, 5.5 * U * K); x.lineTo(-6 * U * K, 4 * U * K); x.closePath(); x.fill(); x.stroke();
   x.restore();
-  x.save(); x.translate(pm.ax, pm.ay); x.rotate(Math.atan2(uy, ux));       // pump motor box beside the intake
-  x.fillStyle = '#3a3f4c'; x.strokeStyle = '#1f2430'; x.beginPath(); x.roundRect(-5 * U * K, 7 * U * K, 10 * U * K, 6 * U * K, 2 * U); x.fill(); x.stroke();
-  x.beginPath(); x.arc(3 * U * K, 10 * U * K, 1.3 * U * K, 0, 7); x.fillStyle = pm.pow ? '#5be37d' : '#2a2e36'; x.fill();
-  x.restore();
+}
+function drawPortWires() {                         // a socket that sits outside its thing (tap, drain, belt, piston, gate, pump): joined to it by a short wire
+  const x = octx, U = world.U, K = OBJK(); x.save(); x.strokeStyle = '#1f2430'; x.lineWidth = 1.6 * U; x.lineCap = 'round'; x.beginPath();
+  const W = (ax, ay, P) => { for (const q of P) { x.moveTo(ax, ay); x.lineTo(q[0], q[1]); } };
+  for (const o of world.pipes) { const c = thingCentre(o); W(c.x, c.y, world.portsOf('pipe', o)); }
+  for (const o of world.sewers) W(o.x, o.y, world.portsOf('sewer', o));
+  for (const o of world.pistons) W(o.ax, o.ay, world.portsOf('piston', o));
+  for (const o of world.gates) W(o.ax, o.ay, world.portsOf('gate', o));
+  for (const o of world.pumps) W(o.ax, o.ay, world.portsOf('pump', o));
+  for (const o of world.belts) { const dx = o.bx - o.ax, dy = o.by - o.ay, L2 = dx * dx + dy * dy || 1; for (const q of world.portsOf('belt', o)) { const t = clamp(((q[0] - o.ax) * dx + (q[1] - o.ay) * dy) / L2, 0, 1); x.moveTo(o.ax + dx * t, o.ay + dy * t); x.lineTo(q[0], q[1]); } }
+  x.stroke(); x.restore();
 }
 function drawPorts() {                                   // the small sockets on everything that can take a cable
   const x = octx, U = world.U, K = OBJK();
   x.save();
   const R = world.devR();
   for (const P of world.allPorts()) {
-    if (P.kind === 'dev') {                                   // a short lead from the box to its socket; logic parts show which way the power goes
+    if (P.kind === 'dev' && !((P.o.type === 'and' || P.o.type === 'or' || P.o.type === 'xor' || P.o.type === 'memory') && P.k < 2)) {   // a short lead from the box to its socket (two-input parts draw their own slanted leads)
       const o = P.o, F = world.devFrame(o), al = (P.x - o.x) * F.ax + (P.y - o.y) * F.ay, sg = al >= 0 ? 1 : -1, back = Math.abs(al) - R * 0.95;   // straight out of the box side
       x.strokeStyle = '#1f2430'; x.lineWidth = 2.2 * U * K; x.beginPath(); x.moveTo(P.x - F.ax * sg * back, P.y - F.ay * sg * back); x.lineTo(P.x, P.y); x.stroke();
     }
@@ -6813,14 +7015,17 @@ function drawPorts() {                                   // the small sockets on
   x.restore();
 }
 function drawDev(d, time) {
-  const x = octx, U = world.U, R = world.devR(), up = Math.atan2(world.upY, world.upX) + Math.PI / 2 + (d.rot || 0);
+  const x = octx, U = world.U, R = world.devR(), up = Math.atan2(world.upY, world.upX) + Math.PI / 2 + (ROTATABLE.has(d.type) ? d.rot || 0 : 0);
   x.save(); x.translate(d.x, d.y); x.rotate(up);
   x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.roundRect(-R + 1.5, -R * 0.8 + 2, 2 * R, 1.6 * R, 3 * U); x.fill();
   const wire = (sx) => { x.strokeStyle = '#1f2430'; x.lineWidth = 1.6 * U; x.beginPath(); x.moveTo(sx * R, 0); x.lineTo(sx * R * 1.25, 0); x.stroke(); };
-  if (d.type === 'switch' || LOGIC_OUT[d.type] !== undefined) { wire(-1); wire(1); } else wire(SOURCES.has(d.type) ? 1 : (d.type === 'laser' ? -(d.face || 1) : -1));
+  const two = d.type === 'and' || d.type === 'or' || d.type === 'xor' || d.type === 'memory';
+  if (two) { const P = world.portsOf('dev', d), up = Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) / 2, off = up * 2; x.strokeStyle = '#1f2430'; x.lineWidth = 1.6 * U; x.beginPath(); const pr = 2.6 * U * OBJK() + 0.6 * U; for (const sy of [-1, 1]) { const dx = -off + R, dy = sy * (up - R * 0.6), l = Math.hypot(dx, dy) || 1; x.moveTo(-R, sy * R * 0.6); x.lineTo(-off - dx / l * pr, sy * up - dy / l * pr); } x.stroke(); wire(1); }   // (straight to the socket's edge: no line over the socket)   // two inputs: wires out to their grid sockets
+  else if (d.io || d.type === 'switch' || LOGIC_OUT[d.type] !== undefined) { wire(-1); wire(1); } else wire(SOURCES.has(d.type) ? 1 : (d.type === 'laser' ? -(d.face || 1) : -1));
   x.fillStyle = '#3a3f4c'; x.strokeStyle = '#1f2430'; x.lineWidth = 1.4;
   x.beginPath(); x.roundRect(-R, -R * 0.8, 2 * R, 1.6 * R, 3 * U); x.fill(); x.stroke();
-  const live = d.type === 'battery' || d.type === 'heat' || d.type === 'water' || d.type === 'press' ? d.out : d.pow;
+  const bigNum = (txt, col) => { x.save(); x.font = `bold ${R * 0.8}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = R * 0.22; x.strokeStyle = '#1f2430'; x.strokeText(txt, 0, R * 1.3); x.fillStyle = col; x.fillText(txt, 0, R * 1.3); x.restore(); };   // the number you can change (tap): big, under the box
+  const live = d.io ? d.out && d.pow : d.type === 'battery' || d.type === 'heat' || d.type === 'water' || d.type === 'press' ? d.out : d.pow;
   const t = d.type;
   if (t === 'battery') {                            // a battery cell: + cap, charge bars light up when on
     x.fillStyle = '#c4cbd4'; x.fillRect(R * 0.62, -R * 0.2, R * 0.16, R * 0.4);
@@ -6842,20 +7047,24 @@ function drawDev(d, time) {
   }
   else if (t === 'heat') { x.strokeStyle = '#ff5a4a'; x.lineWidth = R * 0.22; x.beginPath(); x.moveTo(0, -R * 0.5); x.lineTo(0, R * 0.2); x.stroke(); x.beginPath(); x.arc(0, R * 0.3, R * 0.25, 0, 7); x.fillStyle = '#ff5a4a'; x.fill(); }
   else if (t === 'water') { x.fillStyle = '#3fa9ff'; x.beginPath(); x.moveTo(0, -R * 0.55); x.quadraticCurveTo(R * 0.45, 0, 0, R * 0.45); x.quadraticCurveTo(-R * 0.45, 0, 0, -R * 0.55); x.fill(); }
-  else if (t === 'press') { x.fillStyle = d.out ? '#ffd23f' : '#c99a3a'; const yy = -R * 0.8 - R * (d.out ? 0.15 : 0.35); x.fillRect(-R * 0.95, yy, R * 1.9, R * 0.28); x.strokeRect(-R * 0.95, yy, R * 1.9, R * 0.28); x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.1, yy + R * 0.28, R * 0.2, -yy - R * 0.8 - R * 0.28 + R * 0.02); }
+  else if (t === 'press') { const G1 = gridAuto(), ph = Math.max(3 * U, R * 0.28), yy = -G1 + (d.out ? 1.5 * U : 0); x.fillStyle = d.out ? '#ffd23f' : '#c99a3a'; x.fillRect(-G1, yy, 2 * G1, ph); x.strokeRect(-G1, yy, 2 * G1, ph); }
   else if (t === 'memory') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.4}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MEM', 0, -R * 0.12);
     x.beginPath(); x.arc(0, R * 0.32, R * 0.14, 0, 7); x.fillStyle = d.out ? '#5be37d' : '#1f2430'; x.fill(); x.strokeStyle = '#5be37d'; x.lineWidth = R * 0.06; x.stroke();
     x.font = `bold ${R * 0.26}px sans-serif`; x.fillStyle = '#5be37d'; x.fillText('ON', -R * 0.62, -R * 0.5); x.fillStyle = '#ff7a6a'; x.fillText('OFF', -R * 0.58, R * 0.62); }
+  else if (t === 'lag') { x.strokeStyle = '#fff'; x.lineWidth = R * 0.12; x.lineCap = 'round'; x.beginPath(); x.moveTo(-R * 0.55, 0); x.lineTo(R * 0.45, 0); x.moveTo(R * 0.2, -R * 0.25); x.lineTo(R * 0.48, 0); x.lineTo(R * 0.2, R * 0.25); x.stroke();
+    x.fillStyle = d.out ? '#ffd23f' : '#4a505c'; x.beginPath(); x.arc(-R * 0.55, 0, R * 0.14, 0, 7); x.fill(); bigNum((d.lag || 1) + 's', '#7fd3ff'); }
+  else if (t === 'xor') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.45}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('XOR', 0, 0); }
   else if (t === 'and' || t === 'or') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.55}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t.toUpperCase(), 0, 0); }
   else if (t === 'timer') { x.beginPath(); x.arc(0, 0, R * 0.5, 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = R * 0.1; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R * 0.35); x.moveTo(0, 0); const a = (d.tt || 0) / 2 * 6.283; x.lineTo(Math.sin(a) * R * 0.3, -Math.cos(a) * R * 0.3); x.stroke();
-    x.fillStyle = '#ffd23f'; x.font = `bold ${R * 0.42}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((d.delay || 2) + 's', R * 0.62, R * 0.62); }
-  else if (t === 'oneshot') { const f = d.lo && d.left > 0 ? d.left / (d.dur || 2) : 0;   // a sand-glass style ring that empties while it runs
-    x.beginPath(); x.arc(0, -R * 0.05, R * 0.42, 0, 7); x.fillStyle = '#fff'; x.fill();
-    if (f > 0) { x.beginPath(); x.moveTo(0, -R * 0.05); x.arc(0, -R * 0.05, R * 0.42, -Math.PI / 2, -Math.PI / 2 + f * 6.283); x.closePath(); x.fillStyle = '#ffd23f'; x.fill(); }
-    x.strokeStyle = '#1f2430'; x.lineWidth = R * 0.08; x.beginPath(); x.arc(0, -R * 0.05, R * 0.42, 0, 7); x.stroke();
-    x.fillStyle = '#fff'; x.font = `bold ${R * 0.28}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((d.dur || 2) + 's', 0, R * 0.62); }
+    bigNum((d.delay || 2) + 's', '#ffd23f'); }
+  else if (t === 'oneshot') { const f = d.left !== undefined && d.left < (d.dur || 2) ? d.left / (d.dur || 2) : (d.lo ? 1 : 0);   // (bigger & stronger: the time left is easy to see)   // (a started count stays shown while the power is off)   // a sand-glass style ring that empties while it runs
+    const tr = R * 0.6; x.beginPath(); x.arc(0, 0, tr, 0, 7); x.fillStyle = '#4a505c'; x.fill();
+    if (f > 0) { x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, tr, -Math.PI / 2, -Math.PI / 2 + f * 6.283); x.closePath(); x.fillStyle = '#ffc400'; x.fill(); }
+    x.strokeStyle = '#ffe680'; x.lineWidth = R * 0.1; x.beginPath(); x.arc(0, 0, tr, 0, 7); x.stroke();
+    x.strokeStyle = '#1f2430'; x.lineWidth = R * 0.05; x.beginPath(); x.arc(0, 0, tr + R * 0.07, 0, 7); x.stroke();
+    bigNum((d.dur || 2) + 's', '#fff'); }
   else if (t === 'pulser') { x.strokeStyle = d.out ? '#ffd23f' : '#8a93a6'; x.lineWidth = R * 0.12; x.beginPath(); x.moveTo(-R * 0.5, R * 0.2); for (let k = 0; k < 4; k++) { const x0 = -R * 0.5 + k * R * 0.25; x.lineTo(x0, -R * 0.2); x.lineTo(x0 + R * 0.125, -R * 0.2); x.lineTo(x0 + R * 0.125, R * 0.2); x.lineTo(x0 + R * 0.25, R * 0.2); } x.stroke();
-    x.fillStyle = '#fff'; x.font = `bold ${R * 0.3}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((d.pp || 0.5) + 's', 0, R * 0.55); }
+    bigNum((d.pp || 0.5) + 's', '#fff'); }
   else if (t === 'blinker') { x.beginPath(); x.arc(-R * 0.3, 0, R * 0.25, 0, 7); x.fillStyle = d.out ? '#ffd23f' : '#4a505c'; x.fill(); x.beginPath(); x.arc(R * 0.3, 0, R * 0.25, 0, 7); x.fillStyle = d.on && !d.out ? '#ffd23f' : '#4a505c'; x.fill(); }
   else if (t === 'light') { x.beginPath(); x.arc(0, 0, R * 0.4, 0, 7); x.fillStyle = d.out ? '#ff5a4a' : '#1f2430'; x.fill(); x.strokeStyle = '#ff5a4a'; x.lineWidth = R * 0.12; x.stroke(); }
   else if (t === 'alarm') { const on = d.pow && (performance.now() / 250 | 0) % 2; if (d.pow) { const g = x.createRadialGradient(0, -R * 0.3, 0, 0, -R * 0.3, R * 3.2); g.addColorStop(0, on ? 'rgba(255,60,40,.6)' : 'rgba(255,160,40,.45)'); g.addColorStop(1, 'rgba(255,80,40,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, -R * 0.3, R * 3.2, 0, 7); x.fill(); }
@@ -6870,13 +7079,14 @@ function drawDev(d, time) {
   else if (t === 'laser') { const f = d.face || 1; x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.6, -R * 0.3, R * 1.2, R * 0.6); x.fillStyle = d.pow ? '#ff2a2a' : '#5a1a1a'; x.beginPath(); x.arc(f * R * 0.85, 0, R * 0.22, 0, 7); x.fill(); }
   else if (t === 'burner') { x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.25, -R * 1.25, R * 0.5, R * 0.5); x.fillStyle = d.pow ? '#ff8a1a' : '#555'; x.beginPath(); x.arc(0, 0, R * 0.35, 0, 7); x.fill(); }
   if (ROTATABLE.has(t)) {                           // holder knob underneath: drag it to turn the device
-    x.strokeStyle = '#1f2430'; x.lineWidth = 2 * U; x.beginPath(); x.moveTo(0, R * 0.8); x.lineTo(0, R * 0.8 + 12 * U * OBJK()); x.stroke();
-    x.beginPath(); x.arc(0, R * 0.8 + 12 * U * OBJK(), 3.5 * U * OBJK(), 0, 7); x.fillStyle = '#c99a3a'; x.fill(); x.lineWidth = 1.2; x.stroke();
+    x.strokeStyle = '#1f2430'; x.lineWidth = 2 * U; x.beginPath(); x.moveTo(0, R * 0.8); x.lineTo(0, devKnobD()); x.stroke();
+    x.beginPath(); x.arc(0, devKnobD(), 3.5 * U * OBJK(), 0, 7); x.fillStyle = '#c99a3a'; x.fill(); x.lineWidth = 1.2; x.stroke();
   }
-  const onLight = t === 'switch' ? d.on : (t === 'not' ? d.out : live);
+  const onLight = t === 'switch' ? d.on : (LOGIC_OUT[t] !== undefined ? d.out : live);   // logic parts: the light = power on the output
   x.beginPath(); x.arc(R * 0.72, -R * 0.5, R * 0.16, 0, 7); x.fillStyle = onLight ? '#5be37d' : (t === 'switch' ? '#ff4a3a' : '#2a2e36'); x.fill();   // status light (switch: green on / red off)
-  if (!SOURCES.has(t)) {                            // small white arrows on the box: power goes in here
-    const s = R * 0.2, ex = t === 'laser' && (d.face || 1) < 0 ? 1 : -1, ys = t === 'and' || t === 'or' || t === 'memory' ? [-R * 0.42, R * 0.42] : [0];
+  if (d.io) { x.fillStyle = '#ffd23f'; x.font = `bold ${R * 0.34}px sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('I/O', -R * 0.92, -R * 0.52); }   // Sensor I/O: needs power in to give power out
+  if (!SOURCES.has(t) || d.io) {                            // small white arrows on the box: power goes in here
+    const s = R * 0.2, ex = t === 'laser' && (d.face || 1) < 0 ? 1 : -1, ys = t === 'and' || t === 'or' || t === 'xor' || t === 'memory' ? [-R * 0.6, R * 0.6] : [0];
     x.fillStyle = '#fff'; x.strokeStyle = '#1f2430'; x.lineWidth = 0.8;
     for (const y of ys) { const bx = ex * R * 0.97; x.beginPath(); x.moveTo(bx - ex * s * 1.3, y); x.lineTo(bx, y - s); x.lineTo(bx, y + s); x.closePath(); x.fill(); x.stroke(); }
   }
@@ -6884,7 +7094,7 @@ function drawDev(d, time) {
 }
 function drawGatePreview(l) {
   const x = octx, U = world.U;
-  x.save(); x.setLineDash([6 * U, 4 * U]); x.lineWidth = 6.4 * U * OBJK(); x.strokeStyle = 'rgba(139,149,165,.8)'; x.lineCap = 'round';
+  x.save(); x.setLineDash([6 * U, 4 * U]); x.lineWidth = 6.4 * 1.3 * U * OBJK(); x.strokeStyle = 'rgba(139,149,165,.8)'; x.lineCap = 'round';
   x.beginPath(); x.moveTo(l.ax, l.ay); x.lineTo(l.bx, l.by); x.stroke(); x.restore();
 }
 const chainGlow = new Map();
@@ -7213,7 +7423,7 @@ const ELEC_CHIPS = [
   [EB('<rect x="9" y="11" width="14" height="10" rx="2" fill="#5be37d"/><path d="M13 16h6M16 13v6" stroke="#1f2430" stroke-width="2"/>'), 'Battery', 1],
   [EB('<rect x="10" y="13" width="12" height="6" rx="3" fill="#8b95a5"/><circle cx="19" cy="16" r="3.6" fill="#fff" stroke="#1f2430" stroke-width="1.4"/>'), 'Switch', 2],
   [EB('<circle cx="12" cy="16" r="3.5" fill="#ffd23f"/><circle cx="21" cy="16" r="3.5" fill="#4a505c"/>'), 'Blinker', 16],
-  [EB('<circle cx="16" cy="16" r="6.5" fill="#fff"/><path d="M16 12v4l3 2" stroke="#1f2430" stroke-width="1.8" fill="none"/>'), 'Delay', 15],
+  [EB('<circle cx="16" cy="16" r="6.5" fill="#fff"/><path d="M16 12v4l3 2" stroke="#1f2430" stroke-width="1.8" fill="none"/>'), 'Flip timer', 15],
   [EB('<path d="M8 19v-6h4v6h4v-6h4v6h4" stroke="#ffd23f" stroke-width="2" fill="none"/>'), 'Pulser', 28],
   [EB('<path d="M16 10v9" stroke="#ff5a4a" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="20" r="3.4" fill="#ff5a4a"/>'), 'Heat', 3],
   [EB('<path d="M16 9c-3 4-5 6-5 9a5 5 0 0 0 10 0c0-3-2-5-5-9z" fill="#3fa9ff"/>'), 'Water', 4],
@@ -7240,10 +7450,13 @@ const ELEC_CHIPS = [
 ];
 ELEC_CHIPS.push([EB('<rect x="9" y="11" width="14" height="10" rx="2" fill="#3fa9ff"/><ellipse cx="15" cy="16" rx="4" ry="2.4" fill="#ff9a3a"/><path d="M19 16l3-2v4z" fill="#ff9a3a"/>'), 'Fish', 26]);
 ELEC_CHIPS.push([EB('<circle cx="16" cy="16" r="6.5" fill="#fff"/><path d="M16 16V9.5A6.5 6.5 0 0 1 22.5 16z" fill="#ffd23f"/><circle cx="16" cy="16" r="6.5" fill="none" stroke="#1f2430" stroke-width="1.4"/>'), 'Timer', 29]);
+for (const [a, b] of [[3, 30], [4, 31], [5, 32], [17, 33], [25, 34]]) { const c = ELEC_CHIPS.find(q => q[2] === a); if (c) ELEC_CHIPS.push([c[0], c[1], b]); }   // inputs: the sensors with power in & out
+ELEC_CHIPS.push([EB('<path d="M8 10q4 6 0 12M11 10q4 6 0 12q9 0 13-6q-4-6-13-6z" fill="none" stroke="#fff" stroke-width="1.8"/>'), 'XOR', 35]);
+ELEC_CHIPS.push([EB('<path d="M8 16h13M17 12l4 4-4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="9" cy="16" r="2" fill="#ffd23f"/>'), 'Delay', 36]);
 const ELEC_GROUPS = [
   ['Wires', [0, 1, 16]],                    // wires & hands: cable, move, delete
-  ['Logic', [2, 28, 15, 29, 7, 13, 14, 27]],      // power & logic: battery, switch, blinker, timer, NOT, AND, OR
-  ['Sensors', [3, 4, 5, 17, 25]],              // sensors: heat, water, press, beam, radar
+  ['Logic', [13, 14, 35, 7, 36, 29, 15, 28, 27]],      // logic: AND, OR, XOR, NOT, delay, timer, flip timer, pulser, memory
+  ['Inputs', [2, 30, 31, 32, 33, 34]],          // inputs: switch, heat, water, press, eye, radar - all with power in & out (they pass it on only while they sense something)
   ['Outputs', [9, 18, 6, 8, 19, 20]],          // outputs: light, alarm, burner, laser, freezer, heater
   ['Machines', [10, 21, 22, 23, 24, 26]],       // machines: pump, belt, piston, boxes, food, fish
 ];
@@ -7343,6 +7556,85 @@ function findNear(list, p, R) {
 function mineCable(c) {                          // multiplayer: a friend's cable can't be picked up, moved, cut or deleted
   return !(NET.role === 'host' && NET.players.length > 1) || (c.owner || 0) === (hintSink ? hintSink.n : 0);
 }
+/* ---- grid: building snaps to it (Setup: Grid) ---- */
+function gridAuto() { const h = world.h, R = world.devR(); return Math.max(h, Math.round(R * 0.875 / h) * h); }   // fits the devices: sockets 2 cells from the centre
+function gridStep() { return CFG.gridSize ? world.h * [1, 1, 2, 4][CFG.gridSize] : gridAuto(); }
+function gridOn(kind) { return !!(world && CFG.grid && (!kind || CFG['grid' + kind])); }
+function devKnobD() { return 2 * gridAuto(); }        // a device's turning knob: 2 grid cells under its centre (on a grid point, like its sockets)
+function wallOffI(i, tube) { if (!gridOn('Walls')) return 0; const cells = tube ? [2, 3, 4][Math.min(2, i)] : [1, 2, 3][Math.min(2, i)]; return cells % 2 ? gridStep() / 2 : 0; }   // an odd number of cells thick: its centre line runs half a cell off the grid line, so its sides lie on grid lines
+function snapGo(p, kind, off) { if (!off) return snapG(p, kind); const q = snapG({ x: p.x - off, y: p.y - off }, kind); return q === p ? p : { ...q, x: q.x + off, y: q.y + off }; }
+function lineEndO(a, p, kind, off) { if (!off) return lineEnd(a, p, kind); const q = lineEnd({ x: a.x - off, y: a.y - off }, { x: p.x - off, y: p.y - off }, kind); return { ...q, x: q.x + off, y: q.y + off }; }
+function beltExt() { return gridOn('Mach') && !CFG.beltLen ? gridStep() / 2 : 0; }   // grid: a belt reaches half a cell further at each end, so its ends lie on grid lines
+function beltSeg(o) { const dx = o.bx - o.ax, dy = o.by - o.ay, L = Math.hypot(dx, dy) || 1, e = beltExt(), ux = dx / L * e, uy = dy / L * e; return [[o.ax - ux, o.ay - uy, o.bx + ux, o.by + uy, beltT()]]; }
+function beltT() { return gridOn('Mach') ? gridStep() / 2 : BELT_T * world.U * OBJK(); }   // belt half thickness (grid: one whole cell thick)
+function pumpR() { return gridOn('Mach') ? gridStep() : 10.5 * world.U * OBJK(); }   // the pump's round bottom (30 px across)
+function gu(n) { return n * gridStep(); }              // n grid cells (15 px on a normal iPad picture)
+function gridMoveOn(kind) { return gridOn(kind) && !!CFG.gridMove; }
+function snapG(p, kind) { if (!gridOn(kind)) return p; const g = gridStep(), f = world.frame; return { ...p, x: f + Math.round((p.x - f) / g) * g, y: f + Math.round((p.y - f) / g) * g }; }
+function snapAng(a, kind) { if (!gridOn(kind) || !CFG.gridAngle) return a; const S = [0, Math.PI / 2, Math.PI / 4, Math.PI / 12][CFG.gridAngle]; return Math.round(a / S) * S; }
+function lineEnd(a, p, kind) {                        // the far end of a straight line from a (grid on: on a grid point, at a snapped angle)
+  if (!gridOn(kind)) return axisLock(a, p);
+  if (!CFG.gridAngle) return snapG(p, kind);
+  const g = gridStep(), an = snapAng(Math.atan2(p.y - a.y, p.x - a.x), kind), L = Math.hypot(p.x - a.x, p.y - a.y);
+  const k = Math.round(an / (Math.PI / 4)) * (Math.PI / 4), diag = Math.abs(an - k) < 1e-6 && Math.abs(Math.sin(2 * an)) > 0.5;   // 45°: steps of one diagonal cell (stays on grid points)
+  const step = diag ? g * Math.SQRT2 : g, Ls = Math.max(step, Math.round(L / step) * step), q = { x: a.x + Math.cos(an) * Ls, y: a.y + Math.sin(an) * Ls };
+  return Math.abs(an / (Math.PI / 4) - Math.round(an / (Math.PI / 4))) < 1e-6 ? snapG(q, kind) : q;
+}
+function gridDelta(st, dx, dy, kind) {                // a group / shape moves by whole cells only
+  if (!gridMoveOn(kind)) return [dx, dy];
+  const g = gridStep(), R = st.gdRaw || (st.gdRaw = { x: 0, y: 0, ax: 0, ay: 0 }); R.x += dx; R.y += dy;
+  const tx = Math.round(R.x / g) * g, ty = Math.round(R.y / g) * g, ox = tx - R.ax, oy = ty - R.ay; R.ax = tx; R.ay = ty; return [ox, oy];
+}
+function beltOff(o) {                                 // a lying belt: its top surface on the grid line (its centre a half thickness lower)
+  const dx = o.bx - o.ax, dy = o.by - o.ay, L = Math.hypot(dx, dy) || 1, T = beltT();
+  return Math.abs((dx * world.upX + dy * world.upY) / L) < 0.3 ? { x: -world.upX * T, y: -world.upY * T } : { x: 0, y: 0 };
+}
+function gridAnchorDelta(st, ax, ay, dx, dy, kind, off) {   // moving something by its anchor point: the anchor lands on the grid
+  if (!gridMoveOn(kind)) return [dx, dy];
+  const R = st.gaRaw || (st.gaRaw = { x: ax, y: ay }); R.x += dx; R.y += dy; const o = off || { x: 0, y: 0 };
+  const q = snapG({ x: R.x - o.x, y: R.y - o.y }, kind); return [q.x + o.x - ax, q.y + o.y - ay];
+}
+function wallRad(i) {                                 // wall pen S / M / L radius (grid: whole water cells thick)
+  const r = [CFG.wallS, CFG.wallM, CFG.wallL][Math.min(2, i)] * world.U; if (!gridOn('Walls')) return r;
+  return gu([0.5, 1, 1.5][Math.min(2, i)]);           // grid: S / M / L walls are 1 / 2 / 3 cells thick (15 / 30 / 45 px)
+}
+function snapPts(P, kind) {                           // a clean shape: its box snapped to the grid (corners on grid points)
+  if (!gridOn(kind) || P.length < 6) return P;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let k = 0; k < P.length; k += 2) { x0 = Math.min(x0, P[k]); x1 = Math.max(x1, P[k]); y0 = Math.min(y0, P[k + 1]); y1 = Math.max(y1, P[k + 1]); }
+  const g = gridStep(), a = snapG({ x: x0, y: y0 }, kind); let b = snapG({ x: x1, y: y1 }, kind); if (b.x - a.x < g) b.x = a.x + g; if (b.y - a.y < g) b.y = a.y + g;
+  const sx = (b.x - a.x) / Math.max(1e-6, x1 - x0), sy = (b.y - a.y) / Math.max(1e-6, y1 - y0);
+  return P.map((v, k) => k & 1 ? a.y + (v - y0) * sy : a.x + (v - x0) * sx);
+}
+function snapAllToGrid() {                            // Setup button: everything already built lands on the grid
+  if (!world) return; const was = CFG.grid; CFG.grid = 1; let n = 0;
+  const line = (o, kind, belt) => { const off = belt ? beltOff(o) : { x: 0, y: 0 }, a = snapG({ x: o.ax - off.x, y: o.ay - off.y }, kind), dx = a.x + off.x - o.ax, dy = a.y + off.y - o.ay; o.ax += dx; o.ay += dy; o.bx += dx; o.by += dy; const b = lineEnd({ x: o.ax - off.x, y: o.ay - off.y }, { x: o.bx - off.x, y: o.by - off.y }, kind); o.bx = b.x + off.x; o.by = b.y + off.y; n++; };
+  for (const d of world.devs) { const q = snapG(d, 'Power'); if (q.x !== d.x || q.y !== d.y) { world.moveDev(d, q.x, q.y); n++; } if (d.rot) d.rot = snapAng(d.rot, 'Power'); }
+  for (const b of world.belts) { line(b, 'Mach', true); world.stampSegs(b, beltSeg(b)); }
+  for (const p of world.pistons) { line(p, 'Mach'); world.stampPiston(p); }
+  for (const p of world.pumps) line(p, 'Mach');
+  for (const g of world.gates) { line(g, 'Mach'); world.stampGate(g); }
+  for (const L of [world.pipes, world.sewers, world.mills]) for (const o of L) if (!o.att) { const q = snapG(o, 'Things'); o.x = q.x; o.y = q.y; if (o.a !== undefined && L === world.pipes) o.a = snapAng(o.a, 'Things'); n++; }
+  CFG.grid = was; hint('▦ ' + n + ' things snapped to the grid', 1400);
+}
+function gridToolActive() { return ['wall', 'object', 'elec', 'gate', 'pipe', 'sewer', 'mill', 'hand', 'erase'].includes(mode); }
+let gridCv = null, gridBgLast = '', machGridKey = '';
+function gridBgKey() { return world && CFG.grid && CFG.gridShow && (!CFG.gridOnlyTool || gridToolActive()) ? gridStep() + ':' + CFG.gridShow + ':' + CFG.oneRes + CFG.oneResAA : ''; }
+function drawGrid() {                                 // cached: dots or lines, every 4th line stronger
+  if (!CFG.grid || !CFG.gridShow || (CFG.gridOnlyTool && !gridToolActive())) return;
+  const W = world.MW, H = world.MH, g = gridStep(), f = world.frame, key = W + 'x' + H + ':' + g + ':' + CFG.gridShow;
+  if (!gridCv || gridCv.key !== key) {
+    gridCv = document.createElement('canvas'); gridCv.width = W; gridCv.height = H; gridCv.key = key; const x = gridCv.getContext('2d');
+    for (let i = 0, X = f; X <= W - f + 0.01; X += g, i++) for (let j = 0, Y = f; Y <= H - f + 0.01; Y += g, j++) {
+      const major = i % 4 === 0 && j % 4 === 0;
+      if (CFG.gridShow === 1) { x.fillStyle = major ? 'rgba(25,32,60,.7)' : 'rgba(25,32,60,.45)'; const r = major ? 2.6 : 1.8; x.beginPath(); x.arc(X, Y, r / 2, 0, 7); x.fill(); }
+    }
+    if (CFG.gridShow === 2) { x.lineWidth = 1;
+      for (let i = 0, X = f; X <= W - f + 0.01; X += g, i++) { x.strokeStyle = i % 4 ? 'rgba(30,40,70,.16)' : 'rgba(30,40,70,.34)'; x.beginPath(); x.moveTo(X, f); x.lineTo(X, H - f); x.stroke(); }
+      for (let j = 0, Y = f; Y <= H - f + 0.01; Y += g, j++) { x.strokeStyle = j % 4 ? 'rgba(30,40,70,.16)' : 'rgba(30,40,70,.34)'; x.beginPath(); x.moveTo(f, Y); x.lineTo(W - f, Y); x.stroke(); } }
+  }
+  octx.drawImage(gridCv, 0, 0);
+}
+function isDevTool() { return mode === 'elec' && ![0, 10, 11, 12, 21, 22].includes(tool.elec); }   // a power device (not cable / move / delete / pump / belt / piston) is selected
 function axisLock(s0, p) {                           // straight lines: snap to horizontal / vertical only when close to it (within 8°)
   const dx = p.x - s0.x, dy = p.y - s0.y, a = Math.abs(Math.atan2(dy, dx)) * 180 / Math.PI, lim = clamp(800 / (Math.hypot(dx, dy) / world.U + 1), 2, 10);   // short lines snap from ~10°, long ones only from ~2°
   if (Math.min(a, 180 - a) < lim) return { ...p, y: s0.y };
@@ -7368,8 +7660,8 @@ function freeDevSpot(x, y, self) {                     // the nearest spot where
   return best || { x, y };
 }
 function pipeAt(p) {                              // a tap under the finger: anywhere along its pipe
-  const K = OBJK(), U = world.U, L = 24 * U * K;
-  return world.pipes.find(o => distToPath([o.x, o.y, o.x - Math.cos(o.a) * L, o.y - Math.sin(o.a) * L], p) < 13 * U * K * Math.max(1, o.w || 1)) || null;
+  const K = OBJK(), U = world.U;
+  return world.pipes.find(o => { const G = pipeGeo(o), L = G.body; return distToPath([o.x, o.y, o.x - Math.cos(o.a) * L, o.y - Math.sin(o.a) * L], p) < Math.max(13 * U * K * Math.max(1, o.w || 1), G.W / 2 + 4 * U); }) || null;
 }
 function grabHeldEnd(st, ch, e, p) {              // a chain end that carries something: pick up that thing instead (it stays on the chain)
   const li = e ? ch.n - 1 : 0, hk = ch.hook[e];
@@ -7390,7 +7682,7 @@ function beltAt(x, y) {                            // a belt close to a point: {
   for (const b of world.belts) { const dx = b.bx - b.ax, dy = b.by - b.ay, L2 = dx * dx + dy * dy || 1, t = clamp(((x - b.ax) * dx + (y - b.ay) * dy) / L2, 0.05, 0.95), d = Math.hypot(b.ax + dx * t - x, b.ay + dy * t - y); if (d < bd) { bd = d; best = { b, tt: t }; } }
   return best;
 }
-function thingCentre(o) { if (o.a === undefined || !world.pipes.includes(o)) return { x: o.x, y: o.y }; const hm = PIPE_MID * world.U * OBJK(); return { x: o.x - Math.cos(o.a) * hm, y: o.y - Math.sin(o.a) * hm }; }   // a tap: its middle
+function thingCentre(o) { if (o.a === undefined || !world.pipes.includes(o)) return { x: o.x, y: o.y }; const hm = pipeGeo(o).mid; return { x: o.x - Math.cos(o.a) * hm, y: o.y - Math.sin(o.a) * hm }; }   // a tap: its middle
 function beltRiderAt(p) {                          // a tap / drain / mill / device / pump / chain end sitting on a belt, under the finger
   const W = world, U = W.U, K = OBJK();
   const d = W.devs.find(q => q.att && q.att.t === 'belt' && Math.hypot(q.x - p.x, q.y - p.y) < W.devR()); if (d) return { k: 'dev', o: d, b: d.att.b, att: d.att };
@@ -7410,17 +7702,18 @@ function attachThing(o) {                         // a dropped tap / drain / mil
   if (best) o.att = best;
 }
 function pipeKnobAt(p) {                         // the turning handle of a tap under the finger
-  const K = OBJK(), U = world.U, KL = PIPE_KNOB * U * K;
-  return world.pipes.find(o => Math.hypot(o.x - Math.cos(o.a) * KL - p.x, o.y - Math.sin(o.a) * KL - p.y) < 7 * U * K) || null;
+  const K = OBJK(), U = world.U;
+  return world.pipes.find(o => { const KL = pipeGeo(o).knob; return Math.hypot(o.x - Math.cos(o.a) * KL - p.x, o.y - Math.sin(o.a) * KL - p.y) < 7 * U * K; }) || null;
 }
 function snapDev(d) {                             // released near another device: slid so the closest pair of sockets lines up
   { const R0 = world.devR(); for (const o of world.devs) { if (o === d) continue; const dx = d.x - o.x, dy = d.y - o.y, L = Math.hypot(dx, dy);   // too close (overlapping): first pushed apart, so the sockets can line up
       if (L < 1.9 * R0) { const ux = L > 0.01 ? dx / L : 1, uy = L > 0.01 ? dy / L : 0; world.moveDev(d, o.x + ux * 2 * R0, o.y + uy * 2 * R0); } } }
-  const R = world.devR(); let best = null, bd = 1.6 * R, linkedBest = false;
+  const R = world.devR(); let best = null, bd = 1.65 * R, linkedBest = false;
+  const used = (o, k) => world.cables.some(c => isP(c.hook[0], o, k) || isP(c.hook[1], o, k));
   const isP = (h, o, k) => h && h.t === 'port' && h.kind === 'dev' && h.o === o && h.k === k, linked = (i, o, j) => world.cables.some(c => (isP(c.hook[0], d, i) && isP(c.hook[1], o, j)) || (isP(c.hook[0], o, j) && isP(c.hook[1], d, i)));
-  for (const o of world.devs) { if (o === d || Math.hypot(o.x - d.x, o.y - d.y) > 4.5 * R) continue;
+  for (const o of world.devs) { if (o === d || Math.hypot(o.x - d.x, o.y - d.y) > 6.5 * R) continue;
     const mine = world.portsOf('dev', d), theirs = world.portsOf('dev', o);
-    mine.forEach((a, i) => theirs.forEach((b, j) => { const dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (dd > 1.6 * R) return; const L = linked(i, o, j);   // the pair already wired while dragging comes first
+    mine.forEach((a, i) => theirs.forEach((b, j) => { const dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (dd > 1.65 * R) return; const L = linked(i, o, j); if (!L && (used(d, i) || used(o, j))) return;   // (a socket that is already wired elsewhere: no snapping to it)   // the pair already wired while dragging comes first
       if ((L && !linkedBest) || (L === linkedBest && dd < bd)) { bd = dd; linkedBest = L; best = dd > 0.3 ? [b[0] - a[0], b[1] - a[1]] : null; } })); }
   if (best) world.moveDev(d, d.x + best[0], d.y + best[1]);
 }
@@ -7429,11 +7722,11 @@ function joinAligned(d) {                          // released with sockets righ
   const mine = world.portsOf('dev', d);
   for (const o of world.devs) { if (o === d) continue; const theirs = world.portsOf('dev', o);
     mine.forEach((a, i) => theirs.forEach((b, j) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.6) return;
-      if (world.cables.some(c => (isP(c.hook[0], d, i) && c.hook[1] && c.hook[1].o === o) || (isP(c.hook[1], d, i) && c.hook[0] && c.hook[0].o === o))) return;   // (this socket is already wired to that device)
+      if (world.cables.some(c => isP(c.hook[0], d, i) || isP(c.hook[1], d, i) || isP(c.hook[0], o, j) || isP(c.hook[1], o, j))) return;   // only two free sockets join (neither may be wired yet)
       const c = world.makeCable([a[0], a[1], a[0] + 0.01, a[1]], [{ t: 'port', kind: 'dev', o: d, k: i }, { t: 'port', kind: 'dev', o, k: j }]); c.L = 0.2 * world.U; c.owner = hintSink ? hintSink.n : 0; world.cables.push(c); })); }
 }
 function autoConnect(d) {                        // a device whose socket touches a neighbour's socket (placed or dragged there): slid so the two sockets meet, then joined
-  const R = world.devR(); let best = null, bd = 1.3 * R;
+  const R = world.devR(); let best = null, bd = gridOn('Power') ? 1 : 1.3 * R;   // (grid: only sockets that already meet on the grid)
   const isP = (h, o, k) => h && h.t === 'port' && h.kind === 'dev' && h.o === o && h.k === k, used = (o, k) => world.cables.some(c => isP(c.hook[0], o, k) || isP(c.hook[1], o, k));   // one quick connection per socket (a two-input part: only the closest input)
   for (const o of world.devs) { if (o === d || Math.hypot(o.x - d.x, o.y - d.y) > 4 * R) continue;
     const mine = world.portsOf('dev', d), theirs = world.portsOf('dev', o);
@@ -7505,7 +7798,7 @@ function handPick(p) {                          // Hand: what else can be picked
   let o = world.creatures.find(c => Math.hypot(c.x - p.x, c.y - p.y) < world.creatureSize(c) * 0.7); if (o) return { k: 'animal', o };
   o = world.gateAt(p.x, p.y); if (o) return { k: 'gate', o };
   o = world.belts.find(b => seg(b) < 9 * U * K); if (o) return { k: 'belt', o };
-  o = world.pistons.find(q => seg(q) < 10 * U * K); if (o) return { k: 'piston', o };
+  o = world.pistons.find(q => { const G = world.pistonGeom(q); return Math.hypot(p.x - (q.ax - G.ux * G.back / 2), p.y - (q.ay - G.uy * G.back / 2)) < Math.max(10 * U * K, G.hh * 1.2); }); if (o) return { k: 'piston', o };   // (a piston is moved only by its base)
   o = world.pumps.find(q => seg(q) < 9 * U * K); if (o) return { k: 'pump', o };
   o = world.winds.find(w => distToPath(w.pts, p) < 14 * U); if (o) return { k: 'wind', o };
   return null;
@@ -7516,7 +7809,7 @@ function moveThing(m, dx, dy) {
   if (m.k === 'wind') { for (let i = 0; i < o.pts.length; i += 2) { o.pts[i] += dx; o.pts[i + 1] += dy; } W.rebuildWind(); return; }
   o.ax += dx; o.ay += dy; o.bx += dx; o.by += dy;
   if (m.k === 'gate') W.stampGate(o);
-  else if (m.k === 'belt') W.stampSegs(o, [[o.ax, o.ay, o.bx, o.by, 4 * W.U * OBJK()]]);
+  else if (m.k === 'belt') W.stampSegs(o, beltSeg(o));
   else if (m.k === 'piston') W.stampPiston(o);
 }
 function distToPath(pts, p) {
@@ -7545,11 +7838,11 @@ function eraseThingAt(p) {
 function wallSegment(st, a, b) {
   const s = st.stroke, rad = s.rN * world.MW;
   let box;
-  if (st.undo) { const W = world, MW = W.MW, r = (s.mode === 'tube' ? tubeRadii(rad, W.U)[0] + 8 : rad + 3), hol = W.hollow;   // keep the old pixels (undo for 'hold = straight line')
+  if (st.undo) { const W = world, MW = W.MW, r = (s.mode === 'tube' ? tubeRadii(rad, W.U, s.tw && s.tw * MW)[0] + 8 : rad + 3), hol = W.hollow;   // keep the old pixels (undo for 'hold = straight line')
     const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x) - r)), x1 = Math.min(MW - 1, Math.ceil(Math.max(a.x, b.x) + r)), y0 = Math.max(0, Math.floor(Math.min(a.y, b.y) - r)), y1 = Math.min(W.MH - 1, Math.ceil(Math.max(a.y, b.y) + r));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * MW + x; if (!st.undo.has(i)) st.undo.set(i, W.wall[i] + W.mat[i] * 2 + W.burnt[i] * 32 + (hol && hol[i] ? 64 : 0)); } }
   if (s.mode === 'tube') {                       // pipe: outer wall, then the hollow inside (also through the previous bit)
-    const MW = world.MW, MH = world.MH, f = world.frame, [ro, ri] = tubeRadii(rad, world.U);
+    const MW = world.MW, MH = world.MH, f = world.frame, [ro, ri] = tubeRadii(rad, world.U, s.tw && s.tw * world.MW);
     if (!st.prevSeg && s.oS === undefined) { const i0 = (a.y | 0) * MW + (a.x | 0), hol = world.hollow && world.hollow[i0];   // where the pipe starts: open space / inside another pipe / inside a solid wall
       if (hol) s.inS = 1; s.oS = 1;
       if (!hol && world.wall[i0]) { const c = tubeStartCon(world, a.x, a.y, ro - ri + 3); if (c) s.sCon = [c[0] / MW, c[1] / MH]; } }   // the start is always open · started on another pipe's wall: joins it (no cutting through its far side)
@@ -7678,7 +7971,7 @@ function snapShape(st) {                          // held still while drawing a 
   if (st.lasso && (st.shapeMat || st.fillMode)) {
     if (st.lasso.length < 16) return true;
     const f = fitShape(st.lasso); st.shapeTried = true;
-    if (f) { st.lasso.length = 0; st.lasso.push(...f.pts); st.shaped = true; st.shapeLast = st.last; hint(f.name + ' – move it, then let go', 1200); } else hint('No simple shape found', 900);
+    if (f) { f.pts = snapPts(f.pts, st.shapeMat ? 'Walls' : 'Obj'); st.lasso.length = 0; st.lasso.push(...f.pts); st.shaped = true; st.shapeLast = st.last; hint(f.name + ' – move it, then let go', 1200); } else hint('No simple shape found', 900);
     return true;
   }
   const WS = st.er ? (st.er.decided && !st.er.straight && st.er.stroke ? st.er : null) : (st.stroke && st.undo && st.stroke.mode !== 'tube' && st.stroke.mode !== 'dots' ? st : null);
@@ -7690,6 +7983,7 @@ function snapShape(st) {                          // held still while drawing a 
     const f = fitShape(q); st.shapeTried = true;
     if (!f) { hint('No simple shape found', 900); return true; }
     undoStroke(WS.undo);
+    f.pts = snapPts(f.pts, 'Walls');
     const P = [...f.pts, f.pts[0], f.pts[1]];
     st.shapeWall = { pts: P, rad, WS, erase: WS.stroke.mode === 'erase' }; drawingShapes.add(st.shapeWall);   // shown as a preview: it can still be moved, drawn when the finger lifts
     st.shaped = true; st.shapeLast = st.last; hint(f.name + ' – move it, then let go', 1200); return true;
@@ -7699,7 +7993,7 @@ function snapShape(st) {                          // held still while drawing a 
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let k = 0; k < n; k += 2) { x0 = Math.min(x0, q[k]); x1 = Math.max(x1, q[k]); y0 = Math.min(y0, q[k + 1]); y1 = Math.max(y1, q[k + 1]); }
     const gap = Math.hypot(q[n - 2] - q[0], q[n - 1] - q[1]); if (gap > Math.max(3 * st.obj.rad, 0.3 * Math.hypot(x1 - x0, y1 - y0))) return false;   // an open line: becomes straight instead
     const f = fitShape(q); st.shapeTried = true;
-    if (f) { q.length = 0; q.push(...f.pts, f.pts[0], f.pts[1]); st.shaped = true; st.shapeLast = st.last; hint(f.name + ' – move it, then let go', 1200); } else hint('No simple shape found', 900);
+    if (f) { f.pts = snapPts(f.pts, 'Obj'); q.length = 0; q.push(...f.pts, f.pts[0], f.pts[1]); st.shaped = true; st.shapeLast = st.last; hint(f.name + ' – move it, then let go', 1200); } else hint('No simple shape found', 900);
     return true;
   }
   return false;
@@ -7710,14 +8004,21 @@ function strokeHolds() {                            // draw a free line, then ho
     const p = st.last; if (!p || st.straight) continue;
     if (!st.decided && !st.startHint && now - st.tDown > 900 && (st.pendWall || st.rope || st.chain || st.obj || st.wind || st.cable || (st.er && !st.er.decided)) && Math.hypot(p.x - st.start.x, p.y - st.start.y) < 3 * world.U) { st.startHint = true; hint('Straight line', 700); }
     if (!st.holdP || Math.hypot(p.x - st.holdP.x, p.y - st.holdP.y) > 3 * world.U) { st.holdP = { x: p.x, y: p.y }; st.holdT = now; continue; }
+    if (st.cEnd && now - st.holdT > 350) {          // a cable end held still close to a socket: plugged in right away
+      const { c, e } = st.cEnd, d = c.drag[e], o = c.hook[1 - e], K = OBJK(); let best = null, bd = 12 * world.U * K;
+      if (d) for (const P of world.allPorts()) { if (o && o.t === 'port' && o.o === P.o && o.k === P.k) continue; const dd = Math.hypot(P.x - d.x, P.y - d.y); if (dd < bd) { bd = dd; best = P; } }
+      if (best) { c.drag[e] = null; c.hook[e] = { t: 'port', kind: best.kind, o: best.o, k: best.k }; st.cEnd = null; hint('Plugged in 🔌', 700); }
+      continue;
+    }
     if (now - st.holdT < 1000) continue;
     if (snapShape(st)) continue;                  // loops & closed shapes: rectangle / circle...
     if (st.shaped || st.lasso || Math.hypot(p.x - st.start.x, p.y - st.start.y) < 12 * world.U) continue;
-    const s0 = st.start, q = axisLock(s0, p);
+    const gk = (st.er || st.stroke || st.pendWall) ? 'Walls' : st.obj ? 'Obj' : null; if (gk && gridOn(gk)) st.start = snapGo(st.start, gk, st.gpOff || 0);   // grid: a straight wall / object starts on a grid point
+    const s0 = st.start, q = gk ? lineEndO(s0, p, gk, st.gpOff || 0) : axisLock(s0, p);
     if (st.er && st.er.decided && !st.er.straight) { undoStroke(st.er.undo); st.er.straight = true; st.er.line = { ax: s0.x, ay: s0.y, bx: q.x, by: q.y, w: 2 * st.er.rN * world.MW }; st.straight = true; }
     else if (st.stroke && st.undo && st.stroke.mode !== 'dots') { const md = st.stroke.mode; undoStroke(st.undo); const k = userStrokes.indexOf(st.stroke); if (k >= 0) userStrokes.splice(k, 1);   // any wall brush: draw, hold = straight line
       st.pendWall = { mode: md, rN: st.stroke.rN }; st.stroke = null; st.straight = true; st.sline = { ax: s0.x, ay: s0.y, bx: q.x, by: q.y, w: 2 * st.pendWall.rN * world.MW * (md === 'tube' ? 1.6 : 1) }; drawingStraight.add(st.sline); }
-    else if (st.decided && (st.rope || st.chain || st.cable || st.obj || st.wind)) { const arr = st.rope || st.chain || st.cable || (st.obj && st.obj.pts) || (st.wind && st.wind.pts); arr.length = 0; arr.push(s0.x, s0.y, q.x, q.y); st.straight = true; }
+    else if (st.decided && (st.rope || st.chain || st.cable || st.obj || st.wind)) { const arr = st.rope || st.chain || st.cable || (st.obj && st.obj.pts) || (st.wind && st.wind.pts); const a0 = st.cable ? { x: arr[0], y: arr[1] } : s0, q2 = st.cable ? axisLock(a0, p) : q; arr.length = 0; arr.push(a0.x, a0.y, q2.x, q2.y); st.straight = true; }   // (a cable keeps its start: still plugged into its socket)
   }
 }
 function cannonHolds() {                     // hold a cannon still for a moment -> aim mode; hold a bomb still -> its fuse lights
@@ -7749,9 +8050,10 @@ function tapPart(kind, o) {                         // a tap on an electric part
     if (o.type === 'battery' || o.type === 'switch' || o.type === 'blinker') { o.on = o.on ? 0 : 1; return; }
     if (o.type === 'memory') { o.lo = o.lo ? 0 : 1; return; }       // tap: set / clear the memory by hand
     if (o.type === 'light') { o.dark = !o.dark; hint(o.dark ? 'Light eye: power when it is dark (light blocked)' : 'Light eye: power when it sees light', 1400); return; }
-    if (o.type === 'oneshot') { o.dur = { 1: 2, 2: 4, 4: 8, 8: 1 }[o.dur || 2]; hint('Timer: ' + o.dur + ' s', 900); return; }   // tap: 1 -> 2 -> 4 -> 8 s
+    if (o.type === 'lag') { o.lag = { 0.25: 0.5, 0.5: 1, 1: 2, 2: 4, 4: 8, 8: 0.25 }[o.lag || 1]; o.lagQ = [[-1e9, o.lo || 0]]; o.lt = 0; hint('Delay: ' + o.lag + ' s', 900); return; }   // tap: 0.25 -> 0.5 -> 1 -> 2 -> 4 -> 8 s
+    if (o.type === 'oneshot') { o.dur = { 1: 2, 2: 4, 4: 8, 8: 1 }[o.dur || 2]; o.left = o.dur; o.done = false; hint('Timer: ' + o.dur + ' s', 900); return; }   // tap: 1 -> 2 -> 4 -> 8 s
     if (o.type === 'pulser') { o.pp = { 0.25: 0.5, 0.5: 1, 1: 2, 2: 4, 4: 0.25 }[o.pp || 0.5]; hint('Pulser: ' + o.pp + ' s', 900); return; }   // tap: 0.25 -> 0.5 -> 1 -> 2 -> 4 s
-    if (o.type === 'timer') { o.delay = { 1: 2, 2: 4, 4: 8, 8: 1 }[o.delay || 2]; hint('Delay: ' + o.delay + ' s', 900); return; }   // tap: 1 -> 2 -> 4 -> 8 s
+    if (o.type === 'timer') { o.delay = { 1: 2, 2: 4, 4: 8, 8: 1 }[o.delay || 2]; hint('Flip timer: ' + o.delay + ' s', 900); return; }   // tap: 1 -> 2 -> 4 -> 8 s
     if (SOURCES.has(o.type) || LOGIC_OUT[o.type] !== undefined) return;
     if (o.type === 'boxmaker' || o.type === 'feeder' || o.type === 'fishgen') { o.pulse = true; return; }
     if (wired) o.hs = !o.hs; else o.manual = !o.manual;
@@ -7762,11 +8064,14 @@ function tapPart(kind, o) {                         // a tap on an electric part
   if (kind === 'belt') { if (!wired) { o.mcyc = ((o.mcyc ?? -1) + 1) % 4; o.mdir = [1, 0, -1, 0][o.mcyc]; } return; }   // right, stop, left, stop
   if (kind === 'piston') { if (wired) o.cyc = 1; else o.target = o.target ? 0 : 1; }
 }function eraseElecAt(p) {
-  { const g = world.gates.find(g => distToPath([g.ax, g.ay, g.bx, g.by], p) < 10 * world.U); if (g) { world.removeGate(g); return true; } }   // gates go only with Delete (not with Erase)
-  const d = world.devAt(p.x, p.y); if (d) { world.joinCablesAt(d); world.removeDev(d); return true; }
+  // only the top one goes: checked in the reverse of the drawing order (gates, devices, cables, pistons, belts, pumps), the last drawn of each kind first
+  { const g = world.gates.findLast(g => distToPath([g.ax, g.ay, g.bx, g.by], p) < 10 * world.U); if (g) { world.removeGate(g); return true; } }   // gates go only with Delete (not with Erase)
+  { const R = world.devR() * 1.85, d = world.devs.findLast(q => Math.hypot(q.x - p.x, q.y - p.y) < R); if (d) { world.joinCablesAt(d); world.removeDev(d); return true; } }
   const ca = world.cableAt(p.x, p.y, 7 * world.U * OBJK()); if (ca) { world.cables.splice(world.cables.indexOf(ca.c), 1); return true; }
-  const pi = world.pumps.findIndex(pm => distToPath([pm.ax, pm.ay, pm.bx, pm.by], p) < 8 * world.U); if (pi >= 0) { world.pumps.splice(pi, 1); return true; }
-  for (const L of [world.belts, world.pistons]) { const k = L.findIndex(o => distToPath([o.ax, o.ay, o.bx, o.by], p) < 9 * world.U); if (k >= 0) { world.unstampSegs(L[k]); L.splice(k, 1); return true; } }
+  { const L = world.pistons, k = L.findLastIndex(o => { const G = world.pistonGeom(o), r = G.base + (G.L - G.base) * o.e; return distToPath([o.ax - G.ux * G.base, o.ay - G.uy * G.base, o.ax + G.ux * (r + G.T), o.ay + G.uy * (r + G.T)], p) < Math.max(9 * world.U, G.half * (Math.hypot(p.x - o.ax - G.ux * r, p.y - o.ay - G.uy * r) < G.half * 1.2 ? 1 : 0)); });   // (the visible piston: base, rod & plate)
+    if (k >= 0) { world.unstampSegs(L[k]); L.splice(k, 1); return true; } }
+  { const L = world.belts, k = L.findLastIndex(o => distToPath([o.ax, o.ay, o.bx, o.by], p) < 9 * world.U); if (k >= 0) { world.unstampSegs(L[k]); L.splice(k, 1); return true; } }
+  const pi = world.pumps.findLastIndex(pm => distToPath([pm.ax, pm.ay, pm.bx, pm.by], p) < 8 * world.U); if (pi >= 0) { world.pumps.splice(pi, 1); return true; }
   return false;
 }
 function shrinkObj(x0, y0, W, H, m) {         // drawn objects: at most 200 px across and 100x100 in area - shrunk around their middle
@@ -7819,7 +8124,10 @@ function dropRect(R, stone) {
   if (!world.createBody(x0, y0, W, H, m, texBox(W, H))) hint('Too many objects!');
 }
 function dropBox(p, stone, coal) {
-  const S = Math.round([16, 24, 34][tool.objSize] * world.U * CFG.objScale / 50), x0 = Math.round(p.x - S / 2), y0 = Math.round(p.y - S / 2);
+  let S = Math.round([16, 24, 34][tool.objSize] * world.U * CFG.objScale / 50), x0 = Math.round(p.x - S / 2), y0 = Math.round(p.y - S / 2);
+  if (gridOn('Obj')) {                           // grid: S / M / L = 1 / 2 / 3 cells (15 / 30 / 45 px) - crates with a corner on a grid point, coal centred on one
+    S = Math.round(gu([1, 2, 3][tool.objSize])); const c = coal ? snapG(p, 'Obj') : snapG({ x: p.x - S / 2, y: p.y - S / 2 }, 'Obj');
+    x0 = Math.round(coal ? c.x - S / 2 : c.x); y0 = Math.round(coal ? c.y - S / 2 : c.y); }
   if (coal) {                                    // a round-ish lump
     const m = new Uint8Array(S * S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const dx = (i + 0.5) / S - 0.5, dy = (j + 0.5) / S - 0.5, a = Math.atan2(dy, dx);
       if (Math.hypot(dx, dy) < 0.47 * (0.82 + 0.18 * Math.sin(a * 3 + 1) * Math.cos(a * 2))) m[j * S + i] = 4; }
@@ -7967,7 +8275,7 @@ glc.addEventListener('pointerdown', e => {
 function hitKind(p) {                             // what movable thing is under the finger (for 'any tool can move things')
   const U = world.U, K = OBJK();
   if (pipeKnobAt(p) || pipeAt(p)) return 'pipe';
-  for (const d of world.devs) { if (!ROTATABLE.has(d.type)) continue; const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * (R * 0.8 + 12 * U * K), ky = d.y - F.vy * (R * 0.8 + 12 * U * K); if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * K) return 'dev'; }
+  for (const d of world.devs) { if (!ROTATABLE.has(d.type)) continue; const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * devKnobD(), ky = d.y - F.vy * devKnobD(); if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * K) return 'dev'; }
   if (world.devAt(p.x, p.y)) return 'dev';
   if (findNear(world.bombs, p, world.bombR() * 2.2) >= 0) return 'bomb';
   if (findNear(world.sewers, p, 22 * U) >= 0) return 'sewer';
@@ -7982,6 +8290,10 @@ function ptrDown(pid, p) {                         // any building tool: grabbin
   const m0 = mode;
   if (world && mode !== 'hand' && mode !== 'erase' && mode !== 'pour' && mode !== 'fire' && mode !== 'elec' && mode !== 'cannon') {
     const k = hitKind(p); if (k && !(TOOL_OWNS[mode] || []).includes(k)) mode = 'hand';
+  } else if (world && mode === 'cannon') {          // Vehicle tool: taps, drains, devices, bombs, objects … work like with any other tool (only vehicles are its own)
+    const k = hitKind(p), b = k === 'body' ? world.bodyAt(p.x, p.y) : null;
+    const nearVeh = world.cannons.some(c => !c.dead && Math.hypot(c.x - p.x, c.y - p.y) < 32 * world.U * OBJK());
+    if (k && !nearVeh && !(b && b.vehicle)) mode = 'hand';
   }
   const ov = mode !== m0;
   try { ptrDown0(pid, p); } finally { mode = m0; }
@@ -7993,7 +8305,8 @@ function ptrDown0(pid, p) {
   for (const c of world.cannons) { let d = Math.hypot(c.x - p.x, c.y - p.y); if (c.mount && !c.dead && world.bodyAt(p.x, p.y) === c.mount) d = 0; if (d < cd) { cd = d; cn = c; } }   // (wooden ship: anywhere on it)
   if (zone && !inZone(zone, p) && !(cn && cn.owner === pn)) { hint('That’s not your part – play in your own part ✂️', 1400); return; }
   const st = { start: p, last: p, vx: 0, vy: 0, moved: false, zone, tDown: performance.now() };
-  if (world && mode !== 'erase' && !pipeKnobAt(p)) { const r = beltRiderAt(p); if (r) { st.beltHold = r; pointers.set(pid, st); return; } }   // something riding a belt: slide it / hold = red, then drag it off
+  const onCableEnd = world && world.cables.some(c => c.hook.some((h, e) => h && h.t === 'port' && Math.hypot(c.p[e ? 2 * c.n - 2 : 0] - p.x, c.p[e ? 2 * c.n - 1 : 1] - p.y) < 7 * U * OBJK()));   // a plugged cable end: pull it out (also on a belt)
+  if (world && mode !== 'erase' && !pipeKnobAt(p) && !onCableEnd) { const r = beltRiderAt(p); if (r) { st.beltHold = r; pointers.set(pid, st); return; } }   // something riding a belt: slide it / hold = red, then drag it off
   if (world && (mode === 'hand' || mode === 'pipe' || mode === 'sewer' || mode === 'mill' || mode === 'chain' || mode === 'elec') && !pipeKnobAt(p)) {   // a tap / drain / mill hanging on a chain: you hold the chain's end
     const th = pipeAt(p) || thingNear(p.x, p.y) || world.devAt(p.x, p.y);
     if (th && th.att && th.att.t === 'chain') { const ch = th.att.ch; st.chainHold = { ch, i: th.att.i, th, s0: chainStretch(ch) }; pointers.set(pid, st); return; }
@@ -8011,7 +8324,7 @@ function ptrDown0(pid, p) {
       const look = (kind, o, part, x, y) => { const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = { kind, o, part }; } };
       for (const o of world.pumps) { look('pump', o, 'all', o.ax, o.ay); look('pump', o, 'b', o.bx, o.by); }
       for (const o of world.belts) { look('belt', o, 'a', o.ax, o.ay); look('belt', o, 'b', o.bx, o.by); }
-      for (const o of world.pistons) { look('piston', o, 'all', o.ax, o.ay); const G = world.pistonGeom(o), rr = G.base + (G.L - G.base) * o.e; look('piston', o, 'rot', o.ax + G.ux * rr, o.ay + G.uy * rr); }   // grab the head: turn it around its base
+      for (const o of world.pistons) { look('piston', o, 'all', o.ax, o.ay); const G = world.pistonGeom(o), rr = G.base + (G.L - G.base) * o.e;  const kd = G.knob; look('piston', o, 'b', o.bx, o.by); }   // grab the head: turn it around its base
       for (const o of world.gates) { look('gate', o, 'all', o.ax, o.ay); look('gate', o, 'b', o.bx, o.by); }
       if (!best && mode !== 'pipe' && mode !== 'hand') for (const o of world.pipes) if (Math.hypot(o.x - p.x, o.y - p.y) < 12 * U * K) { best = { kind: 'pipe', o, part: 'tap' }; break; }
       if (!best) for (const o of world.belts) if (distToPath([o.ax, o.ay, o.bx, o.by], p) < 7 * U * K) { best = { kind: 'belt', o, part: 'all' }; break; }   // anywhere along the belt: all of it
@@ -8022,18 +8335,18 @@ function ptrDown0(pid, p) {
     if (g && canTap) { st.lineHit = { kind: 'gate', o: g, part: Math.hypot(g.ax - p.x, g.ay - p.y) <= Math.hypot(g.bx - p.x, g.by - p.y) ? 'all' : 'b' }; if (inPower || mode === 'hand' || mode === 'gate') st.lineDrag = { ...st.lineHit, last: { x: p.x, y: p.y } }; pointers.set(pid, st); return; }
     const placing = mode === 'elec' && tool.elec !== 0 && tool.elec !== 11 && tool.elec !== 12;
     let dv = world.devAt(p.x, p.y);
-    if (dv && placing && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * 0.9) dv = null;   // placing: only right on a device picks it up, next to it a new one is made
+    if (dv && placing && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * (isDevTool() ? CFG.pzDev : 0.9)) dv = null;   // placing: only in the device's own area it is picked up (Setup: power device areas)   // placing: only right on a device picks it up, next to it a new one is made
     if (dv && mode === 'elec' && (tool.elec === 11 || tool.elec === 0) && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * 0.75) dv = null;   // near a socket: the cable end / a new cable there   // Move near a socket: the cable end there is picked up
     if (inPower || mode === 'hand') for (const d of world.devs) {     // the knob under a device: drag it around to turn the device
       if (!ROTATABLE.has(d.type)) continue;
-      const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * (R * 0.8 + 12 * U * OBJK()), ky = d.y - F.vy * (R * 0.8 + 12 * U * OBJK());
+      const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * devKnobD(), ky = d.y - F.vy * devKnobD();
       if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * OBJK()) { st.devRot = d; pointers.set(pid, st); return; }
     }
     if (dv && canTap) {                            // a tap switches it; with Power, a drag moves it
       st.tapDev = dv; if (inPower || mode === 'hand') { st.devDrag = dv; st.devOff = { x: dv.x - p.x, y: dv.y - p.y }; }
       pointers.set(pid, st); return;
     }
-    const sw = world.sewers.find(q => Math.hypot(q.x - p.x, q.y - p.y) < CFG.sewerRadius * U * OBJK() * SEWER_SIZES[q.sz ?? 1].r + 4 * U);
+    const sw = world.sewers.find(q => Math.hypot(q.x - p.x, q.y - p.y) < sewerR(q) + 4 * U);
     if (sw && mode !== 'erase' && mode !== 'sewer' && mode !== 'hand' && !onPort) { st.tapSewer = sw; pointers.set(pid, st); return; }   // tap a drain: open / closed
   }
   if (cn && mode !== 'erase' && mode !== 'elec') {
@@ -8047,14 +8360,15 @@ function ptrDown0(pid, p) {
       st.brush = { x: p.x, y: p.y, vx: 0, vy: 0, erase: false, R: CFG.brushRadius * U * SIZE_MUL[tool.pour], type: liquid };
       world.brushes.push(st.brush); break;
     case 'erase': {                               // order: 1 power parts, 2 things, 3 walls, 4 liquids
-      if (tool.erase === 3) { st.lasso = [p.x, p.y]; st.fillMode = 'erase'; drawingLasso.add(st.lasso); break; }   // Lasso: erase the walls inside a loop
+      if (tool.erase === 3) { if (gridOn('Walls')) { st.gpOff = 0; p = snapG(p, 'Walls'); st.start = st.last = p; st.gridPaint = 'Walls'; } st.lasso = [p.x, p.y]; st.fillMode = 'erase'; drawingLasso.add(st.lasso); break; }   // Lasso: erase the walls inside a loop
       const hit = eraseElecAt(p) || eraseThingAt(p);
       if (hit) break;
       const c = world.cellOf(p.x, p.y), i = (p.y | 0) * world.MW + (p.x | 0), onWall = !!world.wall[i] && !world.gatePix[i];
       st.liquidOnly = !onWall && world.density[c] + world.denS[c] > world.restDensity * 0.2;   // started in liquid: only rub out liquid (the walls around stay) - until the finger goes into a wall
       st.noWalls = pn !== 0 && NET.role === 'host' && NET.hostWalls;
       if (!st.liquidOnly && !(pn !== 0 && NET.role === 'host' && NET.hostWalls)) {
-        st.er = { rN: [CFG.wallS, CFG.wallM, CFG.wallL][tool.erase] * U / world.MW, decided: false, line: null, undo: new Map() };
+        if (gridOn('Walls')) { st.gpOff = wallOffI(tool.erase); p = snapGo(p, 'Walls', st.gpOff); st.start = st.last = p; st.gridPaint = 'Walls'; }   // grid: the eraser goes from grid point to grid point too
+        st.er = { rN: wallRad(tool.erase) / world.MW, decided: false, line: null, undo: new Map() };
         st.er.stroke = { mode: 'erase', rN: st.er.rN, pts: [p.x / world.MW, p.y / world.MH] }; userStrokes.push(st.er.stroke);
         if (onWall) wallSegment({ stroke: st.er.stroke, undo: st.er.undo }, p, p);   // right away on the touch, not on release
       }
@@ -8069,7 +8383,13 @@ function ptrDown0(pid, p) {
         const dx = p.x - b.x, dy = p.y - b.y;
         st.grab = { b, lx: dx * b.c + dy * b.s, ly: -dx * b.s + dy * b.c, tx: p.x, ty: p.y };
         b.grab = true; world.grabs.push(st.grab);
-      } else if (tool.obj <= 1 || tool.obj === 7) { st.newBox = { x: p.x, y: p.y, stone: tool.obj === 1, coal: tool.obj === 7 }; drawingBoxes.add(st.newBox); }   // made when the finger lifts
+      } else if (tool.obj <= 1 || tool.obj === 7) { if (tool.obj === 7 && gridOn('Obj')) { p = snapG(p, 'Obj'); } st.newBox = { x: p.x, y: p.y, stone: tool.obj === 1, coal: tool.obj === 7 }; drawingBoxes.add(st.newBox); }   // made when the finger lifts
+      else if (gridOn('Obj') && (tool.obj === 4 || tool.obj >= 5 || ((tool.obj === 2 || tool.obj === 3) && tool.objDraw === 3) || tool.obj === 2 || tool.obj === 3)) {   // grid: object loops & drawn objects go from grid point to grid point
+        const lasso = tool.obj === 4 || tool.obj >= 5 || tool.objDraw === 3; st.gpOff = lasso ? 0 : [1, 2, 3][Math.min(2, tool.objDraw)] % 2 ? gridStep() / 2 : 0; p = snapGo(p, 'Obj', st.gpOff); st.start = st.last = p; st.gridPaint = 'Obj';
+        if (tool.obj === 4) { st.lasso = [p.x, p.y]; drawingLasso.add(st.lasso); }
+        else if (lasso) { st.lasso = [p.x, p.y]; st.shapeMat = tool.obj === 2 || tool.obj === 5 ? 2 : 1; drawingLasso.add(st.lasso); }
+        else { st.obj = { kind: tool.obj, rad: gu([0.5, 1, 1.5][Math.min(2, tool.objDraw)]), pts: [p.x, p.y] }; drawingObjs.add(st.obj); }   // (S / M / L: 15 / 30 / 45 px thick, like walls)
+      }
       else if (tool.obj === 4) { st.lasso = [p.x, p.y]; drawingLasso.add(st.lasso); }
       else if (tool.obj >= 5 || ((tool.obj === 2 || tool.obj === 3) && tool.objDraw === 3)) { st.lasso = [p.x, p.y]; st.shapeMat = tool.obj === 2 || tool.obj === 5 ? 2 : 1; drawingLasso.add(st.lasso); }   // wood / stone: draw a loop, the inside becomes the object
       else {
@@ -8084,21 +8404,21 @@ function ptrDown0(pid, p) {
       if (hp) { st.target = hp; st.tapPipe = hp; st.movePipe = true; break; }   // anywhere on the tap: drag = move it, tap = open / close (only the handle turns it)
       const i = -1;
       if (false) {}   // a tap (no drag) opens / closes it · drag its middle = move it, drag further out = turn it
-      else if (world.pipes.length < 12) { st.target = { x: p.x, y: p.y, a: Math.PI / 2, acc: 0, row: 0, type: liquid, w: [0.6, 1, 1.6][tool.pipeSz] }; world.pipes.push(st.target); }
+      else if (world.pipes.length < 12) { const q0 = snapG(p, 'Things'); if (gridOn('Things')) q0.y += gridStep(); st.target = { x: q0.x, y: q0.y, a: Math.PI / 2, acc: 0, row: 0, type: liquid, w: [0.6, 1, 1.6][tool.pipeSz] }; world.pipes.push(st.target); }
       else hint('That’s a lot of pipes! Erase one first.');
       break;
     }
     case 'sewer': {
-      const i = world.sewers.findIndex(q => Math.hypot(q.x - p.x, q.y - p.y) < CFG.sewerRadius * U * OBJK() * SEWER_SIZES[q.sz ?? 1].r + 10 * U);   // on a drain: pick it (drag = move, tap = open / close)
+      const i = world.sewers.findIndex(q => Math.hypot(q.x - p.x, q.y - p.y) < sewerR(q) + 10 * U);   // on a drain: pick it (drag = move, tap = open / close)
       if (i >= 0) { st.target = world.sewers[i]; st.tapSewer = world.sewers[i]; }
-      else if (world.sewers.length < 12) { st.target = { x: p.x, y: p.y, sz: tool.sewer }; world.sewers.push(st.target); }
+      else if (world.sewers.length < 12) { const q0 = snapG(p, 'Things'); st.target = { x: q0.x, y: q0.y, sz: tool.sewer }; world.sewers.push(st.target); }
       else hint('That’s a lot of drains! Erase one first.');
       break;
     }
     case 'mill': {
       const i = world.mills.findIndex(m => Math.hypot(m.x - p.x, m.y - p.y) < CFG.millSize * U * m.mul * OBJK() + 6 * U);   // on a mill: pick it (drag = move)
       if (i >= 0) st.target = world.mills[i];
-      else if (world.mills.length < 10) { st.target = { x: p.x, y: p.y, th: 0, om: 0, mul: SIZE_MUL[tool.mill] }; world.mills.push(st.target); }
+      else if (world.mills.length < 10) { const q0 = snapG(p, 'Things'); st.target = { x: q0.x, y: q0.y, th: 0, om: 0, mul: SIZE_MUL[tool.mill] }; world.mills.push(st.target); }
       else hint('That’s a lot of mills! Erase one first.');
       break;
     }
@@ -8121,16 +8441,18 @@ function ptrDown0(pid, p) {
       st.torch = { x: p.x, y: p.y, R: CFG.fireBrush * U * SIZE_MUL[tool.fire] };
       world.torches.push(st.torch); break;
     case 'wall': {
+      if (gridOn('Walls')) { st.gpOff = tool.wall === 3 && tool.wallMode !== 'tube' ? 0 : wallOffI(tool.wall, tool.wallMode === 'tube'); p = snapGo(p, 'Walls', st.gpOff); st.start = st.last = p; st.gridPaint = 'Walls'; }   // grid: walls are painted from grid point to grid point (also the lasso, the first hold, a dot)
       if (tool.wall === 3 && tool.wallMode !== 'tube') { st.lasso = [p.x, p.y]; st.fillMode = tool.wallMode; drawingLasso.add(st.lasso); break; }
-      const rad = [CFG.wallS, CFG.wallM, CFG.wallL][Math.min(2, tool.wall)] * U * (tool.wallMode.startsWith('to') ? 1.6 : 1);
-      if (tool.wallMode === 'tube') { st.pendWall = { mode: tool.wallMode, rN: rad / world.MW }; break; }   // (pipes: start once the finger moves)
+      const rad = wallRad(tool.wall) * (tool.wallMode.startsWith('to') ? 1.6 : 1);
+      if (tool.wallMode === 'tube') { if (gridOn('Walls')) { const tw = gu(2 / 3), ro = gu([1, 1.5, 2][Math.min(2, tool.wall)]); st.pendWall = { mode: 'tube', rN: (ro - tw) / world.MW, tw: tw / world.MW }; } else st.pendWall = { mode: tool.wallMode, rN: rad / world.MW }; break; }   // (grid pipes: 30 / 45 / 60 px outside, 10 px walls)   // (pipes: start once the finger moves)
       st.er = { rN: rad / world.MW, decided: false, line: null, wall: true, undo: new Map() };   // drawn right on the touch · held first = a straight line
       st.er.stroke = { mode: tool.wallMode, rN: st.er.rN, pts: [p.x / world.MW, p.y / world.MH] }; userStrokes.push(st.er.stroke);
       wallSegment({ stroke: st.er.stroke, undo: st.er.undo }, p, p);
       break;
     }
     case 'wind':
-      st.wind = { pts: [p.x, p.y], mul: SIZE_MUL[tool.wind], hw: [CFG.wallS, CFG.wallM, CFG.wallL][tool.wind] * U + 2 };   // half width: the wall (= tube hole) size + 2 px each side
+      if (gridOn('Walls')) { st.gpOff = wallOffI(tool.wind); p = snapGo(p, 'Walls', st.gpOff); st.start = st.last = p; st.gridPaint = 'Walls'; }
+      st.wind = { pts: [p.x, p.y], mul: SIZE_MUL[tool.wind], hw: gridOn('Walls') ? wallRad(tool.wind) : [CFG.wallS, CFG.wallM, CFG.wallL][tool.wind] * U + 2 };   // half width: the wall (= tube hole) size + 2 px each side
       drawingWinds.add(st.wind); break;
     case 'cannon': {
       if (tool.vehicle === 1 || tool.vehicle === 3) tool.vehicle = 0;   // (the drawn ship & the wood catapult are gone)
@@ -8157,6 +8479,20 @@ function ptrDown0(pid, p) {
     case 'elec': {
       const K = OBJK();
       if (tool.elec === 12) { eraseElecAt(p); break; }                        // delete
+        if (isDevTool()) {                                                   // a power device selected: socket area -> cable (new, or unplug & move) · new-cable area -> a cable from that device · further out -> the new device
+          const Rd = world.devR(), isP = (h, o, k) => h && h.t === 'port' && h.kind === 'dev' && h.o === o && h.k === k;
+          let sp = null, sd = CFG.pzSock * Rd;
+          for (const o of world.devs) world.portsOf('dev', o).forEach((q, k) => { const dd = Math.hypot(q[0] - p.x, q[1] - p.y); if (dd < sd) { sd = dd; sp = { o, k, q }; } });
+          if (sp) {
+            const cs = []; for (const c of world.cables) for (let e = 0; e < 2; e++) if (isP(c.hook[e], sp.o, sp.k) && mineCable(c)) cs.push({ c, e });
+            if (cs.length === 1) { const ce = cs[0]; st.cEnd = ce; ce.c.hook[ce.e] = null; ce.c.drag[ce.e] = { x: p.x, y: p.y }; break; }   // a cable in it: unplugged, follows the finger
+            if (cs.length > 1) { st.sockPick = { cs, q: sp.q }; break; }      // several: the one that goes the way the finger moves (decided on the first move)
+            st.cable = [sp.q[0], sp.q[1]]; drawingCables.add(st.cable); break;                                 // free: a new cable from it
+          }
+          let cp = null, cdd = CFG.pzCable * Rd;                              // near a socket (new-cable area): a new cable from the closest socket (free or not)
+          for (const o of world.devs) world.portsOf('dev', o).forEach(q => { const dd = Math.hypot(q[0] - p.x, q[1] - p.y); if (dd < cdd) { cdd = dd; cp = q; } });
+          if (cp) { st.cable = [cp[0], cp[1], p.x, p.y]; drawingCables.add(st.cable); break; }
+        } else
         { let fp = null, fd = world.devR() * 0.6; const isP = (h, o, k) => h && h.t === 'port' && h.kind === 'dev' && h.o === o && h.k === k;   // pressed close to a free socket (any power tool): a new cable starts there - a new device needs a spot further away
           for (const o of world.devs) world.portsOf('dev', o).forEach((q, k) => { const dd = Math.hypot(q[0] - p.x, q[1] - p.y); if (dd < fd && !world.cables.some(c => isP(c.hook[0], o, k) || isP(c.hook[1], o, k))) { fd = dd; fp = q; } });
           if (fp) { st.cable = [fp[0], fp[1]]; drawingCables.add(st.cable); break; } }
@@ -8174,21 +8510,21 @@ function ptrDown0(pid, p) {
         }
         st.cable = [p.x, p.y]; drawingCables.add(st.cable); break;
       }
-      if (tool.elec === 10 || tool.elec === 21 || tool.elec === 22) { st.pumpLine = { ax: p.x, ay: p.y, bx: p.x, by: p.y, kind: tool.elec }; drawingPumps.add(st.pumpLine); break; }   // pump / belt / piston: drag a line
+      if (tool.elec === 10 || tool.elec === 21 || tool.elec === 22) { const q0 = snapG(p, 'Mach'); st.pumpLine = { ax: q0.x, ay: q0.y, bx: q0.x, by: q0.y, kind: tool.elec }; drawingPumps.add(st.pumpLine); break; }   // pump / belt / piston: drag a line
       {                                                                   // anywhere (also on or inside walls)
         let ca = world.cableAt(p.x, p.y, 9 * U * K), fp = ca ? { x: ca.c.p[2 * ca.i], y: ca.c.p[2 * ca.i + 1] } : null;
-        if (fp) { const f2 = freeDevSpot(fp.x, fp.y); if (f2.x !== fp.x || f2.y !== fp.y) { ca = null; fp = f2; } } else fp = freeDevSpot(p.x, p.y);   // never on top of another device
-        const d = world.addDev(ELEC_TYPES[tool.elec], fp.x, fp.y);
+        if (fp) { fp = snapG(fp, 'Power'); const f2 = freeDevSpot(fp.x, fp.y); if (f2.x !== fp.x || f2.y !== fp.y) { ca = null; fp = snapG(f2, 'Power'); } } else { const g0 = snapG(p, 'Power'); fp = freeDevSpot(g0.x, g0.y); if (fp.x !== g0.x || fp.y !== g0.y) fp = snapG(fp, 'Power'); }   // never on top of another device (grid: on a grid point)
+        const d = world.addDev(ELEC_TYPES[tool.elec], fp.x, fp.y, tool.elec >= ELEC_IO && tool.elec < ELEC_IO + 5);
         if (d && ca) world.splitCableAt(ca.c, ca.i, d);                       // dropped on a cable: it is cut and plugged in
         if (d && !ca) autoConnect(d);                                         // right next to another device, sockets touching: wired together
         if (d && d.type === 'radar') { d.range = 80 * U; st.radarSet = d; }   // drag now: how far (and where) it looks
-        else if (d) { st.devDrag = d; st.devOff = { x: d.x - p.x, y: d.y - p.y }; }   // a new device: drag it where you want it, it stays where you let go
+        else if (d) { st.devDrag = d; st.devNew = true; st.devOff = { x: d.x - p.x, y: d.y - p.y }; }   // a new device: drag it where you want it, it stays where you let go
       }
       break;
     }
     case 'gate':
       { const g = world.gateAt(p.x, p.y); if (g) { st.moveObj = { k: 'gate', o: g, lx: p.x, ly: p.y }; break; } }   // drag a gate's box: move it
-      st.gateLine = { ax: p.x, ay: p.y, bx: p.x, by: p.y }; drawingGates.add(st.gateLine); break;
+      { const q0 = snapG(p, 'Mach'); st.gateLine = { ax: q0.x, ay: q0.y, bx: q0.x, by: q0.y }; } drawingGates.add(st.gateLine); break;
     case 'hand': {                                // pick up objects, bombs & chain ends, move them, hook them on chains
       if (tool.moveL === 3) {                     // Lasso: drag inside the picked group = move it all · elsewhere = pick a new group
         if (moveSel && pointInPoly(moveSel.poly, p.x, p.y)) { st.selDrag = { lx: p.x, ly: p.y }; break; }
@@ -8245,6 +8581,7 @@ glc.addEventListener('pointermove', e => {
 let eraseHover = null, limitFlash = null;   // limitFlash: the object that could not be made (object limit) - shown as a red outline for a moment   // mouse over the picture: the eraser shows its circle before you press
 function ptrMove(pid, p) {
   const st = pointers.get(pid); if (!st || !world) return;
+  if (st.gridPaint && gridOn(st.gridPaint) && !st.shaped) { p = snapGo(p, st.gridPaint, st.gpOff); if (st.gpLast && st.gpLast.x === p.x && st.gpLast.y === p.y) return; st.gpLast = p; }   // grid painting: only grid points
   if (st.zone && !(st.cannon && st.aimMode)) p = clampZone(st.zone, p);
   if (NET.role === 'host' && NET.topHalf && hintSink && hintSink.n !== 0 && (mode === 'wall' || mode === 'gate' || (st.lineDrag && st.lineDrag.kind === 'gate'))) p = { ...p, y: Math.max(p.y, world.MH / 2 + 2) };   // friends' walls / gates stay in the bottom half   // strokes & dragged things stop at the border (aiming may point anywhere)
   if (st.throwBomb && Math.hypot(p.x - st.last.x, p.y - st.last.y) > 1.5 * world.U) st.stillSince = performance.now();
@@ -8265,11 +8602,11 @@ function ptrMove(pid, p) {
   if (st.chainHold) { const H = st.chainHold, ch = H.ch; if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 3 * world.U) st.moved = true;
     if (st.moved) { ch.pin = { i: H.i, x: p.x, y: p.y }; st.warn = chainStretch(ch) > H.s0 + 0.375 ? { ch, e: H.i === 0 ? 0 : 1, th: H.th } : null; }   // red: comes off when you let go
     return; }
-  if (st.selDrag && moveSel) { const dx = p.x - st.selDrag.lx, dy = p.y - st.selDrag.ly; st.selDrag.lx = p.x; st.selDrag.ly = p.y; moveGroup(dx, dy); return; }
-  if (st.knobPipe) { const o = st.knobPipe; if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 3 * world.U) { const hm = PIPE_MID * world.U * OBJK(), mx = o.x - Math.cos(o.a) * hm, my = o.y - Math.sin(o.a) * hm; o.a = Math.atan2(my - p.y, mx - p.x); o.x = mx + Math.cos(o.a) * hm; o.y = my + Math.sin(o.a) * hm; } st.moved = true; return; }   // turns around its middle   // turn the tap around its spout
-  if (st.moveObj) { const m = st.moveObj, dx = p.x - m.lx, dy = p.y - m.ly; m.lx = p.x; m.ly = p.y; moveThing(m, dx, dy); return; }
+  if (st.selDrag && moveSel) { let dx = p.x - st.selDrag.lx, dy = p.y - st.selDrag.ly; st.selDrag.lx = p.x; st.selDrag.ly = p.y; [dx, dy] = gridDelta(st, dx, dy, ''); if (dx || dy) moveGroup(dx, dy); return; }   // (grid: by whole cells)
+  if (st.knobPipe) { const o = st.knobPipe; if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 3 * world.U) { const hm = pipeGeo(o).mid, mx = o.x - Math.cos(o.a) * hm, my = o.y - Math.sin(o.a) * hm; o.a = snapAng(Math.atan2(my - p.y, mx - p.x), 'Things'); o.x = mx + Math.cos(o.a) * hm; o.y = my + Math.sin(o.a) * hm; } st.moved = true; return; }   // turns around its middle   // turn the tap around its spout
+  if (st.moveObj) { const m = st.moveObj; let dx = p.x - m.lx, dy = p.y - m.ly; m.lx = p.x; m.ly = p.y; if (m.o && m.o.ax !== undefined && m.k !== 'wind') [dx, dy] = gridAnchorDelta(st, m.o.ax, m.o.ay, dx, dy, 'Mach', m.k === 'belt' ? beltOff(m.o) : null); moveThing(m, dx, dy); return; }
   if (st.shaped) {                               // snapped to a clean shape: it follows the finger until the finger lifts
-    const L = st.shapeLast || p, dx = p.x - L.x, dy = p.y - L.y; st.shapeLast = p;
+    const L = st.shapeLast || p; let dx = p.x - L.x, dy = p.y - L.y; st.shapeLast = p; [dx, dy] = gridDelta(st, dx, dy, st.shapeWall ? 'Walls' : 'Obj');   // (grid: by whole cells)
     const arr = st.shapeWall ? st.shapeWall.pts : (st.lasso || (st.obj && st.obj.pts));
     if (arr) for (let k = 0; k < arr.length; k += 2) { arr[k] += dx; arr[k + 1] += dy; }
     return;
@@ -8281,15 +8618,15 @@ function ptrMove(pid, p) {
     st.decided = true; st.straight = performance.now() - st.tDown > 900;   // held still at the start first: a straight line from here (or draw, then hold still - see strokeHolds)
     if (st.pendWall && !st.straight) {
       const s0 = st.start;
-      st.stroke = { mode: st.pendWall.mode, rN: st.pendWall.rN, pts: [s0.x / world.MW, s0.y / world.MH] }; userStrokes.push(st.stroke);
+      st.stroke = { mode: st.pendWall.mode, rN: st.pendWall.rN, pts: [s0.x / world.MW, s0.y / world.MH] }; if (st.pendWall.tw) st.stroke.tw = st.pendWall.tw; userStrokes.push(st.stroke);
       st.undo = new Map(); if (st.stroke.mode !== 'tube') wallSegment(st, s0, s0);
       st.pendWall = null; st.sm = { x: s0.x, y: s0.y };
     }
   }
   if (st.straight && !st.er) {
     const s0 = st.start;
-    if (st.pendWall) { st.sline = st.sline || { ax: s0.x, ay: s0.y, w: 2 * st.pendWall.rN * world.MW * (st.pendWall.mode === 'tube' ? 1.6 : 1) }; { const q = axisLock(s0, p); st.sline.bx = q.x; st.sline.by = q.y; } drawingStraight.add(st.sline); }
-    else { const arr = st.rope || st.chain || st.cable || (st.obj && st.obj.pts) || (st.wind && st.wind.pts); const q = axisLock(s0, p); arr.length = 0; arr.push(s0.x, s0.y, q.x, q.y); }
+    if (st.pendWall) { st.sline = st.sline || { ax: s0.x, ay: s0.y, w: 2 * st.pendWall.rN * world.MW * (st.pendWall.mode === 'tube' ? 1.6 : 1) }; { const q = lineEndO(s0, p, 'Walls', st.gpOff); st.sline.bx = q.x; st.sline.by = q.y; } drawingStraight.add(st.sline); }
+    else { const arr = st.rope || st.chain || st.cable || (st.obj && st.obj.pts) || (st.wind && st.wind.pts); const q = st.obj ? lineEnd(s0, p, 'Obj') : axisLock(s0, p); arr.length = 0; arr.push(s0.x, s0.y, q.x, q.y); }
     return;
   }
   const lim = 500 * world.U;
@@ -8297,7 +8634,7 @@ function ptrMove(pid, p) {
     const i = (p.y | 0) * world.MW + (p.x | 0);
     if (world.wall[i] && !world.gatePix[i]) {
       st.liquidOnly = false; st.start = p;
-      st.er = { rN: [CFG.wallS, CFG.wallM, CFG.wallL][tool.erase] * world.U / world.MW, decided: true, line: null, undo: new Map() };
+      st.er = { rN: wallRad(tool.erase) / world.MW, decided: true, line: null, undo: new Map() };
       st.er.stroke = { mode: 'erase', rN: st.er.rN, pts: [p.x / world.MW, p.y / world.MH] }; userStrokes.push(st.er.stroke);
       wallSegment({ stroke: st.er.stroke, undo: st.er.undo }, p, p);
     }
@@ -8305,7 +8642,7 @@ function ptrMove(pid, p) {
   if (st.er) {                                     // eraser on walls: rub, or hold first and then drag = a straight line (erased on release)
     const E = st.er;
     if (!E.decided && Math.hypot(p.x - st.start.x, p.y - st.start.y) > 3 * world.U) { E.decided = true; E.straight = performance.now() - st.tDown > 900; }   // held still first: a straight line
-    if (E.straight || st.straight) { const q = axisLock(st.start, p); E.line = { ax: st.start.x, ay: st.start.y, bx: q.x, by: q.y, w: 2 * E.rN * world.MW }; return; }
+    if (E.straight || st.straight) { const q = lineEndO(st.start, p, 'Walls', st.gpOff); E.line = { ax: st.start.x, ay: st.start.y, bx: q.x, by: q.y, w: 2 * E.rN * world.MW }; return; }
     if (E.decided) { const n = E.stroke.pts.length, lx = E.stroke.pts[n - 2] * world.MW, ly = E.stroke.pts[n - 1] * world.MH;
       if (Math.hypot(p.x - lx, p.y - ly) > 1.5) { wallSegment({ stroke: E.stroke, undo: E.undo }, { x: lx, y: ly }, p); E.stroke.pts.push(p.x / world.MW, p.y / world.MH); } }
   }
@@ -8323,7 +8660,7 @@ function ptrMove(pid, p) {
   else if (st.newBox) {                          // crate / block: drag = draw a rectangle (corner to corner) · coal: moves with the finger
     const o = st.newBox;
     if (o.coal) { o.x = p.x; o.y = p.y; }
-    else if (o.rect || Math.hypot(p.x - st.start.x, p.y - st.start.y) > 6 * world.U) { o.rect = boxRect(st.start, p); o.x = (o.rect[0] + o.rect[2]) / 2; o.y = (o.rect[1] + o.rect[3]) / 2; }
+    else if (o.rect || Math.hypot(p.x - st.start.x, p.y - st.start.y) > 6 * world.U) { o.rect = gridOn('Obj') ? (() => { const a = snapG(st.start, 'Obj'), r = boxRect(a, p), g = gridStep(), b = snapG({ x: r[0] === a.x ? r[2] : r[0], y: r[1] === a.y ? r[3] : r[1] }, 'Obj'); const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y); return [x0, y0, Math.max(x1, x0 + g), Math.max(y1, y0 + g)]; })() : boxRect(st.start, p); o.x = (o.rect[0] + o.rect[2]) / 2; o.y = (o.rect[1] + o.rect[3]) / 2; }
   }
   else if (st.lasso) { const l = st.lasso, n = l.length; if (Math.hypot(p.x - l[n - 2], p.y - l[n - 1]) > 2.5) l.push(p.x, p.y); }
   else if (st.obj) {
@@ -8332,32 +8669,47 @@ function ptrMove(pid, p) {
   } else if (st.cursor !== undefined || st.plastTap) {
     if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 8) { st.moved = true; st.plastTap = false; }
     if (!st.plastTap) paintPlastTo(st, p);
-  } else if (st.gateLine) { const q = axisLock({ x: st.gateLine.ax, y: st.gateLine.ay }, p); st.gateLine.bx = q.x; st.gateLine.by = q.y;
-  } else if (st.pumpLine) { const q = axisLock({ x: st.pumpLine.ax, y: st.pumpLine.ay }, p); st.pumpLine.bx = q.x; st.pumpLine.by = q.y;
+  } else if (st.gateLine) { const q = lineEnd({ x: st.gateLine.ax, y: st.gateLine.ay }, p, 'Mach'); st.gateLine.bx = q.x; st.gateLine.by = q.y;
+  } else if (st.pumpLine) { const q = lineEnd({ x: st.pumpLine.ax, y: st.pumpLine.ay }, p, 'Mach'); st.pumpLine.bx = q.x; st.pumpLine.by = q.y;
   } else if (st.chainMid) { st.chainMid.ch.pin = { i: st.chainMid.i, x: p.x, y: p.y };
   } else if (st.chainEnd) {
     st.chainEnd.ch.drag[st.chainEnd.e] = { x: p.x, y: p.y };
+  } else if (st.sockPick) {                         // several cables in one socket: unplug the one whose direction is closest to the finger's
+    const S = st.sockPick, mx = p.x - st.start.x, my = p.y - st.start.y;
+    if (Math.hypot(mx, my) > 5 * world.U) {
+      const ma = Math.atan2(my, mx), L = 3 * world.devR(); let best = null, bd = 9;
+      for (const ce of S.cs) { const c = ce.c, n = c.n; let acc = 0, k = 1, px0 = S.q[0], py0 = S.q[1], qx = px0, qy = py0;   // a point about 3 device sizes along the cable
+        for (; k < n; k++) { const i = ce.e ? n - 1 - k : k, j = ce.e ? n - k : k - 1; acc += Math.hypot(c.p[2 * i] - c.p[2 * j], c.p[2 * i + 1] - c.p[2 * j + 1]); qx = c.p[2 * i]; qy = c.p[2 * i + 1]; if (acc > L) break; }
+        let da = Math.abs(Math.atan2(qy - py0, qx - px0) - ma); if (da > Math.PI) da = 2 * Math.PI - da; if (da < bd) { bd = da; best = ce; } }
+      st.sockPick = null; if (best) { st.cEnd = best; best.c.hook[best.e] = null; best.c.drag[best.e] = { x: p.x, y: p.y }; }
+    }
   } else if (st.cEnd) { st.cEnd.c.drag[st.cEnd.e] = { x: p.x, y: p.y };
   } else if (st.cMid) { st.cMid.c.mid = { i: st.cMid.i, x: p.x, y: p.y };
   } else if (st.lineDrag) {                          // move a pump / belt / piston / gate (or swing one end)
     if (st.lineDrag.o.att) { st.fromBelt = st.lineDrag.o.att.b; st.lineDrag.o.att = null; }
     const L = st.lineDrag, o = L.o, dx = p.x - L.last.x, dy = p.y - L.last.y; L.last = { x: p.x, y: p.y };
     if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 6 * world.U) st.lineMoved = true;
-    if (st.lineMoved && (L.part === 'rot' || (L.kind === 'gate' && L.part === 'b'))) {   // (a gate's far end: swing it around its box)          // turn a piston around its base, same length
-      const len = Math.hypot(o.bx - o.ax, o.by - o.ay), qL = axisLock({ x: o.ax, y: o.ay }, p), a = Math.atan2(qL.y - o.ay, qL.x - o.ax); o.bx = o.ax + Math.cos(a) * len; o.by = o.ay + Math.sin(a) * len; if (L.kind === 'gate') world.stampGate(o); else world.stampPiston(o);   // (snaps near horizontal / vertical)
+    if (st.lineMoved && L.part === 'rot') {   // (a gate's far end: swing it around its box)          // turn a piston around its base, same length
+      const pp = L.kind === 'piston' ? { x: 2 * o.ax - p.x, y: 2 * o.ay - p.y } : p;   // (piston: turned by the knob under its base - the head points away from it)
+      const len = Math.hypot(o.bx - o.ax, o.by - o.ay), qL = axisLock({ x: o.ax, y: o.ay }, pp), a = gridMoveOn('Mach') && CFG.gridAngle ? snapAng(Math.atan2(pp.y - o.ay, pp.x - o.ax), 'Mach') : Math.atan2(qL.y - o.ay, qL.x - o.ax); o.bx = o.ax + Math.cos(a) * len; o.by = o.ay + Math.sin(a) * len; if (L.kind === 'gate') world.stampGate(o); else world.stampPiston(o);   // (snaps near horizontal / vertical)
     } else if (st.lineMoved) {
-      if (L.part !== 'b') { o.ax += dx; o.ay += dy; }
-      if (L.part !== 'a') { o.bx += dx; o.by += dy; }
-      if (L.part === 'b' || L.part === 'a') { const fx = L.part === 'b' ? o.ax : o.bx, fy = L.part === 'b' ? o.ay : o.by, q = axisLock({ x: fx, y: fy }, L.part === 'b' ? { x: o.bx, y: o.by } : { x: o.ax, y: o.ay }); if (L.part === 'b') { o.bx = q.x; o.by = q.y; } else { o.ax = q.x; o.ay = q.y; } }   // one end moved: snaps near horizontal / vertical
-      if (L.kind === 'belt') world.stampSegs(o, [[o.ax, o.ay, o.bx, o.by, 4 * world.U * OBJK()]]);
+      if (L.part === 'b' || L.part === 'a') {        // one end: follows the finger (unsnapped), then snaps near horizontal / vertical - so a locked line turns away again easily
+        if (!L.raw) L.raw = L.part === 'b' ? { x: o.bx, y: o.by } : { x: o.ax, y: o.ay };
+        L.raw.x += dx; L.raw.y += dy;
+        const bo = L.kind === 'belt' && gridMoveOn('Mach') ? beltOff(o) : { x: 0, y: 0 }, fx0 = L.part === 'b' ? o.ax : o.bx, fy0 = L.part === 'b' ? o.ay : o.by;   // (belt: measured on its top surface)
+        const q = gridMoveOn('Mach') ? (r => ({ x: r.x + bo.x, y: r.y + bo.y }))(lineEnd({ x: fx0 - bo.x, y: fy0 - bo.y }, { x: L.raw.x - bo.x, y: L.raw.y - bo.y }, 'Mach')) : axisLock(L.part === 'b' ? { x: o.ax, y: o.ay } : { x: o.bx, y: o.by }, L.raw); if (L.part === 'b') { o.bx = q.x; o.by = q.y; } else { o.ax = q.x; o.ay = q.y; }
+        if (L.kind === 'piston') { const mn = gridOn('Mach') ? 3 * gridStep() : 30 * world.U * OBJK(), l = Math.hypot(o.bx - o.ax, o.by - o.ay); if (l < mn) { const k = mn / (l || 1); o.bx = o.ax + (o.bx - o.ax) * k; o.by = o.ay + (o.by - o.ay) * k; } }   // (a piston keeps a sensible length)
+      } else { const [mx, my] = gridAnchorDelta(st, o.ax, o.ay, dx, dy, 'Mach', L.kind === 'belt' ? beltOff(o) : null); o.ax += mx; o.ay += my; o.bx += mx; o.by += my; }   // (grid: by its start point)   // one end moved: snaps near horizontal / vertical
+      if (L.kind === 'belt') world.stampSegs(o, beltSeg(o));
       else if (L.kind === 'piston') world.stampPiston(o);
       else if (L.kind === 'gate') world.stampGate(o);
     }
   } else if (st.radarSet) { const d = st.radarSet, L = Math.hypot(p.x - d.x, p.y - d.y);
-    if (L > world.devR() * 1.5) { d.range = L; d.rot = Math.atan2(p.y - d.y, p.x - d.x) - Math.atan2(world.upY, world.upX); world.moveDev(d, d.x, d.y); }
+    if (L > world.devR() * 1.5) { d.range = gridOn('Power') ? Math.max(gridStep(), Math.round(L / gridStep()) * gridStep()) : L; d.rot = snapAng(Math.atan2(p.y - d.y, p.x - d.x) - Math.atan2(world.upY, world.upX), 'Power'); world.moveDev(d, d.x, d.y); }
   } else if (st.devRot) { const d = st.devRot, base = Math.atan2(world.upY, world.upX), fa = Math.atan2(p.y - d.y, p.x - d.x) + Math.PI;
-    d.rot = fa - base; world.moveDev(d, d.x, d.y);
-  } else if (st.devDrag) { if (st.devDrag.att) st.fromBelt = st.devDrag.att.b; st.devDrag.att = null; if (Math.hypot(p.x + st.devOff.x - st.devDrag.x, p.y + st.devOff.y - st.devDrag.y) > 1.5) { world.moveDev(st.devDrag, p.x + st.devOff.x, p.y + st.devOff.y); autoConnect(st.devDrag); }
+    d.rot = snapAng(fa - base, 'Power'); world.moveDev(d, d.x, d.y);
+  } else if (st.devDrag) { if (st.devDrag.att) st.fromBelt = st.devDrag.att.b; st.devDrag.att = null; const tq = (st.devNew ? gridOn('Power') : gridMoveOn('Power')) ? snapG({ x: p.x + st.devOff.x, y: p.y + st.devOff.y }, 'Power') : { x: p.x + st.devOff.x, y: p.y + st.devOff.y };   // grid: the device jumps from grid point to grid point
+    if (Math.hypot(tq.x - st.devDrag.x, tq.y - st.devDrag.y) > (gridOn('Power') ? 0.01 : 1.5)) { world.moveDev(st.devDrag, tq.x, tq.y); autoConnect(st.devDrag); }
   } else if (st.cable) {
     const r = st.cable, n = r.length;
     if (Math.hypot(p.x - r[n - 2], p.y - r[n - 1]) > 3) r.push(p.x, p.y);
@@ -8382,10 +8734,10 @@ function ptrMove(pid, p) {
   else if (st.target) {
     const dx = p.x - st.start.x, dy = p.y - st.start.y;
     if (dx * dx + dy * dy > 64) st.moved = true;
-    if (st.aim) { if (st.moved) st.target.a = Math.atan2(dy, dx); }
+    if (st.aim) { if (st.moved) st.target.a = snapAng(Math.atan2(dy, dx), 'Things'); }
     else if (st.target.att && st.target.att.t === 'chain' && st.moved) { const A = st.target.att, ch = A.ch; ch.pin = { i: A.i, x: p.x, y: p.y };   // on a chain: pulled along with it
       const sx = chainStretch(ch); st.warn = sx > 1.35 ? { ch, e: A.i === 0 ? 0 : 1, th: st.target } : null; }   // stretched too far: red = it comes off when you let go
-    else if (st.moved || !st.bombTap) { if (st.target.att && st.target.att.t === 'belt') st.fromBelt = st.target.att.b; st.target.att = null; st.target.x = clamp(p.x, 10, world.MW - 10); st.target.y = clamp(p.y, 10, world.MH - 10); }
+    else if (st.moved || !st.bombTap) { if (st.target.att && st.target.att.t === 'belt') st.fromBelt = st.target.att.b; st.target.att = null; const isTh = [...world.pipes, ...world.sewers, ...world.mills].includes(st.target), isP = world.pipes.includes(st.target), q = isTh && gridMoveOn('Things') ? (isP ? (c0 => ({ x: c0.x + Math.cos(st.target.a) * pipeGeo(st.target).mid, y: c0.y + Math.sin(st.target.a) * pipeGeo(st.target).mid }))(snapG(p, 'Things')) : snapG(p, 'Things')) : p; st.target.x = clamp(q.x, 10, world.MW - 10); st.target.y = clamp(q.y, 10, world.MH - 10); }
   } else if (st.stroke) {
     const n = st.stroke.pts.length, lx = st.stroke.pts[n - 2] * world.MW, ly = st.stroke.pts[n - 1] * world.MH;
     if (st.stroke.mode === 'tube') {               // pipe: follow a smoothed finger, in even steps -> clean bends
@@ -8442,10 +8794,10 @@ function ptrEnd(pid) {
     if (st.pendWall) {                            // never moved: a dot; held + moved: one straight line
       const s0 = st.start, e = st.sline ? { x: st.sline.bx, y: st.sline.by } : s0;
       if (st.sline) drawingStraight.delete(st.sline);
-      const stroke = { mode: st.pendWall.mode, rN: st.pendWall.rN, pts: e === s0 ? [s0.x / world.MW, s0.y / world.MH] : [s0.x / world.MW, s0.y / world.MH, e.x / world.MW, e.y / world.MH] };
+      const stroke = { mode: st.pendWall.mode, rN: st.pendWall.rN, ...(st.pendWall.tw ? { tw: st.pendWall.tw } : {}), pts: e === s0 ? [s0.x / world.MW, s0.y / world.MH] : [s0.x / world.MW, s0.y / world.MH, e.x / world.MW, e.y / world.MH] };
       if (stroke.mode === 'tube') { const st0 = q => { const i = (q.y | 0) * world.MW + (q.x | 0); return world.hollow && world.hollow[i] ? 2 : (world.wall[i] ? 0 : 1); }, A = st0(s0), B = st0(e);   // straight pipe: same rules for its two ends
         if (A === 2) stroke.inS = 1; stroke.oS = 1; { const r = tubeEndProbe(world, stroke, j => world.wall[j] + (world.hollow && world.hollow[j] ? 64 : 0)); stroke.oE = r.oE; if (r.eX) { stroke.eX = r.eX; stroke.eU = r.eU; } void B; }
-        if (A === 0) { const [ro, ri] = tubeRadii(stroke.rN * world.MW, world.U), c = tubeStartCon(world, s0.x, s0.y, ro - ri + 3); if (c) stroke.sCon = [c[0] / world.MW, c[1] / world.MH]; } }
+        if (A === 0) { const [ro, ri] = tubeRadii(stroke.rN * world.MW, world.U, stroke.tw && stroke.tw * world.MW), c = tubeStartCon(world, s0.x, s0.y, ro - ri + 3); if (c) stroke.sCon = [c[0] / world.MW, c[1] / world.MH]; } }
       userStrokes.push(stroke); applyStrokeAll(world, world.MW, world.MH, stroke, world.frame);
       const r = stroke.rN * world.MW * 2 + 8 * world.U + 4, box = [Math.max(0, Math.floor(Math.min(s0.x, e.x) - r)), Math.max(0, Math.floor(Math.min(s0.y, e.y) - r)), Math.min(world.MW, Math.ceil(Math.max(s0.x, e.x) + r)), Math.min(world.MH, Math.ceil(Math.max(s0.y, e.y) + r))];
       world.refreshWalls(box); renderBG(box[0], box[1], box[2], box[3]);
@@ -8466,15 +8818,15 @@ function ptrEnd(pid) {
     if (st.pumpLine) { drawingPumps.delete(st.pumpLine); const L = st.pumpLine;
       if (Math.hypot(L.bx - L.ax, L.by - L.ay) < 6 * world.U) defaultLen(L, L.kind === 22);   // just a tap: made with its normal length
       if (Math.hypot(L.bx - L.ax, L.by - L.ay) > 20 * world.U) {
-        if (L.kind === 21) world.addBelt(L.ax, L.ay, L.bx, L.by);
+        if (L.kind === 21) { if (gridOn('Mach')) { const o = beltOff(L); L.ax += o.x; L.ay += o.y; L.bx += o.x; L.by += o.y; } world.addBelt(L.ax, L.ay, L.bx, L.by); }
         else if (L.kind === 22) world.addPiston(L.ax, L.ay, L.bx, L.by);
         else world.pumps.push({ ax: L.ax, ay: L.ay, bx: L.bx, by: L.by, acc: 0, pow: 0 });
       } }
-    if (st.gateLine) { drawingGates.delete(st.gateLine); const L = st.gateLine; if (Math.hypot(L.bx - L.ax, L.by - L.ay) < 6 * world.U) defaultLen(L, false); const ng = world.addGate(L.ax, L.ay, L.bx, L.by, tool.gate); if (ng) { ng.th = [0.6, 1, 1.6][tool.gateSz]; world.stampGate(ng); } }
+    if (st.gateLine) { drawingGates.delete(st.gateLine); const L = st.gateLine; if (Math.hypot(L.bx - L.ax, L.by - L.ay) < 6 * world.U) { defaultLen(L, true); if (gridOn('Mach')) { const q = lineEnd({ x: L.ax, y: L.ay }, { x: L.bx, y: L.by }, 'Mach'); L.bx = q.x; L.by = q.y; } } const ng = world.addGate(L.ax, L.ay, L.bx, L.by, tool.gate); if (ng) { ng.th = [0.6, 1.3, 1.6][tool.gateSz]; world.stampGate(ng); } }
     const still = Math.hypot(st.last.x - st.start.x, st.last.y - st.start.y) < 6 * world.U, tapped = st.tapDev && still;
     if (tapped) tapPart('dev', st.tapDev);
-    if (st.devDrag && !still) { snapDev(st.devDrag); joinAligned(st.devDrag); }
-    if (st.devDrag && !still) { const d = st.devDrag, f = freeDevSpot(d.x, d.y, d); if (f.x !== d.x || f.y !== d.y) world.moveDev(d, f.x, f.y);
+    if (st.devDrag && !still) { if (!gridOn('Power')) snapDev(st.devDrag); joinAligned(st.devDrag); }   // (grid: sockets already meet on grid points)
+    if (st.devDrag && !still) { const d = st.devDrag; let f = freeDevSpot(d.x, d.y, d); if (f.x !== d.x || f.y !== d.y) f = snapG(f, 'Power'); if (f.x !== d.x || f.y !== d.y) world.moveDev(d, f.x, f.y);
       else if (!world.isWired(d)) { const ca = world.cableAt(d.x, d.y, 9 * world.U * OBJK()); if (ca) world.splitCableAt(ca.c, ca.i, d); }
       { const bt = beltAt(d.x, d.y); d.att = bt ? { t: 'belt', b: bt.b, tt: bt.tt } : null; } }   // dropped on a belt: rides on it   // dropped on a cable, not wired yet: plugged in   // dropped on another device: slides next to it
     if (st.lineDrag && st.lineMoved && st.lineDrag.kind === 'pump' && st.lineDrag.part === 'all') { const o = st.lineDrag.o, bt = beltAt(o.ax, o.ay); o.att = bt ? { t: 'belt', b: bt.b, tt: bt.tt, dx: o.bx - o.ax, dy: o.by - o.ay } : null; }   // a pump dropped on a belt rides on it
@@ -8606,6 +8958,9 @@ function applyMode() {                           // what a touch does: the lit t
   else mode = a;
   setCursor(false);
 }
+function gridBtnUI() { const b = $('bGrid'); if (b) b.classList.toggle('on', !!CFG.grid); }
+$('bGrid').addEventListener('click', () => { CFG.grid = CFG.grid ? 0 : 1; saveCfg(); gridBtnUI(); if (NET.role === 'host') netSendCfg(); hint(CFG.grid ? '▦ Grid on – building snaps to it' : 'Grid off', 1100); if (!$('settings').classList.contains('hidden')) buildSettings(); });
+gridBtnUI();
 document.querySelectorAll('.tb.mode').forEach(b => b.addEventListener('click', () => {
   uiMode = b.dataset.mode; if (uiMode !== 'hand' && uiMode !== 'erase') lastTool = uiMode;
   document.querySelectorAll('.tb.mode').forEach(x => { x.classList.toggle('on', x === b); x.classList.toggle('last', x.dataset.mode === lastTool && x !== b); });
@@ -9194,6 +9549,7 @@ function buildSettings() {
     if (s.g) { curG = s.g; if (curG === setSection) { const h = document.createElement('h3'); h.textContent = s.g; box.appendChild(h); } continue; }
     if (curG !== setSection) continue;
     if (s.h) { const h = document.createElement('h4'); h.className = 'subh'; h.textContent = s.h; box.appendChild(h); continue; }
+    if (s.btn) { const row = document.createElement('div'); row.className = 'srow'; const b = document.createElement('button'); b.className = 'sbtn'; b.textContent = s.btn; b.style.cssText = 'padding:8px 12px;border-radius:10px;border:0;background:#ffd23f;color:#3a2a00;font-weight:bold;font-size:14px'; b.addEventListener('click', () => { if (typeof window[s.act] === 'function') window[s.act](); }); row.appendChild(b); if (s.l) { const n = document.createElement('div'); n.className = 'note'; n.textContent = s.l; row.appendChild(n); } box.appendChild(row); continue; }
     const row = document.createElement('div'); row.className = 'srow';
     const lab = document.createElement('label'); lab.textContent = s.l; row.appendChild(lab);
     const rst = document.createElement('button'); rst.className = 'rst'; rst.textContent = '↺'; rst.title = 'Reset to default';
@@ -9239,7 +9595,7 @@ function buildSettings() {
   box.appendChild(btns);
 }
 let lastLook = null;
-function applyLive() {
+function applyLive() { if (typeof gridBtnUI === "function" && $("bGrid")) gridBtnUI();
   $('stats').style.display = CFG.showStats ? '' : 'none';
   if (world && BG.img && lastLook !== null && lastLook !== CFG.look3d + 2 * CFG.toonAll + 4 * CFG.wallAA + 8 * CFG.oneRes + 16 * CFG.oneResAA) renderBG(0, 0, world.MW, world.MH);   // re-bake the walls
   lastLook = CFG.look3d + 2 * CFG.toonAll + 4 * CFG.wallAA + 8 * CFG.oneRes + 16 * CFG.oneResAA;
@@ -9371,6 +9727,7 @@ function frame(t) {
   const t0 = performance.now();
   cannonHolds(); strokeHolds();
   while (acc >= base && ticks < 2) {
+    { const DG = new Set(); for (const st of pointers.values()) { if (st.devDrag) DG.add(st.devDrag); if (st.lineDrag) DG.add(st.lineDrag.o); if (st.moveObj && st.moveObj.o) DG.add(st.moveObj.o); if (st.target) DG.add(st.target); if (st.selDrag && moveSel) for (const it of moveSel.items || []) DG.add(it[1] || it.o || it); } world.dragDevs = DG; }   // whatever is being moved (device, piston, belt, tap, drain…): its cables get tidied up, other cables stay as they are   // the device being moved: cables don't step around it
     if (!simPaused) for (let k = 0; k < sub; k++) world.step(sdt, grav.x, grav.y);
     else if (pointers.size || (freezeLinger = Math.max(0, freezeLinger - base)) > 0) { if (pointers.size) freezeLinger = 0.6; world.freezeStep(base); }   // paused = frozen: nothing moves by itself, but what you move pushes the water   // (paused: the picture stays still, you can still build)
     sfxAlarm(!!world.alarmOn && !!CFG.sound);
@@ -9394,11 +9751,12 @@ function frame(t) {
   if (NET.role === 'host') netHostFrame(t);
   frames++;
   if (t - fpsT > 500) {
-    if (CFG.showStats) {                      // red = at its limit
+    if (CFG.showStats || (NET.role === 'host' && NET.conns.size)) {                      // red = at its limit (multiplayer: friends see the host's numbers too)
       const P = world.prof || {}, red = (v, full) => full ? `<b style="color:#d22">${v}</b>` : v, f1 = v => (v || 0).toFixed(1);
       const other = Math.max(0, simMs - (P.water || 0) - (P.obj || 0) - (P.fire || 0));
       $('stats').innerHTML = `${Math.round(frames * 1000 / (t - fpsT))} fps · sim ${f1(simMs)} ms (water ${f1(P.water)} · objects ${f1(P.obj)} · fire ${f1(P.fire)} · other ${f1(other)}) · ` +
         `${red(world.N + ' drops', world.N >= world.maxP - 50)} · ${red(world.bodies.filter(b => !b.isBomb && !b.vehicle).length + ' obj', world.bodies.filter(b => !b.isBomb && !b.vehicle).length >= 40)} · ${red(world.creatures.length + ' 🐟', world.creatures.length >= CFG.maxCreatures)}` + netStats();
+      if (NET.role === 'host') netSendAll({ t: 'stats', h: $('stats').innerHTML });
     }
     fpsT = t; frames = 0;
   }
@@ -9807,6 +10165,13 @@ function netGuestRecv(m) {
     case 'players': NET.list = Array.isArray(m.list) ? m.list : []; NET.max = m.max | 0 || NET.max; netUI(); break;
     case 'perm': NET.perm = { clear: !!m.clear, paused: !!m.paused }; netUI(); break;
     case 'cfg': netApplyHostCfg(m.v); break;
+    case 'stats': {                                // the host's FPS line (only plain text & the red 'at its limit' marks are taken)
+      const el = $('stats'); el.textContent = ''; el.appendChild(document.createTextNode('host: '));
+      String(m.h || '').slice(0, 2000).split(/<b style="color:#d22">(.*?)<\/b>/).forEach((part, k) => {
+        const txt = part.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+        if (k & 1) { const b = document.createElement('b'); b.style.color = '#d22'; b.textContent = txt; el.appendChild(b); } else el.appendChild(document.createTextNode(txt));
+      });
+      break; }
     case 'sfx': sfx(String(m.n), +m.s || 1, true); break;
     case 'alarm': sfxAlarm(!!m.on && !!CFG.sound, true); break;
     case 'aspect': if (+m.a > 0) { NET.aspect = +m.a; layout(); } break;
