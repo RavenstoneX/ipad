@@ -221,6 +221,18 @@
   .nseg { display: flex; gap: 6px; flex-wrap: wrap; }
   .nseg button { flex: 1; min-width: 54px; height: 40px; border: 0; border-radius: 11px; background: #3a4260; color: #dfe5f5; font-weight: 800; font-size: 14px; }
   .nseg button.on { background: #7fd3ff; color: #12324a; }
+  .ncard { background: #2e3550; border-radius: 16px; padding: 10px 14px 4px; display: flex; flex-direction: column; }
+  .ncardH { font-size: 13px; letter-spacing: .6px; text-transform: uppercase; color: #ffd23f; font-weight: 800; padding: 2px 0 8px; }
+  .ncodeCard { align-items: center; text-align: center; padding-bottom: 12px; gap: 6px; } .ncodeCard #netList { width: 100%; text-align: left; }
+  .nset { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 10px; }
+  .nsw { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.08); cursor: pointer; }
+  .nswT { flex: 1; font-weight: 800; font-size: 15px; color: #eef2ff; }
+  .nswT small { display: block; font-weight: 600; font-size: 12px; color: #9fb0d8; margin-top: 2px; line-height: 1.3; }
+  .nsw input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .nsw i { width: 50px; height: 30px; border-radius: 15px; background: #4a5272; position: relative; flex: none; transition: background .15s; }
+  .nsw i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+  .nsw input:checked + i { background: #5be37d; } .nsw input:checked + i::after { transform: translateX(20px); }
+  .nsw.dis { opacity: .4; pointer-events: none; }
   .ncheck { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #dfe5f5; }
   .ncheck input { width: 24px; height: 24px; accent-color: #5be37d; }
   #setList.ro input, #setList.ro button, #setList.ro .nseg { pointer-events: none; opacity: .55; }
@@ -314,7 +326,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v38.6</div>
+  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v39.2</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -325,32 +337,40 @@
   <div id="netBox">
     <div id="netHead" class="setHead"><h2>👥 Play together</h2><button class="pill go" id="netClose">Done</button></div>
     <div id="netBody">
-      <div id="netMenu" style="display:flex;flex-direction:column;gap:10px">
-        <div class="nlab">Your name</div>
-        <input id="netName" class="ninp" maxlength="12" autocomplete="off">
-        <button class="pill go" id="netHost">🎉 Share my picture</button>
-        <div class="nnote">Friends see your picture live on their iPads and can play in it with you.</div>
-        <div class="nlab">…or join a friend</div>
-        <div class="nrow"><input id="netCode" class="ninp" placeholder="ABC" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="pill go" id="netJoin">Join</button></div>
+      <div id="netMenu" style="display:flex;flex-direction:column;gap:12px">
+        <div class="ncard"><div class="ncardH">🙂 Your name</div>
+          <input id="netName" class="ninp" maxlength="12" autocomplete="off" style="margin-bottom:10px"></div>
+        <div class="ncard"><div class="ncardH">🎉 Share my picture</div>
+          <div class="nnote" style="margin-bottom:10px">Players see your picture live on their iPads and play in it with you.</div>
+          <button class="pill go" id="netHost" style="width:100%;margin-bottom:10px">Start sharing</button></div>
+        <div class="ncard"><div class="ncardH">🔑 Join a friend</div>
+          <div class="nrow" style="margin-bottom:10px"><input id="netCode" class="ninp" placeholder="ABC" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="pill go" id="netJoin">Join</button></div></div>
       </div>
-      <div id="netRoom" class="hidden" style="display:flex;flex-direction:column;gap:8px">
-        <div class="nlab" id="netRoomLab">Room code</div>
-        <div id="netCodeBig" class="ncode">···</div>
-        <div id="netLink" class="nnote"></div>
-        <ul id="netList"></ul>
-        <div id="netHostCtl" style="display:flex;flex-direction:column;gap:8px">
-          <div class="nlab">Stream quality</div>
-          <div class="nseg" id="netQ"></div>
-          <div class="nnote" id="netQNote"></div>
-          <div class="nlab">Max players</div>
-          <div class="nseg" id="netMax"></div>
-          <label class="ncheck"><input type="checkbox" id="netAllowClear"> Friends can use 🧹 Clear</label>
-          <label class="ncheck"><input type="checkbox" id="netPause"> Pause friends (they can only watch)</label>
-          <label class="ncheck"><input type="checkbox" id="netSplit"> ✂️ Split screen – everybody plays in their own part</label>
-          <label class="ncheck"><input type="checkbox" id="netHostSound"> 🔈 Sounds only on my iPad (friends' iPads stay quiet)</label>
-          <label class="ncheck"><input type="checkbox" id="netHostWalls"> 🧱 Only I (host) can draw & erase walls, gates & belts</label>
-          <label class="ncheck"><input type="checkbox" id="netTopHalf"> ⬆️ Nobody can build walls or gates (or move gates) in the top half – the host can only with “I can play everywhere” on</label>
-          <label class="ncheck"><input type="checkbox" id="netHostAll"> 👑 Split screen: I (host) can play everywhere, friends share the parts</label>
+      <div id="netRoom" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+        <div class="ncard ncodeCard">
+          <div class="nlab" id="netRoomLab" style="margin-top:2px">Room code</div>
+          <div id="netCodeBig" class="ncode">···</div>
+          <div id="netLink" class="nnote"></div>
+          <ul id="netList"></ul>
+        </div>
+        <div id="netHostCtl" style="display:flex;flex-direction:column;gap:12px">
+          <div class="ncard"><div class="ncardH">👥 Players</div>
+            <div class="nset"><div class="nswT">Max players<small>you included</small></div><div class="nseg" id="netMax"></div></div>
+            <label class="nsw"><span class="nswT">✋ Pause players<small>They can only watch</small></span><input type="checkbox" id="netPause"><i></i></label>
+            <label class="nsw"><span class="nswT">🧹 Players can use Clear<small>You (host) can always clear</small></span><input type="checkbox" id="netAllowClear"><i></i></label>
+          </div>
+          <div class="ncard"><div class="ncardH">✂️ Screen</div>
+            <label class="nsw"><span class="nswT">Split screen<small>Everybody plays in their own part</small></span><input type="checkbox" id="netSplit"><i></i></label>
+            <label class="nsw" id="netHostAllRow"><span class="nswT">👑 I can play everywhere<small>With split screen: the players share the parts, you play in all of them</small></span><input type="checkbox" id="netHostAll"><i></i></label>
+          </div>
+          <div class="ncard"><div class="ncardH">🧱 Building</div>
+            <label class="nsw"><span class="nswT">Only I build walls, gates & belts<small>Players can't draw or erase them – their Clear leaves them too</small></span><input type="checkbox" id="netHostWalls"><i></i></label>
+            <label class="nsw"><span class="nswT">⬆️ Top half stays free<small>No walls or gates up there (nor moving gates) – you can, with “I can play everywhere”</small></span><input type="checkbox" id="netTopHalf"><i></i></label>
+          </div>
+          <div class="ncard"><div class="ncardH">📺 Picture & sound</div>
+            <div class="nset"><div class="nswT">Stream quality</div><div class="nseg" id="netQ"></div><div class="nnote" id="netQNote"></div></div>
+            <label class="nsw"><span class="nswT">🔈 Sounds only on my iPad<small>Players' iPads stay quiet</small></span><input type="checkbox" id="netHostSound"><i></i></label>
+          </div>
         </div>
         <button class="pill" id="netLeave" style="margin-top:8px">Stop</button>
       </div>
@@ -461,7 +481,7 @@ const DEFAULTS = {
   lavaStone: 0, sandStone: 0, sound: 1, fuseTime: 3, bombRadius: 42, fireBombGlobs: 13, cannonSpread: 4, cannonLife: 100, cannonSpeed: 650, cannonMax: 3,
   sandLiquid: 1, autoRestart: 1,
   dbgLiquid: 1, dbgSand: 1, dbgLavaAcid: 1, dbgSprites: 1, dbgOverlay: 1,
-  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
+  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, frzD: 510, tubeWall: 10, coldSlow: 5, laserVehT: 10, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
   dprCap: 1, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1, wallAA: 1, fxWaterAir: 1, lavaBoil: 2.5, rWaterLava11: 1, fxHandAir: 1, steamRise: 1, smokeRise: 0, wallGap: 0.2, bombPhys: 1, waterBehind: 1, shipBlast: 0.05, cabMidS: 0.25, cabMidT: 0.6, cabEndS: 0.25, cabEndT: 0.6, cabDevS: 0, cabDevT: 0, cabSettleD: 0.9, cabSettleT: 2, mpWalls: 1, mpBelts: 0, pistonSpeed: 85, grid: 0, gridSize: 0, gridShow: 1, gridOnlyTool: 1, gridWalls: 1, gridObj: 1, gridPower: 1, gridMach: 1, gridThings: 1, gridMove: 1, gridAngle: 3, gridOpacity: 0.3, beltLen: 1, eraseTint: 1, pzShow: 0, pzDev: 1.3, pzSock: 1.2, pzCable: 2.4, wallsFront: 1, lavaBehind: 0, fireBehind: 0, embersBehind: 0, fireBehindWalls: 0, objWater: 0.4, acidVehicle: 0.25, shootInterval: 3, shipFloat: 2, steamPuffs: 1, waterHeavy: 1, oilHeavy: 1, foamHeavy: 1, slimeHeavy: 1, fireEase: 1, wallsBurnThrough: 0, objsBurnThrough: 0, fxSteamLife: 2, fxEddyDetail: 0.5, fxUpdraft: 0.35, fxUpdTex: 0.5, fxUpdOff: 0, fxUpdShift: 0.5, fxSpots: 0.5, fxRegion: 1, fxRegionPad: 1, fxNoDown: 0.5, fxIgnite: 1.5, fxFlickSize: 0.5, fxFlickStretch: 0.5, fxSrcSize: 0.35, liqFlat: 0.5, fxHardEdge: 0, oneRes: 1, oneResAA: 0, oneResAll: 0, waterRelief: 0.6, toonAll: 0, fxWindTool: 0.65, fxTime: 0.65,
   physSub: 8, physHz: 15, physPush: 100, physFriction: 1, physBounce: 1, physSleep: 1, physSleepTime: 0.5, physShowSleep: 0, autoRemove: 1,
 };
@@ -509,6 +529,8 @@ try {
   if (!saved.v381) { CFG.wallS = 15; CFG.wallM = 30; CFG.wallL = 45; CFG.pipeWidth = 20; CFG.sewerRadius = 30; }   // sizes are now in px (the grid sizes, with or without the grid)
   if (!saved.v382) { if (CFG.cabMidT === 0.8) CFG.cabMidT = 0.6; if (CFG.cabEndT === 0.8) CFG.cabEndT = 0.6; }
   if (!saved.v383) { if (CFG.cabSettleD === 0.8) CFG.cabSettleD = 0.9; if (CFG.cabSettleT === 0.6) CFG.cabSettleT = 2; }
+  if (!saved.v390) { if (CFG.tubeWall === 5) CFG.tubeWall = 10; CFG.showStats = 1; }
+  if (!saved.v389) { if (CFG.cell === 6) CFG.cell = 5; }   // Fast: 5 px cells too (the same for every speed)
   if (!saved.v384) { if (CFG.pzSock === 1.3) CFG.pzSock = 1.2; if (CFG.pzCable === 2.6) CFG.pzCable = 2.4; }
   if (!saved.v371) { CFG.mpWalls = 1; CFG.mpBelts = 0; }   // defaults: walls block a carried crate, belts & pistons do not
   if (!saved.v367 && CFG.beltLen === 0) CFG.beltLen = 1;
@@ -535,7 +557,7 @@ try {
   if (!saved.v89) { if (saved.ropeSpeed === 5 || saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.woodBurnTime === 7) CFG.woodBurnTime = DEFAULTS.woodBurnTime; }
   if (!saved.v88) { if (saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.millFriction === 0.6) CFG.millFriction = DEFAULTS.millFriction; if (saved.millMass === 2500) CFG.millMass = DEFAULTS.millMass; }
 } catch (e) {}
-function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1, v258: 1, v262: 1, v263: 1, v265: 1, v280: 1, v281: 1, v282: 1, v284: 1, v285: 1, v286: 1, v291: 1, v297: 1, v299: 1, v305: 1, v306: 1, v307: 1, v310: 1, v312: 1, v314: 1, v315: 1, v316: 1, v317: 1, v321: 1, v324: 1, v325: 1, v330: 1, v332: 1, v333: 1, v336: 1, v337: 1, v340: 1, v342: 1, v354: 1, v355: 1, v361: 1, v365: 1, v367: 1, v370: 1, v371: 1, v376: 1, v380: 1, v381: 1, v382: 1, v383: 1, v384: 1 })); } catch (e) {} }
+function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1, v258: 1, v262: 1, v263: 1, v265: 1, v280: 1, v281: 1, v282: 1, v284: 1, v285: 1, v286: 1, v291: 1, v297: 1, v299: 1, v305: 1, v306: 1, v307: 1, v310: 1, v312: 1, v314: 1, v315: 1, v316: 1, v317: 1, v321: 1, v324: 1, v325: 1, v330: 1, v332: 1, v333: 1, v336: 1, v337: 1, v340: 1, v342: 1, v354: 1, v355: 1, v361: 1, v365: 1, v367: 1, v370: 1, v371: 1, v376: 1, v380: 1, v381: 1, v382: 1, v383: 1, v384: 1, v389: 1, v390: 1 })); } catch (e) {} }
 
 const SETTINGS = [
   { g: 'Water simulation' },
@@ -704,6 +726,7 @@ const SETTINGS = [
   { k: 'shipFloat', l: 'Wooden ship floats (× plain wood – a wreck floats like plain wood)', min: 0.5, max: 4, step: 0.05 },
   { k: 'shootInterval', l: 'Time between shots for all vehicles (s)', min: 0.2, max: 8, step: 0.1 },
   { k: 'cannonSpeed', l: 'Bullet speed (how far it shoots)', min: 250, max: 1300, step: 10 },
+  { k: 'laserVehT', l: 'Laser: seconds in the beam until a vehicle breaks', min: 1, max: 60, step: 1 },
   { k: 'cannonMax', l: 'Cannons per player', min: 1, max: 8, step: 1 },
   { g: 'Tools' },
   { k: 'objScale', sp: 'bigger = slower when objects are in water (CPU)', l: 'Objects scale – crates, mills, cannons, bombs, pipes… (%)', min: 20, max: 150, step: 5 },
@@ -720,6 +743,7 @@ const SETTINGS = [
   { k: 'wallS', l: 'Wall brush S – width (px; also eraser, wind & drawn objects)', min: 5, max: 90, step: 1 },
   { k: 'wallM', l: 'Wall brush M – width (px)', min: 5, max: 90, step: 1 },
   { k: 'wallL', l: 'Wall brush L – width (px)', min: 5, max: 90, step: 1 },
+  { k: 'tubeWall', l: 'Tube walls – thickness (px; the tube keeps its outside size 30 / 45 / 60)', min: 5, max: 20, step: 5 },
   { k: 'windSpeed', l: 'Wind speed', min: 50, max: 1500, step: 10, wind: 1 },
   { k: 'windAccel', l: 'Wind strength', min: 200, max: 10000, step: 100, wind: 1 },
   { k: 'windWidth', l: 'Wind width', min: 4, max: 50, step: 0.5, wind: 1 },
@@ -727,6 +751,8 @@ const SETTINGS = [
   { k: 'millFriction', l: 'Mill friction', min: 0, max: 5, step: 0.05 },
   { k: 'millMass', l: 'Mill heaviness', min: 200, max: 15000, step: 100 },
   { k: 'millCollide', l: 'Mills bump into walls, objects & bombs', toggle: 1 },
+  { k: 'frzD', l: 'Freezer & heater reach – diameter (px)', min: 100, max: 1000, step: 10 },
+  { k: 'coldSlow', l: 'Freezer: how much slower cold oil & acid flow (× – a heater makes them normal again)', min: 1, max: 20, step: 0.5 },
   { k: 'pistonSpeed', l: 'Piston speed (px / s – the same for short & long pistons)', min: 20, max: 400, step: 5 },
   { h: 'Belts & pistons moving crates' },
   { k: 'mpWalls', l: 'Walls block them (a crate stops at a wall – a pushing piston stops too)', toggle: 1 },
@@ -769,6 +795,7 @@ const SETTINGS = [
   { k: 'dryTime', l: 'Seconds out of water before they vanish', min: 2, max: 60, step: 1 },
   { k: 'windOnAnimals', l: 'How much wind moves animals', min: 0, max: 1, step: 0.05 },
   { g: 'Display' },
+  { k: 'showStats', l: 'Show the FPS & debug info line at the top', toggle: 1 },
   { k: 'bgBright', l: 'Picture brightness', min: 0.3, max: 1.2, step: 0.02 },
   { k: 'toonAll', l: '🖍️ Cartoon look for everything – flat colours & outlines (water, walls, objects, sand, lava, fire)', toggle: 1 },
   { k: 'liqFlat', l: 'Lava & acid flat look – less blobby, no embossed drops (0 = blobby, 1 = flat colour)', min: 0, max: 1, step: 0.05 },
@@ -782,7 +809,6 @@ const SETTINGS = [
   { k: 'dprCap', sp: 'higher = slower (GPU – all drawing, pixels ×4 for each doubling)', l: 'Screen sharpness (pixel ratio)', min: 1, max: 3, step: 0.5, layout: 1 },
   { k: 'denScale', sp: 'higher = slower (GPU liquid drawing)', l: 'Liquid render resolution', min: 0.3, max: 1.5, step: 0.05, layout: 1 },
   { k: 'blobSize', sp: 'bigger = slightly slower (GPU)', l: 'Drop render size (blobbiness)', min: 2.5, max: 6, step: 0.1 },
-  { k: 'showStats', l: 'Show FPS', toggle: 1 },
   { k: 'autoRestart', l: 'Restart the app when the drop count changes (keeps the scene, liquids start empty – much faster on iPad)', toggle: 1 },
   { k: 'sandLiquid', l: 'Fast sand (heavy thick liquid, sinks to the bottom – no steep piles)', toggle: 1 },
   { h: '🗂️ Draw order – what is painted in front of what' },
@@ -2469,7 +2495,7 @@ class World {
     if (kind === -2) kind = (Math.random() * 3) | 0;
     const c = { kind, x, y, vx: 0, vy: 0, heading: this.upAng + (Math.random() < 0.5 ? 0 : Math.PI), turn: 0,
       phase: Math.random() * 6, mul: (0.85 + Math.random() * 0.3) * sz, sz, wet: 0, angle: 0, tilt: 0, face: 1, dry: 0, scared: 0 };
-    if (this.sdfAt(x, y) < this.creatureSize(c) * 0.3) return false;
+    if (this.sdfAt(x, y) < Math.min(this.creatureSize(c) * 0.3, 10)) return false;   // (the wall distance is only known up to 12 px: big animals were never made)
     c.angle = c.heading;
     this.creatures.push(c);
     return true;
@@ -4477,6 +4503,7 @@ class World {
       if (heaters.some(h => (px[i] - h.x) ** 2 + (py[i] - h.y) ** 2 < h.hr * h.hr)) continue;   // the heater keeps its water liquid
       if (pt[i] === 0 && Math.random() < 1.2 * dt) { pts.push(px[i] / this.MW, py[i] / this.MH); (this.iceDrops || (this.iceDrops = [])).push(px[i], py[i]); this.removeAt(i); }   // the drop is remembered inside the ice
       else if (pt[i] === 4 && pl[i] > -1 && Math.random() < 1.2 * dt) pl[i] = -1;   // lava cools into stone
+      else if ((pt[i] === 1 || pt[i] === 5) && !(this.ps[i] & 128)) { this.ps[i] |= 128; this.anyCold = true; }   // oil & acid get cold: they flow much slower (until a heater warms them)
     }
     if (!pts.length) return;
     const stroke = { mode: 'dots', dm: 'ice', m: 3, rN: this.r * 2.4 / this.MW, pts };
@@ -4503,6 +4530,7 @@ class World {
   }
   meltAround(d, dt) {                              // heater: ice around it melts back into water, spreading outwards
     d.mt = (d.mt || 0) + dt; if (d.mt < 0.15) return; d.mt = 0;
+    if (this.anyCold) { const R2 = d.hr * d.hr, { px, py, ps } = this; for (let i = 0; i < this.N; i++) if ((ps[i] & 128) && (px[i] - d.x) ** 2 + (py[i] - d.y) ** 2 < R2) ps[i] &= 127; }   // cold oil & acid flow normally again
     const { wall, mat, MW, MH } = this, R = d.hr, x0 = Math.max(0, Math.floor(d.x - R)), x1 = Math.min(MW - 1, Math.ceil(d.x + R)), y0 = Math.max(0, Math.floor(d.y - R)), y1 = Math.min(MH - 1, Math.ceil(d.y + R));
     const pts = [], p = 1 / (4 * this.r * this.r) * 1.2; let any = false, bx0 = 1e9, by0 = 1e9, bx1 = -1, by1 = -1;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -4773,7 +4801,7 @@ class World {
       if (Math.abs(a) <= G.T && Math.abs(b) <= G.half) return true; }
     return false;
   }
-  fireLaser(d) {                                   // a straight beam: stops at walls & objects, burns what it touches
+  fireLaser(d, dt = 1 / 60) {                                   // a straight beam: stops at walls & objects, burns what it touches
     const F = this.devFrame(d), U = this.U, D = this.devR(), ax = F.ax * (d.face || 1), ay = F.ay * (d.face || 1), rest = this.restDensity;
     let x = d.x + ax * (D * 1.2), y = d.y + ay * (D * 1.2), hit = null;
     const pts = this.ropes;
@@ -4784,7 +4812,7 @@ class World {
       if (k % 2 === 0) { const R2 = (this.devR() * 1.05) ** 2; let hd = null; for (const q of this.devs) if (q.type === 'light' && q !== d && (q.x - x) ** 2 + (q.y - y) ** 2 < R2) { hd = q; break; }
         if (hd) { hit = 'dev'; hd.litT = 0.2; break; } }   // an eye on the beam stops it & gives power (from any distance) - other power devices let it pass
       let hb = null; for (const b of this.bodies) if (Math.abs(b.x - x) < b.R && Math.abs(b.y - y) < b.R && sampleBody(b, x, y) < 0.5) { hb = b; break; }
-      if (hb) { hit = 'body'; break; }
+      if (hb) { hit = 'body'; d.beamB = hb; break; }
       if (k % 2 === 0 && this.lightBlock(x, y, d.att && d.att.b)) { hit = 'body'; for (const b of this.bombs) if (!b.dead && Math.hypot(b.x - x, b.y - y) < this.bombR() * 1.3) b.lit = true; break; }   // taps, drains, mills, vehicles, bombs, the piston plate
       if (this.denW[this.cellOf(x, y)] > rest * 0.6) { hit = 'water'; break; }   // water swallows the beam
       if (k % 3 === 0) {
@@ -4794,6 +4822,10 @@ class World {
       }
     }
     d.beam = [d.x + ax * D * 1.2, d.y + ay * D * 1.2, x, y, hit];
+    if (hit === 'body') { const hb = d.beamB, Rc = CANNON_R * U * OBJK() * 1.3;   // a vehicle in the beam takes damage (wooden ships also burn; catapults & stone ones only this way)
+      const cn = this.cannons.find(c => !c.dead && ((hb && c.mount === hb) || Math.hypot(c.x - x, c.y - y) < Rc * (c.sc || 1)));
+      if (cn) this.damageCannon(cn, CFG.cannonLife / Math.max(0.5, CFG.laserVehT) * dt); }
+    d.beamB = null;
     if (hit === 'wall' || hit === 'body') {
       this.stampHeat(x, y, 3 * U, 1.3, 0.7); this.igniteAt(x, y, 4 * U); this.hot = true;
       const t = this.devAt(x + ax * 3, y + ay * 3); if (t && t.type === 'burner') t.laserHit = 0.15;   // hits a burner: it lights up
@@ -4818,7 +4850,7 @@ class World {
       { const endXY = e => { if (c.drag[e]) return [c.drag[e].x, c.drag[e].y]; const h = c.hook[e]; return h && this.hookAlive(h) ? this.hookXY(h) : null; };
         const A = endXY(0), B = endXY(1);           // both ends held: length between the straight distance and +30 %
         if (A && B && c.n > 1 && c.mid) { const need = (Math.hypot(c.mid.x - A[0], c.mid.y - A[1]) + Math.hypot(B[0] - c.mid.x, B[1] - c.mid.y)) * 1.04, T = c.L * (c.n - 1); if (T < need) c.L = c.L + (need / (c.n - 1) - c.L) * 0.5; }   // dragged by the middle: keeps its length, grows only when pulled further away
-        if (A && B && c.n > 1 && !c.mid) { const D = Math.hypot(B[0] - A[0], B[1] - A[1]), T = c.L * (c.n - 1), DG = this.dragDevs, devMove = DG && DG.size && c.hook.some(h => h && DG.has(h.o)), want = T < D * 1.04 ? D * 1.04 : (devMove ? Math.min(T, D * 1.1) : T);   // grows when pulled · gets shorter (to +10 %) only while one of its devices is moved - a moved cable stays loose
+        if (A && B && c.n > 1 && !c.mid) { const D = Math.hypot(B[0] - A[0], B[1] - A[1]), T = c.L * (c.n - 1), DG = this.dragDevs, devMove = DG && DG.size && c.hook.some(h => h && DG.has(h.o)), want = D < 2 * this.U && !c.drag[0] && !c.drag[1] ? 0 : T < D * 1.04 ? D * 1.04 : (devMove ? Math.min(T, D * 1.1) : T);   // (both plugs on one spot: it pulls in to nothing & is hidden)   // grows when pulled · gets shorter (to +10 %) only while one of its devices is moved - a moved cable stays loose
           if (want !== T) c.L = Math.max(0.2 * this.U, c.L + (want / (c.n - 1) - c.L) * 0.25); } }
       { const DG = this.dragDevs, dv = DG && DG.size && c.hook.some(h => h && DG.has(h.o));   // which way is it being dragged? (keeps smoothing for a while after letting go)
         c.smOn = false;
@@ -4989,13 +5021,13 @@ class World {
     let alarm = false;
     for (const d of this.devs) {
       if (d.type === 'alarm' && pow.has(d)) alarm = true;
-      if (d.type === 'freezer') { d.fr = pow.has(d) ? Math.min(170 * U, (d.fr || 0) + 45 * U * dt) : Math.max(0, (d.fr || 0) - 60 * U * dt); if (d.fr > 0 && pow.has(d)) this.freezeAround(d, dt); }
-      if (d.type === 'heater') { d.hr = pow.has(d) ? Math.min(170 * U, (d.hr || 0) + 45 * U * dt) : Math.max(0, (d.hr || 0) - 60 * U * dt); if (d.hr > 0 && pow.has(d)) this.meltAround(d, dt); }
+      if (d.type === 'freezer') { d.fr = pow.has(d) ? Math.min(CFG.frzD / 2 * U, (d.fr || 0) + 45 * U * dt * CFG.frzD / 340) : Math.max(0, (d.fr || 0) - 60 * U * dt); if (d.fr > 0 && pow.has(d)) this.freezeAround(d, dt); }
+      if (d.type === 'heater') { d.hr = pow.has(d) ? Math.min(CFG.frzD / 2 * U, (d.hr || 0) + 45 * U * dt * CFG.frzD / 340) : Math.max(0, (d.hr || 0) - 60 * U * dt); if (d.hr > 0 && pow.has(d)) this.meltAround(d, dt); }
     }
     this.alarmOn = alarm;
     for (const d of this.devs) {
       d.pow = pow.has(d) ? 1 : 0;
-      if (d.type === 'laser' && d.pow) this.fireLaser(d);
+      if (d.type === 'laser' && d.pow) this.fireLaser(d, dt);
       if (d.type === 'burner' && (d.pow || d.laserHit > 0)) {
         const F = this.devFrame(d), fx = d.x + F.vx * D * 1.3, fy = d.y + F.vy * D * 1.3;
         if (this.denW[this.cellOf(fx, fy)] < rest * 0.3) { this.stampHeat(fx, fy, 4 * U * OBJK(), 1.25, 1); this.hot = true; }
@@ -5342,7 +5374,9 @@ class World {
     const p2 = performance.now();
     this.p2g();                              // also computes the densities (merged pass)
     this.project(dt);
-    this.g2p(); { const pr = this.prof, wv = (p1 - p0) + (performance.now() - p2); pr.water = (pr.water || 0) * 0.95 + wv * 0.05; }
+    this.g2p();
+    if (this.anyCold) { const k = Math.exp(-(CFG.coldSlow - 1) * 4 * dt), { vx, vy, ps } = this; let n = 0; for (let i = 0; i < this.N; i++) if (ps[i] & 128) { vx[i] *= k; vy[i] *= k; n++; } if (!n) this.anyCold = false; }   // cold oil & acid: thick, slow
+    { const pr = this.prof, wv = (p1 - p0) + (performance.now() - p2); pr.water = (pr.water || 0) * 0.95 + wv * 0.05; }
     this.updateCreatures(dt, gx, gy);
     this.stepCount++;
   }
@@ -5537,10 +5571,11 @@ precision mediump float;
 in vec2 vUv; uniform sampler2D uTex; uniform float uBgB; out vec4 o;
 void main(){ vec4 c = texture(uTex, vec2(vUv.x, 1.0 - vUv.y)); float a = clamp((1.0 - c.a) * 1.275, 0.0, 1.0); o = vec4(c.rgb * uBgB, a); }`;
 const GRID_GLSL = `
-uniform vec4 uGrid; uniform vec3 uGN; uniform vec3 uGCol;
+uniform vec4 uGrid; uniform vec3 uGN; uniform vec3 uGCol; uniform vec4 uGZ[8]; uniform int uGZN;
 float gridA(){                                   // the grid in whole screen pixels: 1 px lines / dots, never between two pixels
   if (uGrid.z <= 0.0) return 0.0;
   vec2 p = vec2(floor(gl_FragCoord.x), floor(uGN.z - gl_FragCoord.y));
+  if (uGZN >= 0) { bool inz = false; for (int k = 0; k < 8; k++) { if (k >= uGZN) break; vec4 r = uGZ[k]; if (p.x >= r.x && p.x < r.z && p.y >= r.y && p.y < r.w) inz = true; } if (!inz) return 0.0; }
   vec2 i = floor((p + 0.5 - uGrid.y) / uGrid.x + 0.5);
   if (i.x < 0.0 || i.y < 0.0 || i.x > uGN.x || i.y > uGN.y) return 0.0;
   vec2 d = p - floor(uGrid.y + i * uGrid.x + 0.5);
@@ -5560,11 +5595,13 @@ const FS_OVL = `#version 300 es
 precision mediump float; in vec2 vUv; uniform sampler2D uTex; out vec4 o;
 void main(){ o = texture(uTex, vec2(vUv.x, 1.0 - vUv.y)); }`;
 const VS_SPRITE = `#version 300 es
-in vec4 aV; out vec2 vT;
-void main(){ gl_Position = vec4(aV.xy, 0.0, 1.0); vT = aV.zw; }`;
+in vec4 aV; out vec2 vT; out vec2 vP;
+void main(){ gl_Position = vec4(aV.xy, 0.0, 1.0); vT = aV.zw; vP = aV.xy; }`;
 const FS_BODY = `#version 300 es
 precision mediump float;
 in vec2 vT; uniform sampler2D uTex; uniform vec2 uTexel, uL; uniform float uMode, uToon, uRed; out vec4 o;
+uniform vec4 uEZ[8]; uniform int uEN; in vec2 vP;
+float eRed(){ if (uEN < 0) return 1.0; for (int i = 0; i < 8; i++) { if (i >= uEN) break; vec4 r = uEZ[i]; if (vP.x >= r.x && vP.x < r.z && vP.y >= r.y && vP.y < r.w) return 1.0; } return 0.0; }   // Erase tint: everywhere, or only in the parts of players who use Erase
 float A(vec2 uv){ return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? 0.0 : texture(uTex, uv).a; }
 void main(){
   vec4 c = texture(uTex, vT);
@@ -5581,12 +5618,14 @@ void main(){
     o = vec4(mix(k, vec3(0.12, 0.08, 0.06), edge) * c.a, c.a);
   }
   if (uMode < -0.5) o.rgb = mix(o.rgb, vec3(0.25, 0.55, 1.0) * c.a, 0.45);   // debug: sleeping object
-  o.rgb = mix(o.rgb, vec3(1.0, 0.25, 0.2) * o.a, uRed);                    // Erase tool: a light red layer on what can be erased
+  o.rgb = mix(o.rgb, vec3(1.0, 0.25, 0.2) * o.a, uRed * eRed());                    // Erase tool: a light red layer on what can be erased
 }`;
 const FS_SPRITE = `#version 300 es
 precision mediump float;
 in vec2 vT; uniform sampler2D uTex; uniform float uAlpha, uRed; out vec4 o;
-void main(){ o = texture(uTex, vT) * uAlpha; o.rgb = mix(o.rgb, vec3(1.0, 0.25, 0.2) * o.a, uRed); }`;   // (uRed: Erase tool tint)
+uniform vec4 uEZ[8]; uniform int uEN; in vec2 vP;
+float eRed(){ if (uEN < 0) return 1.0; for (int i = 0; i < 8; i++) { if (i >= uEN) break; vec4 r = uEZ[i]; if (vP.x >= r.x && vP.x < r.z && vP.y >= r.y && vP.y < r.w) return 1.0; } return 0.0; }   // Erase tint: everywhere, or only in the parts of players who use Erase
+void main(){ o = texture(uTex, vT) * uAlpha; o.rgb = mix(o.rgb, vec3(1.0, 0.25, 0.2) * o.a, uRed * eRed()); }`;   // (uRed: Erase tool tint)
 const FS_WATER = `#version 300 es
 precision highp float;
 in vec2 vUv;
@@ -6324,6 +6363,13 @@ class Renderer {
     }
     return k / 4;
   }
+  eraseUniforms(prog) {                          // Erase tint: 0.2 red everywhere, or (split screen) only in the parts of players who use Erase
+    const gl = this.gl, E = eraseRects(), L = n => gl.getUniformLocation(prog, n);
+    gl.uniform1f(L('uRed'), E ? 0.2 : 0); if (!E) return;
+    if (E === 'all') { gl.uniform1i(L('uEN'), -1); return; }
+    const MW = world.MW, MH = world.MH, a = new Float32Array(32); E.slice(0, 8).forEach((z, i) => a.set([z.x0 / MW * 2 - 1, 1 - z.y1 / MH * 2, z.x1 / MW * 2 - 1, 1 - z.y0 / MH * 2], i * 4));
+    gl.uniform4fv(L('uEZ[0]'), a); gl.uniform1i(L('uEN'), Math.min(8, E.length));
+  }
   drawSprites(n, alpha) {
     const gl = this.gl;
     gl.useProgram(this.pSprite);
@@ -6331,7 +6377,7 @@ class Renderer {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.sVbo);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.sBuf, 0, n * 4);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
-    gl.uniform1i(this.uS.uTex, 0); gl.uniform1f(this.uS.uAlpha, alpha); gl.uniform1f(gl.getUniformLocation(this.pSprite, 'uRed'), mode === 'erase' && CFG.eraseTint ? 0.2 : 0);   // animals: red in Erase too
+    gl.uniform1i(this.uS.uTex, 0); gl.uniform1f(this.uS.uAlpha, alpha); this.eraseUniforms(this.pSprite);   // animals: red in Erase too
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLES, 0, n);
     gl.disable(gl.BLEND);
@@ -6370,7 +6416,7 @@ class Renderer {
       gl.uniform1f(this.uBd.uMode, 1);
       for (const b of world.bodies) { if (b.isBomb) continue; bind(b); quad(b, sh, sh); }
     }
-    gl.uniform1f(this.uBd.uMode, 0); gl.uniform1f(this.uBd.uRed, typeof mode !== 'undefined' && mode === 'erase' && CFG.eraseTint ? 0.2 : 0);
+    gl.uniform1f(this.uBd.uMode, 0); this.eraseUniforms(this.pBody);
     for (const b of world.bodies) {
       if (b.isBomb) continue;   // (a bomb's round body is drawn as the bomb)
       bind(b);
@@ -6416,9 +6462,11 @@ class Renderer {
   }
   gridUniforms(prog, world, on) {                  // the grid, drawn in screen pixels (always sharp, whatever the screen size)
     const gl = this.gl, L = n => gl.getUniformLocation(prog, n);
-    const show = on && world && CFG.grid && CFG.gridShow && (!CFG.gridOnlyTool || gridToolActive());
-    if (!show) { gl.uniform4f(L('uGrid'), 1, 0, 0, 0); return; }
+    const V = on ? gridView() : null;
+    if (!V) { gl.uniform4f(L('uGrid'), 1, 0, 0, 0); return; }
     const k = this.canvas.width / world.MW, g = gridStep(), f = world.frame;
+    if (V === 'all') gl.uniform1i(L('uGZN'), -1);
+    else { const a = new Float32Array(32); V.slice(0, 8).forEach((z, i) => a.set([z.x0 * k, z.y0 * k, z.x1 * k, z.y1 * k], i * 4)); gl.uniform4fv(L('uGZ[0]'), a); gl.uniform1i(L('uGZN'), Math.min(8, V.length)); }   // split screen: only in the parts of players with their grid on
     gl.uniform4f(L('uGrid'), g * k, f * k, CFG.gridOpacity, CFG.gridShow);
     gl.uniform3f(L('uGN'), Math.round((world.MW - 2 * f) / g), Math.round((world.MH - 2 * f) / g), this.canvas.height);
     gl.uniform3f(L('uGCol'), 0.11, 0.14, 0.26);
@@ -6772,6 +6820,7 @@ function drawOverlayScene(time) {
   for (const pi of world.pistons) drawPiston(pi);
   for (const c of world.cables) drawCable(c.p, c, time, c.n * 2);
   drawPorts();
+  if (drawingCables.size) { const live = new Set(); for (const st of pointers.values()) if (st && st.cable) live.add(st.cable); for (const c of [...drawingCables]) if (!live.has(c)) drawingCables.delete(c); }   // (a cable whose finger is gone - e.g. a lost touch - never stays on screen)
   for (const c of drawingCables) drawCable(c, null, time, c.length);
   for (const d of world.devs) if (d.type === 'laser' && d.pow && d.beam) {       // the laser beam
     const [x0, y0, x1, y1] = d.beam, U = world.U;
@@ -6819,7 +6868,8 @@ function drawOverlayScene(time) {
   for (const l of drawingChains) drawChainPreview(l);
   for (const c of world.cannons) drawCannon(c, time);
   for (const sh of world.shots) drawShot(sh, time);
-  if (mode === 'erase' && CFG.eraseTint) { octx.save(); octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = 'rgba(255,60,50,.2)'; octx.fillRect(0, 0, octx.canvas.width, octx.canvas.height); octx.restore(); }   // Erase tool: a light red layer on what can be erased (devices, cables, taps, cannons …)
+  { const E = eraseRects(); if (E) { octx.save(); if (E !== 'all') { octx.beginPath(); for (const z of E) octx.rect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); octx.clip(); }   // split screen: only the parts of players who use Erase
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = 'rgba(255,60,50,.2)'; octx.fillRect(0, 0, octx.canvas.width, octx.canvas.height); octx.restore(); } }   // Erase tool: a light red layer on what can be erased (devices, cables, taps, cannons …)
   if (limitFlash) {
     const F = limitFlash, age = (performance.now() - F.t) / 1000;
     if (age > 0.25) limitFlash = null;
@@ -7055,7 +7105,7 @@ function drawPump(pm, time) {
   x.strokeStyle = 'rgba(20,24,36,.16)'; x.lineWidth = 7 * U * K; x.beginPath(); x.moveTo(pm.ax, pm.ay); x.lineTo(pm.bx, pm.by); x.stroke();   // the hidden hose: just a shadow
   if (pm.pow) { x.setLineDash([3 * U, 7 * U]); x.lineDashOffset = -time * 50 * U; x.strokeStyle = 'rgba(63,169,255,.55)'; x.lineWidth = 2.5 * U * K; x.stroke(); x.setLineDash([]); }
   const pr = pumpR();                                       // intake: a round bottom, 30 px across
-  x.beginPath(); x.arc(pm.ax, pm.ay, pr, 0, 7); x.fillStyle = '#1f2430'; x.fill(); x.strokeStyle = pm.pow ? '#5be37d' : '#3fa9ff'; x.lineWidth = 2 * U * K; x.stroke();
+  x.beginPath(); x.arc(pm.ax, pm.ay, pr, 0, 7); x.fillStyle = '#1f2430'; x.fill(); x.strokeStyle = pm.pow ? '#5be37d' : '#e5484d'; x.lineWidth = 2 * U * K; x.stroke();
   x.strokeStyle = '#6c7686'; x.lineWidth = 1.2 * U * K; for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(pm.ax + k * pr * 0.4, pm.ay - pr * 0.65); x.lineTo(pm.ax + k * pr * 0.4, pm.ay + pr * 0.65); x.stroke(); }
   x.translate(pm.bx, pm.by); x.rotate(Math.atan2(uy, ux));                     // outlet nozzle
   x.fillStyle = '#8b95a5'; x.strokeStyle = '#28304a'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-6 * U * K, -4 * U * K); x.lineTo(4 * U * K, -5.5 * U * K); x.lineTo(4 * U * K, 5.5 * U * K); x.lineTo(-6 * U * K, 4 * U * K); x.closePath(); x.fill(); x.stroke();
@@ -7689,6 +7739,16 @@ function snapAllToGrid() {                            // Setup button: everythin
   for (const L of [world.pipes, world.sewers, world.mills]) for (const o of L) if (!o.att) { const q = snapG(o, 'Things'); o.x = q.x; o.y = q.y; if (o.a !== undefined && L === world.pipes) o.a = snapAng(o.a, 'Things'); n++; }
   CFG.grid = was; hint('▦ ' + n + ' things snapped to the grid', 1400);
 }
+function gridView() {                            // where the grid shows: null, 'all', or the split-screen parts of players with their grid on
+  if (!world || !CFG.gridShow) return null;
+  const TL = ['wall', 'object', 'elec', 'gate', 'pipe', 'sewer', 'mill', 'hand', 'erase'], see = (on, md) => !!on && (!CFG.gridOnlyTool || TL.includes(md));
+  const me = see(CFG.grid, mode);
+  if (!(NET.role === 'host' && NET.players.length > 1)) return me ? 'all' : null;
+  const Z = netZones(), guest = p => see(p.grid, p.sel || p.mode);
+  if (!Z) return me || NET.players.some(p => p.n && guest(p)) ? 'all' : null;   // one shared picture: shown when anybody has it on
+  if (me && !Z.some(p => p.n === 0)) return 'all';
+  const R = []; Z.forEach((p, i) => { if (p.n === 0 ? me : guest(p)) R.push(zoneRect(i, Z.length)); }); return R.length ? R : null;
+}
 function gridToolActive() { return ['wall', 'object', 'elec', 'gate', 'pipe', 'sewer', 'mill', 'hand', 'erase'].includes(mode); }
 let gridCv = null, gridBgLast = '', machGridKey = '';
 function gridBgKey() { return world && CFG.grid && CFG.gridShow && (!CFG.gridOnlyTool || gridToolActive()) ? gridStep() + ':' + CFG.gridShow + ':' + CFG.oneRes + CFG.oneResAA : ''; }
@@ -7739,6 +7799,7 @@ function freeDevSpot(x, y, self) {                     // the nearest spot where
   }
   return best || { x, y };
 }
+function mineN(L) { const me = hintSink ? hintSink.n : 0; return L.filter(o => (o.owner || 0) === me).length; }   // taps / drains of this player (20 each per player)
 function pipeAt(p) {                              // a tap under the finger: anywhere along its pipe
   const K = OBJK(), U = world.U;
   return world.pipes.find(o => { const G = pipeGeo(o), L = G.body; return distToPath([o.x, o.y, o.x - Math.cos(o.a) * L, o.y - Math.sin(o.a) * L], p) < Math.max(13 * U * K * Math.max(1, o.w || 1), G.W / 2 + 4 * U); }) || null;
@@ -8483,14 +8544,14 @@ function ptrDown0(pid, p) {
       if (hp) { st.target = hp; st.tapPipe = hp; st.movePipe = true; break; }   // anywhere on the tap: drag = move it, tap = open / close (only the handle turns it)
       const i = -1;
       if (false) {}   // a tap (no drag) opens / closes it · drag its middle = move it, drag further out = turn it
-      else if (world.pipes.length < 12) { const q0 = snapG(p, 'Things'); if (gridOn('Things')) q0.y += gridStep(); st.target = { x: q0.x, y: q0.y, a: Math.PI / 2, acc: 0, row: 0, type: liquid, w: [0.6, 1, 1.6][tool.pipeSz] }; world.pipes.push(st.target); }
+      else if (mineN(world.pipes) < 20) { const q0 = snapG(p, 'Things'); if (gridOn('Things')) q0.y += gridStep(); st.target = { owner: hintSink ? hintSink.n : 0, x: q0.x, y: q0.y, a: Math.PI / 2, acc: 0, row: 0, type: liquid, w: [0.6, 1, 1.6][tool.pipeSz] }; world.pipes.push(st.target); }
       else hint('That’s a lot of pipes! Erase one first.');
       break;
     }
     case 'sewer': {
       const i = world.sewers.findIndex(q => Math.hypot(q.x - p.x, q.y - p.y) < sewerR(q) + 10 * U);   // on a drain: pick it (drag = move, tap = open / close)
       if (i >= 0) { st.target = world.sewers[i]; st.tapSewer = world.sewers[i]; }
-      else if (world.sewers.length < 12) { const q0 = snapG(p, 'Things'); st.target = { x: q0.x, y: q0.y, sz: tool.sewer }; world.sewers.push(st.target); }
+      else if (mineN(world.sewers) < 20) { const q0 = snapG(p, 'Things'); st.target = { owner: hintSink ? hintSink.n : 0, x: q0.x, y: q0.y, sz: tool.sewer }; world.sewers.push(st.target); }
       else hint('That’s a lot of drains! Erase one first.');
       break;
     }
@@ -8523,7 +8584,7 @@ function ptrDown0(pid, p) {
       if (gridOn('Walls')) { st.gpOff = tool.wall === 3 && tool.wallMode !== 'tube' ? 0 : wallOffI(tool.wall, tool.wallMode === 'tube'); p = snapGo(p, 'Walls', st.gpOff); st.start = st.last = p; st.gridPaint = 'Walls'; }   // grid: walls are painted from grid point to grid point (also the lasso, the first hold, a dot)
       if (tool.wall === 3 && tool.wallMode !== 'tube') { st.lasso = [p.x, p.y]; st.fillMode = tool.wallMode; drawingLasso.add(st.lasso); break; }
       const rad = wallRad(tool.wall) * (tool.wallMode.startsWith('to') ? 1.6 : 1);
-      if (tool.wallMode === 'tube') { const tw = su(10), ro = su([30, 45, 60][Math.min(2, tool.wall)]) / 2; st.pendWall = { mode: 'tube', rN: (ro - tw) / world.MW, tw: tw / world.MW }; break; }   // (grid pipes: 30 / 45 / 60 px outside, 10 px walls)   // (pipes: start once the finger moves)
+      if (tool.wallMode === 'tube') { const tw = su(CFG.tubeWall), ro = su([30, 45, 60][Math.min(2, tool.wall)]) / 2; st.pendWall = { mode: 'tube', rN: (ro - tw) / world.MW, tw: tw / world.MW }; break; }   // (grid pipes: 30 / 45 / 60 px outside, 10 px walls)   // (pipes: start once the finger moves)
       st.er = { rN: rad / world.MW, decided: false, line: null, wall: true, undo: new Map() };   // drawn right on the touch · held first = a straight line
       st.er.stroke = { mode: tool.wallMode, rN: st.er.rN, pts: [p.x / world.MW, p.y / world.MH] }; userStrokes.push(st.er.stroke);
       wallSegment({ stroke: st.er.stroke, undo: st.er.undo }, p, p);
@@ -9081,13 +9142,14 @@ $('clrYes').addEventListener('click', () => {
 function applyClear(w) {
   const W = world; if (!W) return; moveSel = null;
   for (const id of [...pointers.keys()]) ptrEnd(id);
+  if (w.power) drawingCables.clear();
   if (w.liquid) W.clearLiquids();
   if (w.fire) { W.burn.fill(0); W.heat.fill(0); W.fireSrc.fill(0); W.oilHeat.fill(0); for (let i = 0; i < W.N; i++) if (W.pt[i] === 1 && W.pl[i] > 0) W.pl[i] = 0; }
   if (w.animals) W.creatures.length = 0;
   if (w.vehicles) { W.cannons.length = 0; W.shots.length = 0; }
   if (w.bombs) { W.bombs.length = 0; W.ropes.length = 0; }
   if (w.objects) { W.bodies.length = 0; for (const ch of W.chains) ch.hook = ch.hook.map(h => h && h.t === 'body' ? null : h); }
-  if (w.power) { W.devs = []; W.cables = []; W.belts = []; W.pistons = []; W.pumps = []; }
+  if (w.power) { W.devs = []; W.cables = []; if (!w.keepBelts) W.belts = []; W.pistons = []; W.pumps = []; }   // (keepBelts: a player's Clear when only the host builds belts)
   if (w.gates) { W.gates = []; W.chains = []; }
   if (w.taps) { W.pipes = []; W.sewers = []; W.mills = []; W.winds = []; }
   const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
@@ -9575,7 +9637,7 @@ function fmt(v, step) { return step < 1 ? (+v).toFixed(step < 0.1 ? 2 : 1) : Str
 // speed / quality presets: they only change the heavy knobs (see the timing analysis: pressure & drop separation dominate)
 const QUALITY = [
   { name: '⚡ Fast', note: 'Smooth on older iPads · slightly squishier water, coarser flames',
-    v: { pressureIters: 14, separateIters: 1, cell: 6, fireRes: 3, denScale: 0.75, physSub: 5 } },
+    v: { pressureIters: 14, separateIters: 1, cell: 5, fireRes: 3, denScale: 0.75, physSub: 5 } },
   { name: '⚖️ Balanced', note: 'Default · good for most iPads',
     v: { pressureIters: 20, separateIters: 1, cell: 5, fireRes: 2, denScale: 1, physSub: 8 } },
   { name: '✨ Best', note: 'Firmest water, finest flames · for new iPads (M-chip / Pro)',
@@ -9807,7 +9869,8 @@ function frame(t) {
   const t0 = performance.now();
   cannonHolds(); strokeHolds();
   while (acc >= base && ticks < 2) {
-    { const DG = new Set(); for (const st of pointers.values()) { if (st.devDrag) DG.add(st.devDrag); if (st.lineDrag) DG.add(st.lineDrag.o); if (st.moveObj && st.moveObj.o) DG.add(st.moveObj.o); if (st.target) DG.add(st.target); if (st.selDrag && moveSel) for (const it of moveSel.items || []) DG.add(it[1] || it.o || it); } world.dragDevs = DG; }   // whatever is being moved (device, piston, belt, tap, drain…): its cables get tidied up, other cables stay as they are   // the device being moved: cables don't step around it
+    { const DG = new Set(); for (const st of pointers.values()) { const add = o => { if (!o || typeof o !== 'object') return; const m = st._mv || (st._mv = new Map()), x = o.x ?? o.ax ?? 0, y = o.y ?? o.ay ?? 0; let r = m.get(o); if (!r) m.set(o, r = { x, y, on: false }); if (!r.on && Math.hypot(x - r.x, y - r.y) > 0.5) r.on = true; if (r.on) DG.add(o); };   // only once it has really moved: a tap or a hold leaves its cables alone
+      if (st.devDrag) add(st.devDrag); if (st.lineDrag) add(st.lineDrag.o); if (st.moveObj && st.moveObj.o) add(st.moveObj.o); if (st.target) add(st.target); if (st.selDrag && moveSel) for (const it of moveSel.items || []) add(it[1] || it.o || it); } world.dragDevs = DG; }   // whatever is being moved (device, piston, belt, tap, drain…): its cables get tidied up, other cables stay as they are   // the device being moved: cables don't step around it
     if (!simPaused) for (let k = 0; k < sub; k++) world.step(sdt, grav.x, grav.y);
     else if (pointers.size || (freezeLinger = Math.max(0, freezeLinger - base)) > 0) { if (pointers.size) freezeLinger = 0.6; world.freezeStep(base); }   // paused = frozen: nothing moves by itself, but what you move pushes the water   // (paused: the picture stays still, you can still build)
     sfxAlarm(!!world.alarmOn && !!CFG.sound);
@@ -9951,7 +10014,8 @@ function netHostRecv(conn, m) {
   if (!pl) return;
   pl.seen = performance.now();
   switch (m.t) {
-    case 'd': netRemoteDown(pl, m); break;
+    case 'd': pl.grid = !!m.g; netRemoteDown(pl, m); pl.sel = pl.mode; break;
+    case 'hb': case 'tm': if (NET_MODES.has(m.m)) pl.sel = m.m; if (m.g !== undefined) pl.grid = !!m.g; break;   // (also: their own grid on / off)   // the tool a friend has chosen (for the Erase tint in their part)
     case 'M': {                                    // batched moves: [i, x, y, ts, i, x, y, ts, ...]
       const a = Array.isArray(m.a) ? m.a : [];
       for (let k = 0; k + 3 < a.length; k += 4) netRemoteMove(pl, a[k] | 0, +a[k + 1], +a[k + 2], +a[k + 3]);
@@ -9959,7 +10023,7 @@ function netHostRecv(conn, m) {
     }
     case 'u': netRemoteUp(pl, m.i | 0); break;
     case 'clear':
-      if (NET.allowClear && !NET.paused && world) { const w = {}; for (const [k] of CLEAR_KINDS) w[k] = !!(m.w ? m.w[k] : k === 'liquid'); applyClear(w); hint(pl.name + ' cleaned up 🧹', 1400); }
+      if (NET.allowClear && !NET.paused && world) { const w = {}; for (const [k] of CLEAR_KINDS) w[k] = !!(m.w ? m.w[k] : k === 'liquid'); if (NET.hostWalls) { w.walls = false; w.gates = false; w.keepBelts = true; } applyClear(w); hint(pl.name + ' cleaned up 🧹', 1400); }
       else netHintTo(pl, 'The host turned Clear off');
       break;
   }
@@ -9987,6 +10051,13 @@ function netAnnounceZones(toggled) {
   const Z = netZones();
   if (!Z) { if (toggled && NET.role === 'host') { const m = NET.split ? 'Split screen starts when a friend joins' : 'Split screen off – the whole picture is for everybody'; hint(m, 2200); for (const p of NET.players) if (p.n) netHintTo(p, m); } return; }
   Z.forEach((p, i) => { const m = '✂️ Split screen: your part is the ' + zonePartName(i, Z.length) + ' one'; if (p.n) netHintTo(p, m); else hint(m, 2400); });
+}
+function eraseRects() {                         // where the Erase tint shows: null (nowhere), 'all', or the split-screen parts of players with Erase chosen
+  if (!CFG.eraseTint || !world) return null;
+  const sel = p => p.n === 0 ? mode : (p.sel || p.mode), Z = netZones();
+  if (!Z) return mode === 'erase' || (NET.role === 'host' && NET.players.some(p => p.n && sel(p) === 'erase')) ? 'all' : null;
+  if (mode === 'erase' && !Z.some(p => p.n === 0)) return 'all';   // (host everywhere: the host's Erase works on the whole picture)
+  const R = []; Z.forEach((p, i) => { if (sel(p) === 'erase') R.push(zoneRect(i, Z.length)); }); return R.length ? R : null;
 }
 function inZone(z, p) { return p.x >= z.x0 && p.x < z.x1 && p.y >= z.y0 && p.y < z.y1; }
 function clampZone(z, p) { return { ...p, x: clamp(p.x, z.x0 + 0.5, z.x1 - 0.5), y: clamp(p.y, z.y0 + 0.5, z.y1 - 0.5) }; }
@@ -10042,10 +10113,10 @@ function netSanTool(tl) {
   return out;
 }
 function asPlayer(pl, fn) {
-  const m0 = mode, l0 = liquid, t0 = Object.assign({}, tool);
-  mode = pl.mode; liquid = pl.liquid; Object.assign(tool, pl.tool); hintSink = pl;
+  const m0 = mode, l0 = liquid, t0 = Object.assign({}, tool), g0 = CFG.grid;
+  mode = pl.mode; liquid = pl.liquid; Object.assign(tool, pl.tool); hintSink = pl; CFG.grid = pl.grid ? 1 : 0;   // a friend snaps to the grid only with their own grid on
   try { fn(); } catch (e) { console.warn(e); }
-  finally { mode = m0; liquid = l0; Object.assign(tool, t0); hintSink = null; }
+  finally { mode = m0; liquid = l0; Object.assign(tool, t0); hintSink = null; CFG.grid = g0; }
 }
 const netKey = (pl, i) => 'r' + pl.n + '_' + i;
 const netPos = (x, y, ts) => ({ x: clamp(x, 0, 1) * world.MW, y: clamp(y, 0, 1) * world.MH, t: ts });
@@ -10176,7 +10247,7 @@ function netSetQuality(q) {
   netUI();
 }
 // the host's settings are everybody's settings (the picture is simulated on the host anyway)
-const NET_LOCAL_CFG = ['showStats', 'dprCap'];
+const NET_LOCAL_CFG = ['showStats', 'dprCap', 'grid'];   // (grid: each player turns it on / off for themselves)
 function netCfgPayload() { const o = {}; for (const k in DEFAULTS) if (!NET_LOCAL_CFG.includes(k)) o[k] = CFG[k]; return o; }
 function netSendCfg() { const v = netCfgPayload(); for (const c of NET.conns.values()) if (c.open) c.send({ t: 'cfg', v }); }
 function netApplyHostCfg(v) {
@@ -10194,6 +10265,7 @@ function netJoin(code, attempt = 0) {
   if (netNoPeer()) return;
   code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '');
   if (code.length !== 3) { netErr('Enter the 3-letter code shown on the other iPad.'); return; }
+  try { localStorage.setItem('paperSplash.joinCode', code); } catch (_) {}   // remembered: filled in next time
   if (NET.peer) { try { NET.peer.destroy(); } catch (_) {} NET.peer = null; }
   NET.role = 'joining'; netErr('Joining ' + code + '…' + (attempt ? ' (try ' + (attempt + 1) + ')' : ''));
   clearTimeout(NET.joinTimer);
@@ -10271,7 +10343,7 @@ function guestPointer(e, kind) {
   if (kind === 'd') {
     if (NET.perm.paused) { hint('The host paused drawing ✋ Just watch for now'); return; }
     NET.gptr.set(e.pointerId, { i, x, y });
-    c.send({ t: 'd', i, x, y, ts, m: mode, l: liquid, tl: tool });
+    c.send({ t: 'd', i, x, y, ts, m: mode, l: liquid, tl: tool, g: CFG.grid ? 1 : 0 });
   } else if (kind === 'm') {
     const g = NET.gptr.get(e.pointerId); if (!g) return;
     g.x = x; g.y = y; NET.gmoves.push(i, x, y, ts);
@@ -10308,9 +10380,12 @@ function guestFrame(t) {
 /* ---------------- shared ---------------- */
 function netUid() { let u = ''; try { u = localStorage.getItem('paperSplash.uid') || ''; if (!u) { u = Math.random().toString(36).slice(2, 12); localStorage.setItem('paperSplash.uid', u); } } catch (_) { u = NET.uidMem = NET.uidMem || Math.random().toString(36).slice(2, 12); } return u; }
 setInterval(() => {                                 // heartbeat: friends say hello every 2 s; the host lets go of silent ones
-  if (NET.role === 'guest' && NET.hostConn && NET.hostConn.open) { try { NET.hostConn.send({ t: 'hb' }); } catch (_) {} }
+  if (NET.role === 'guest' && NET.hostConn && NET.hostConn.open) { try { NET.hostConn.send({ t: 'hb', m: mode, g: CFG.grid ? 1 : 0 }); } catch (_) {} }
   if (NET.role === 'host') { const now = performance.now(); for (const p of [...NET.players]) if (p.n && p.seen && now - p.seen > 60000) { netDrop(p.id); try { p.conn && p.conn.close(); } catch (_) {} } }
 }, 2000);
+setInterval(() => {                                 // a friend's chosen tool goes to the host at once (Erase tint in their part)
+  if (NET.role === 'guest' && NET.hostConn && NET.hostConn.open && (NET.sentMode !== mode || NET.sentGrid !== CFG.grid)) { NET.sentMode = mode; NET.sentGrid = CFG.grid; try { NET.hostConn.send({ t: 'tm', m: mode, g: CFG.grid ? 1 : 0 }); } catch (_) {} }
+}, 250);
 function netLeave() {
   const p = NET.peer, wasHost = NET.role === 'host';
   clearTimeout(NET.joinTimer);
@@ -10350,7 +10425,7 @@ function netUI() {
     (p.n === 0 ? '<span class="tag">HOST</span>' : '') + (host ? '' : (p.n === NET.myN ? '<span class="tag">YOU</span>' : '')) +
     (host && p.n !== 0 ? `<button class="kick" data-n="${p.n}" aria-label="Remove ${netEsc(p.name)}">✕</button>` : '') + '</li>').join('');
   $('netList').querySelectorAll('.kick').forEach(b => b.onclick = () => netKick(+b.dataset.n));
-  $('netHostCtl').classList.toggle('hidden', !host);
+  $('netHostCtl').classList.toggle('hidden', !host); $('netHostAllRow').classList.toggle('dis', !NET.split);
   $('netLeave').textContent = host ? 'Stop sharing' : 'Leave';
   if (host) {
     const qs = $('netQ'); qs.innerHTML = '';
@@ -10359,11 +10434,11 @@ function netUI() {
     $('netQNote').textContent = `${Q.res}px · ${Q.fps} fps · up to ${(Q.kbps / 1000).toFixed(1)} Mbit/s per friend. ${Q.note}`;
     const ms = $('netMax'); ms.innerHTML = '';
     for (let n = 2; n <= 8; n++) { const b = document.createElement('button'); b.textContent = n; b.classList.toggle('on', n === NET.max);
-      b.onclick = () => { NET.max = n; netSavePrefs(); netBroadcastPlayers(); }; ms.appendChild(b); }
+      b.onclick = () => { NET.max = n; netSavePrefs(); netBroadcastPlayers(); netUI(); }; ms.appendChild(b); }
     $('netAllowClear').checked = NET.allowClear; $('netPause').checked = NET.paused; $('netSplit').checked = NET.split; $('netHostAll').checked = !!NET.hostAll; $('netHostWalls').checked = !!NET.hostWalls; $('netTopHalf').checked = !!NET.topHalf; $('netHostSound').checked = !!NET.hostSoundOnly;
   }
 }
-function netOpen() { $('netName').value = NET.name; netUI(); $('netScr').classList.remove('hidden'); }
+function netOpen() { $('netName').value = NET.name; if (!$('netCode').value) { let c = ''; try { c = localStorage.getItem('paperSplash.joinCode') || ''; } catch (_) {} if (/^[A-Z]{3}$/.test(c)) $('netCode').value = c; } netUI(); $('netScr').classList.remove('hidden'); }
 $('bNet').addEventListener('click', netOpen);
 $('netClose').addEventListener('click', () => $('netScr').classList.add('hidden'));
 $('netName').addEventListener('change', () => { NET.name = netClean($('netName').value); netSavePrefs(); });
@@ -10380,7 +10455,7 @@ $('netSplit').addEventListener('change', e => {
   NET.split = e.target.checked;
   for (const id of [...pointers.keys()]) ptrEnd(id);     // finish strokes that may now cross a border
   for (const pl of NET.players) if (pl.n) for (const i of [...pl.ptrs.keys()]) netRemoteUp(pl, i);
-  netAnnounceZones(true);
+  netAnnounceZones(true); netUI();
 });
 $('netPause').addEventListener('change', e => {
   NET.paused = e.target.checked; netSendPerm(); netUI();
