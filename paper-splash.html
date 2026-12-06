@@ -326,7 +326,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v39.2</div>
+  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v39.3</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -357,14 +357,14 @@
           <div class="ncard"><div class="ncardH">👥 Players</div>
             <div class="nset"><div class="nswT">Max players<small>you included</small></div><div class="nseg" id="netMax"></div></div>
             <label class="nsw"><span class="nswT">✋ Pause players<small>They can only watch</small></span><input type="checkbox" id="netPause"><i></i></label>
-            <label class="nsw"><span class="nswT">🧹 Players can use Clear<small>You (host) can always clear</small></span><input type="checkbox" id="netAllowClear"><i></i></label>
+            <label class="nsw"><span class="nswT">🧹 Players can use Clear<small>Everybody, you too – with split screen each player clears only their own part</small></span><input type="checkbox" id="netAllowClear"><i></i></label>
           </div>
           <div class="ncard"><div class="ncardH">✂️ Screen</div>
             <label class="nsw"><span class="nswT">Split screen<small>Everybody plays in their own part</small></span><input type="checkbox" id="netSplit"><i></i></label>
             <label class="nsw" id="netHostAllRow"><span class="nswT">👑 I can play everywhere<small>With split screen: the players share the parts, you play in all of them</small></span><input type="checkbox" id="netHostAll"><i></i></label>
           </div>
           <div class="ncard"><div class="ncardH">🧱 Building</div>
-            <label class="nsw"><span class="nswT">Only I build walls, gates & belts<small>Players can't draw or erase them – their Clear leaves them too</small></span><input type="checkbox" id="netHostWalls"><i></i></label>
+            <label class="nsw"><span class="nswT">Only I can draw walls, gates & belts – and Clear<small>Players can't draw or erase them, and their Clear leaves them. You can Clear even with “Players can use Clear” off</small></span><input type="checkbox" id="netHostWalls"><i></i></label>
             <label class="nsw"><span class="nswT">⬆️ Top half stays free<small>No walls or gates up there (nor moving gates) – you can, with “I can play everywhere”</small></span><input type="checkbox" id="netTopHalf"><i></i></label>
           </div>
           <div class="ncard"><div class="ncardH">📺 Picture & sound</div>
@@ -9137,11 +9137,13 @@ $('clrYes').addEventListener('click', () => {
   $('clrScr').classList.add('hidden');
   const what = {}; for (const [k] of CLEAR_KINDS) what[k] = !!(clearSel.all || clearSel[k]);
   if (NET.role === 'guest') { if (NET.hostConn && NET.hostConn.open) NET.hostConn.send({ t: 'clear', w: what }); return; }
-  applyClear(what);
+  if (!clearAllowed()) return;
+  applyClear(what, NET.role === 'host' ? zoneFor(0) : null);   // split screen: the host clears only its own part (everywhere with “I can play everywhere”)
 });
-function applyClear(w) {
+function applyClear(w, z) {
   const W = world; if (!W) return; moveSel = null;
   for (const id of [...pointers.keys()]) ptrEnd(id);
+  if (z) { clearPart(w, z); return; }   // split screen: only this player's part
   if (w.power) drawingCables.clear();
   if (w.liquid) W.clearLiquids();
   if (w.fire) { W.burn.fill(0); W.heat.fill(0); W.fireSrc.fill(0); W.oilHeat.fill(0); for (let i = 0; i < W.N; i++) if (W.pt[i] === 1 && W.pl[i] > 0) W.pl[i] = 0; }
@@ -9163,8 +9165,35 @@ function applyClear(w) {
     rebuildWorld(curCap, curMask, 'all');
   }
 }
+function clearPart(w, z) {                      // Clear in one rectangle (a player's part of a split screen)
+  const W = world, I = (x, y) => x >= z.x0 && x < z.x1 && y >= z.y0 && y < z.y1, IO = o => I(o.x ?? o.ax, o.y ?? o.ay);
+  const keep = (L, f) => { for (let k = L.length - 1; k >= 0; k--) if (f(L[k])) L.splice(k, 1); };
+  if (w.power) drawingCables.clear();
+  if (w.liquid) for (let i = W.N - 1; i >= 0; i--) if (I(W.px[i], W.py[i])) W.removeAt(i);
+  if (w.fire) { const h = W.h; for (let cy = 0; cy < W.NY; cy++) for (let cx = 0; cx < W.NX; cx++) if (I((cx + 0.5) * h, (cy + 0.5) * h)) { const c = cy * W.NX + cx; W.burn[c] = 0; W.heat[c] = 0; W.fireSrc[c] = 0; W.oilHeat[c] = 0; }
+    for (let i = 0; i < W.N; i++) if (W.pt[i] === 1 && W.pl[i] > 0 && I(W.px[i], W.py[i])) W.pl[i] = 0; }
+  if (w.animals) keep(W.creatures, IO);
+  if (w.vehicles) { keep(W.cannons, IO); keep(W.shots, IO); }
+  if (w.bombs) { keep(W.bombs, IO); keep(W.ropes, r => I(r.pts[0], r.pts[1])); }
+  if (w.objects) { keep(W.bodies, b => !b.isBomb && IO(b)); for (const ch of W.chains) ch.hook = ch.hook.map(hk => hk && hk.t === 'body' && !W.bodies.includes(hk.o) ? null : hk); }
+  if (w.power) { for (const d of W.devs.filter(IO)) W.removeDev(d);
+    const gone = L => { for (const o of L.filter(o => I((o.ax + (o.bx ?? o.ax)) / 2, (o.ay + (o.by ?? o.ay)) / 2))) { if (o.pix) W.unstampSegs(o); L.splice(L.indexOf(o), 1); } };
+    if (!w.keepBelts) gone(W.belts); gone(W.pistons); keep(W.pumps, o => I(o.ax, o.ay)); }
+  if (w.gates) { for (const g of W.gates.filter(g => g.pix && g.pix.length && I(g.pix[0] % W.MW, (g.pix[0] / W.MW) | 0))) W.removeGate(g); keep(W.chains, ch => I(ch.p[0], ch.p[1])); }
+  if (w.taps) { keep(W.pipes, IO); keep(W.sewers, IO); keep(W.mills, IO); keep(W.winds, o => o.pts && I(o.pts[0], o.pts[1])); }
+  const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
+  for (const c of W.cables) c.hook = c.hook.map(h => h && h.t === 'port' && !W[LST[h.kind]].includes(h.o) ? null : h);
+  if (w.power) keep(W.cables, c => !c.hook[0] && !c.hook[1] && I(c.p[0], c.p[1]));   // loose cables in the part go too
+  if (w.walls) { const st = { mode: 'fillPoly', fm: 'erase', pts: [z.x0, z.y0, z.x1, z.y0, z.x1, z.y1, z.x0, z.y1].map((v, i) => v / (i & 1 ? W.MH : W.MW)) }; userStrokes.push(st); applyStrokeAll(W, W.MW, W.MH, st, W.frame); }
+  W.refreshWalls([0, 0, W.MW, W.MH]); renderBG(0, 0, W.MW, W.MH);
+}
+function clearAllowed() {                       // host: Clear works when players may clear, or when only the host builds (and clears)
+  if (NET.role === 'guest') return NET.perm.clear;
+  if (NET.role === 'host' && NET.players.length > 1) return NET.allowClear || NET.hostWalls;
+  return true;
+}
 $('bClear').addEventListener('click', () => {
-  if (NET.role === 'guest' && !NET.perm.clear) { hint('The host turned Clear off'); return; }
+  if (!clearAllowed()) { hint(NET.role === 'guest' ? 'The host turned Clear off' : 'Clear is off (Play together: Players can use Clear)'); return; }
   openClear();
 });
 
@@ -10023,7 +10052,7 @@ function netHostRecv(conn, m) {
     }
     case 'u': netRemoteUp(pl, m.i | 0); break;
     case 'clear':
-      if (NET.allowClear && !NET.paused && world) { const w = {}; for (const [k] of CLEAR_KINDS) w[k] = !!(m.w ? m.w[k] : k === 'liquid'); if (NET.hostWalls) { w.walls = false; w.gates = false; w.keepBelts = true; } applyClear(w); hint(pl.name + ' cleaned up 🧹', 1400); }
+      if (NET.allowClear && !NET.paused && world) { const w = {}; for (const [k] of CLEAR_KINDS) w[k] = !!(m.w ? m.w[k] : k === 'liquid'); if (NET.hostWalls) { w.walls = false; w.gates = false; w.keepBelts = true; } applyClear(w, zoneFor(pl.n)); hint(pl.name + ' cleaned up' + (zoneFor(pl.n) ? ' their part' : '') + ' 🧹', 1400); }
       else netHintTo(pl, 'The host turned Clear off');
       break;
   }
