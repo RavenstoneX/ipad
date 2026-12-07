@@ -326,7 +326,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v40.1</div>
+  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v40.4</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -482,7 +482,7 @@ const DEFAULTS = {
   lavaStone: 0, sandStone: 0, sound: 1, fuseTime: 3, bombRadius: 42, fireBombGlobs: 13, cannonSpread: 4, cannonLife: 100, cannonSpeed: 650, cannonMax: 3,
   sandLiquid: 1, autoRestart: 1,
   dbgLiquid: 1, dbgSand: 1, dbgLavaAcid: 1, dbgSprites: 1, dbgOverlay: 1,
-  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, frzD: 510, fxMaxSteps: 1, fxDrawBox: 1, fireBox: 1, fireHz: 30, fxTurbQ: 1, fxFineWalls: 0, floatSleep: 1, physSubCalm: 4, tubeWall: 10, coldSlow: 5, laserVehT: 10, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
+  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, frzD: 510, fxHotGlow: 0.3, fxMaxSteps: 1, fxDrawBox: 1, fireBox: 1, fireHz: 30, fxTurbQ: 1, fxFineWalls: 0, floatSleep: 1, physSubCalm: 4, tubeWall: 10, coldSlow: 5, laserVehT: 10, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
   dprCap: 1, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1, wallAA: 1, fxWaterAir: 1, lavaBoil: 2.5, rWaterLava11: 1, fxHandAir: 1, steamRise: 1, smokeRise: 0, wallGap: 0.2, bombPhys: 1, waterBehind: 1, shipBlast: 0.05, cabMidS: 0.25, cabMidT: 0.6, cabEndS: 0.25, cabEndT: 0.6, cabDevS: 0, cabDevT: 0, cabSettleD: 0.9, cabSettleT: 2, mpWalls: 1, mpBelts: 0, pistonSpeed: 85, grid: 0, gridSize: 0, gridShow: 1, gridOnlyTool: 1, gridWalls: 1, gridObj: 1, gridPower: 1, gridMach: 1, gridThings: 1, gridMove: 1, gridAngle: 3, gridOpacity: 0.3, beltLen: 1, eraseTint: 1, pzShow: 0, pzDev: 1.3, pzSock: 1.2, pzCable: 2.4, wallsFront: 1, lavaBehind: 0, fireBehind: 0, embersBehind: 0, fireBehindWalls: 0, objWater: 0.4, acidVehicle: 0.25, shootInterval: 3, shipFloat: 2, steamPuffs: 1, waterHeavy: 1, oilHeavy: 1, foamHeavy: 1, slimeHeavy: 1, fireEase: 1, wallsBurnThrough: 0, objsBurnThrough: 0, fxSteamLife: 2, fxEddyDetail: 0.5, fxUpdraft: 0.35, fxUpdTex: 0.5, fxUpdOff: 0, fxUpdShift: 0.5, fxSpots: 0.5, fxRegion: 1, fxRegionPad: 1, fxNoDown: 0.5, fxIgnite: 1.5, fxFlickSize: 0.5, fxFlickStretch: 0.5, fxSrcSize: 0.35, liqFlat: 0.5, fxHardEdge: 0, oneRes: 1, oneResAA: 0, oneResAll: 0, waterRelief: 0.6, toonAll: 0, fxWindTool: 0.65, fxTime: 0.65,
   physSub: 8, physHz: 15, physPush: 100, physFriction: 1, physBounce: 1, physSleep: 1, physSleepTime: 0.5, physShowSleep: 0, autoRemove: 1,
 };
@@ -643,6 +643,7 @@ const SETTINGS = [
   { k: 'fxDrawBox', sp: 'on = faster (GPU)', l: 'Draw flames only in the box around the fire (not the whole screen)', toggle: 1 },
   { k: 'fireBox', sp: 'on = faster (CPU)', l: 'Heat grid: work only around hot & burning places', toggle: 1 },
   { k: 'fireHz', sp: 'lower = faster (CPU)', l: 'Heat grid updates per second (burning, spreading, heat)', min: 10, max: 60, step: 5 },
+  { k: 'fxHotGlow', sp: 'lower = calmer big fires', l: 'Hot air above big fires glows as flames (1 = like before: big fires turn into walls of flame)', min: 0, max: 1, step: 0.05 },
   { k: 'fxTurbQ', sp: 'lower = faster (GPU)', l: 'Flame turbulence noise', min: 0, max: 2, step: 1, names: ['Off', 'Cheap (1 layer)', 'Full (3 layers)'] },
   { k: 'fxFineWalls', sp: 'on = slower (GPU)', l: 'Flames start at the exact wood edge (full resolution) – off: the 5-px grid', toggle: 1 },
   { k: 'fxPress', sp: 'fewer = faster (GPU – about 5 % of the flame work each)', l: 'Air pressure rounds (fewer = slightly less accurate swirls)', min: 2, max: 30, step: 1 },
@@ -906,10 +907,12 @@ function edt1d(f, n, d, v, z) {
   }
 }
 // squared distance to the nearest pixel where mask[i] === val
-function edtSq(W, H, mask, val) {
-  const out = new Float32Array(W * H);
+let EDT_S = null;                                   // reused scratch rows (no new arrays for every small wall update)
+function edtSq(W, H, mask, val, outBuf) {
+  const out = outBuf && outBuf.length >= W * H ? outBuf : new Float32Array(W * H);
   const n = Math.max(W, H);
-  const f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
+  if (!EDT_S || EDT_S.n < n) EDT_S = { n, f: new Float64Array(n), d: new Float64Array(n), v: new Int32Array(n), z: new Float64Array(n + 1) };
+  const { f, d, v, z } = EDT_S;
   for (let x = 0; x < W; x++) {
     for (let y = 0; y < H; y++) f[y] = mask[y * W + x] === val ? 0 : EDT_INF;
     edt1d(f, H, d, v, z);
@@ -924,18 +927,20 @@ function edtSq(W, H, mask, val) {
   return out;
 }
 // (re)compute clamped signed distance in a region: >0 free, <0 inside wall
+let SDF_S = null;
 function sdfRegion(sdf, wall, MW, MH, x0, y0, x1, y1) {
   const C = SDF_CLAMP;
   x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(MW, x1); y1 = Math.min(MH, y1);
   if (x1 <= x0 || y1 <= y0) return;
   const rx0 = Math.max(0, x0 - C), ry0 = Math.max(0, y0 - C), rx1 = Math.min(MW, x1 + C), ry1 = Math.min(MH, y1 + C);
   const RW = rx1 - rx0, RH = ry1 - ry0;
-  const sub = new Uint8Array(RW * RH);
+  const A = RW * RH; if (!SDF_S || SDF_S.sub.length < A) SDF_S = { sub: new Uint8Array(A * 2), o1: new Float32Array(A * 2), o2: new Float32Array(A * 2) };   // (reused)
+  const sub = SDF_S.sub;
   for (let y = ry0; y < ry1; y++) {
     const so = (y - ry0) * RW - rx0, wo = y * MW;
     for (let x = rx0; x < rx1; x++) sub[so + x] = wall[wo + x];
   }
-  const dOut = edtSq(RW, RH, sub, 1), dIn = edtSq(RW, RH, sub, 0);
+  const dOut = edtSq(RW, RH, sub, 1, SDF_S.o1), dIn = edtSq(RW, RH, sub, 0, SDF_S.o2);
   for (let y = y0; y < y1; y++) {
     const so = (y - ry0) * RW - rx0, wo = y * MW;
     for (let x = x0; x < x1; x++) {
@@ -1792,7 +1797,7 @@ class World {
     this.onBurn = null; this.onBg = null; this.onDropBox = null; this.onDots = null; this.onHole = null; this.hollow = this.hollow || null;
     // every field the world ever gets is created here (bodies: see createBody), never later: Safari gives up its fast property lookups for good on a big object that gets a new field
     // after it was first used (all water loops ran ~4x slower after the first crate, even after deleting it). Keep this list complete - no 'delete' on the world either.
-    this._cl = undefined; this._cp = undefined; this._ctN = undefined; this._ctOut = undefined; this._ctPool = undefined; this._gh = undefined; this._gi = undefined; this._gn = undefined; this._mpT = undefined; this._mps = undefined; this._pendCables = undefined; this._pfb = undefined; this._pr = undefined; this._pxs = undefined; this._wlv = undefined; this._wsPool = undefined; this.anyCold = undefined; this.bodyCell = undefined; this.bodyIds = undefined; this.bodyList = undefined; this.bodyTick = undefined; this.bornN = undefined; this.dragDevs = undefined; this.flameOn = undefined; this.freezing = undefined; this.hashStep = undefined; this.lavaDebt = undefined; this.nBodies0 = undefined; this.newBomb = undefined; this.newPiece = undefined; this.prof = undefined; this.stepN = undefined; this.warm = undefined; this.windVer = undefined; this.fireBoxC = null;
+    this._cl = undefined; this._cp = undefined; this._ctN = undefined; this._ctOut = undefined; this._ctPool = undefined; this._gh = undefined; this._gi = undefined; this._gn = undefined; this._mpT = undefined; this._mps = undefined; this._pendCables = undefined; this._pfb = undefined; this._pr = undefined; this._pxs = undefined; this._wlv = undefined; this._wsPool = undefined; this.anyCold = undefined; this.bodyCell = undefined; this.bodyIds = undefined; this.bodyList = undefined; this.bodyTick = undefined; this.bornN = undefined; this.dragDevs = undefined; this.flameOn = undefined; this.freezing = undefined; this.hashStep = undefined; this.lavaDebt = undefined; this.nBodies0 = undefined; this.newBomb = undefined; this.newPiece = undefined; this.prof = undefined; this.stepN = undefined; this.warm = undefined; this.windVer = undefined; this.fireBoxC = null; this.burnBoxes = []; this.burnFlushT = 0; this.heatPoke = true; this.loopBox = null; this.fireScanN = 0; this.smScanN = 0; this.smAny = true; this.smWas = true; this.fireProf = { emb: 0, grid: 0, obj: 0, away: 0, box: 0, n: 0 };
   }
 
   /* ---- walls ---- */
@@ -1823,10 +1828,19 @@ class World {
       fixV[c] = (cy === 0 || solid[c] || solid[c - NX]) ? 1 : 0;
     }
   }
-  burnAt(x, y, rad, mode = 'burn') {           // 'burn': wood · 'smash': wood & coal (blasts)
+  burnAt(x, y, rad, mode = 'burn', defer) {    // 'burn': wood · 'smash': wood & coal (blasts) · defer: the wall update is done later for many at once (flushBurns)
     const box = applyStroke(this, this.MW, this.MH, x, y, x, y, rad, mode, this.frame);
-    this.refreshWalls(box, true);                // burning only removes wood: no drop can get buried (skips a pass over all drops)
+    if (defer) this.burnBoxes.push(box); else this.refreshWalls(box, true);   // burning only removes wood: no drop can get buried (skips a pass over all drops)
     if (this.onBurn) this.onBurn(x, y, rad, box, mode);
+  }
+  flushBurns() {                                   // burnt-away wood of one fire step: boxes close together are merged, each wall area updated once
+    const B = this.burnBoxes; if (!B.length) return;
+    const C = SDF_CLAMP, out = [];
+    for (const b of B) { let m = b, again = true;
+      while (again) { again = false; for (let i = out.length - 1; i >= 0; i--) { const o = out[i]; if (m[0] - C <= o[2] && o[0] - C <= m[2] && m[1] - C <= o[3] && o[1] - C <= m[3]) { m = [Math.min(m[0], o[0]), Math.min(m[1], o[1]), Math.max(m[2], o[2]), Math.max(m[3], o[3])]; out.splice(i, 1); again = true; } } }
+      out.push(m); }
+    for (const b of out) this.refreshWalls(b, true);
+    B.length = 0;
   }
   refreshWalls(box, keepDrops) {
     this.wallsVersion++;
@@ -2773,6 +2787,7 @@ class World {
 
   /* ---- fire: heat / fuel cellular grid (gameplay) ---- */
   stampHeat(x, y, R, temp, flame) {
+    this.heatPoke = true;   // (the fire step looks at the whole grid once)
     const { NX, NY, h, heat, fireSrc, smokeSrc } = this;
     const cx0 = clamp(((x - R) / h) | 0, 1, NX - 2), cx1 = clamp(((x + R) / h) | 0, 1, NX - 2);
     const cy0 = clamp(((y - R) / h) | 0, 1, NY - 2), cy1 = clamp(((y + R) / h) | 0, 1, NY - 2);
@@ -2784,6 +2799,22 @@ class World {
       if (fireSrc[c] < flame) fireSrc[c] = flame;
       if (smokeSrc[c] < 0.2) smokeSrc[c] = 0.2;
     }
+  }
+  stopFire(z) {                                    // Clear 'Fire': everything stops burning (wood, coal, oil, objects, ropes, chains, fire-bomb blobs) - in the rectangle z, or everywhere
+    const NX = this.NX, NY = this.NY, h = this.h, I = (x, y) => !z || (x >= z.x0 && x < z.x1 && y >= z.y0 && y < z.y1);
+    for (let cy = 0; cy < NY; cy++) for (let cx = 0; cx < NX; cx++) { if (!I((cx + 0.5) * h, (cy + 0.5) * h)) continue; const c = cy * NX + cx;
+      this.burn[c] = 0; this.heat[c] = 0; this.heatTmp[c] = 0; this.fireSrc[c] = 0; this.smokeSrc[c] = 0; this.steamSrc[c] = 0; this.flashSrc[c] = 0; this.oilHeat[c] = 0; this.evap[c] = 0; this.flameT[c] = 0; this.flameRaw[c] = 0; }
+    for (let i = 0; i < this.N; i++) if (this.pt[i] === 1 && this.pl[i] > 0 && I(this.px[i], this.py[i])) this.pl[i] = 0;   // burning oil
+    this.burnQueue = this.burnQueue.filter(c => !I(((c % NX) + 0.5) * h, (((c / NX) | 0) + 0.5) * h));
+    for (const b of this.bodies) { if (!I(b.x, b.y)) continue; const bb = b.blockBurn; for (let k = 0; k < bb.length; k++) if (bb[k] > 0) bb[k] = 0;
+      b.burning = false; b.wasBurning = false; b.crumbling = false; b.lit = false; }   // (blackened stays blackened)
+    for (const r of this.ropes) for (let k = 0; k < r.st.length; k++) if (r.st[k] > 0 && I(r.pts[2 * k], r.pts[2 * k + 1])) r.st[k] = 0;
+    for (const ch of this.chains) if (ch.st) for (let k = 0; k < ch.st.length; k++) if (ch.st[k] > 0 && I(ch.p[2 * k], ch.p[2 * k + 1])) ch.st[k] = 0;
+    this.globs = this.globs.filter(g => !I(g.x, g.y)); this.torches = this.torches.filter(t => !I(t.x, t.y)); this.mush = this.mush.filter(m => !I(m.x, m.y));
+    { const e = this.emb; let n = 0; for (let i = 0; i < this.nEmb; i++) { if (I(e[i * 7], e[i * 7 + 1])) continue; if (n !== i) e.copyWithin(n * 7, i * 7, i * 7 + 7); n++; } this.nEmb = n; }   // sparks
+    this.fv = null; this.flameOn = false; this.srcDirty = true;
+    if (!z) { this.burning = 0; this.oilBurning = 0; this.bodyBurning = 0; this.ropeBurning = 0; this.hot = false; this.flashOn = false; this.evapAny = false; this.fxLinger = 0; }
+    if (typeof renderer !== 'undefined' && renderer && renderer.fire && renderer.fire.ok && renderer.fire.vel) { renderer.fire.clear(); renderer.fire.boxes = []; renderer.fire.lastRg = null; }   // the drawn flames (their heat would light everything again)
   }
   markChar(c) { if (!this.charMark[c]) { this.charMark[c] = 1; this.charList.push(c); } }   // blackening wood: redraw this cell (once, however often it is asked)
   wetNear(c, R) {                        // is there water within R cells? (only asked for burning cells: few)
@@ -2802,7 +2833,8 @@ class World {
     return k;
   }
   stepFire(dt) {
-    this.updateEmbers(dt);
+    const fP = this.fireProf, ft0 = performance.now();   // (per-part times for the 2nd FPS line)
+    this.updateEmbers(dt); fP.emb = fP.emb * 0.95 + (performance.now() - ft0) * 0.05;
     this.fireDt = (this.fireDt || 0) + dt; if (this.fxLinger > 0 && this.fireDt < 1 / Math.max(5, CFG.fireHz)) return;   // the heat / fire grid runs at a fixed rate (Setup), not every sim step: a slow frame with several sim steps costs no extra fire steps
     dt = Math.min(this.fireDt, 0.1); this.fireDt = 0;
     const { NX, NY, h, heat, heatTmp, burn, fuel, fireSrc, smokeSrc, steamSrc, flashSrc, oilHeat, denW, denF, solid, evap, woodN } = this;
@@ -2815,6 +2847,7 @@ class World {
     const active = this.lavaN > 0 || this.devs.some(d => (d.type === 'burner' || d.type === 'laser') && d.pow) || this.torches.length > 0 || this.globs.length > 0 || this.shots.length > 0 || this.mush.length > 0 || this.burning > 0 || this.oilBurning > 0 || this.hot
                 || this.bodyBurning > 0 || this.ropeBurning > 0;
     if (!active) {
+      fP.grid *= 0.9; fP.obj *= 0.9; fP.away *= 0.9; fP.box = 0;   // (nothing burning: the 2nd FPS line falls to 0)
       if (this.srcDirty) { fireSrc.fill(0); smokeSrc.fill(0); steamSrc.fill(0); this.srcDirty = false; }
       if (this.flashOn) this.fxLinger = 3; else if (this.fxLinger > 0) this.fxLinger -= dt;
       return;
@@ -2825,25 +2858,30 @@ class World {
     for (const t of this.torches) { this.stampHeat(t.x, t.y, t.R, 1.25, 1); this.boilAt(t.x, t.y, t.R * 1.15, dt); if (Math.random() < 12 * dt * CFG.fireEase) this.igniteWallsAt(t.x, t.y, t.R); }   // a touch is fire right away (wood walls catch like wooden objects)
     this.updateGlobs(dt);
     const upOff = Math.abs(this.upX) > Math.abs(this.upY) ? (this.upX > 0 ? 1 : -1) : (this.upY > 0 ? NX : -NX);
+    const ftG = performance.now();
     heatTmp.set(heat);
     let bx0 = 1, by0 = 1, bx1 = NX - 2, by1 = NY - 2;   // only the box around everything hot or burning (+2 cells: heat spreads 1 cell a step) - Setup can switch it off
-    if (CFG.fireBox) { const fT0 = this.flameT; let x0 = NX, y0 = NY, x1 = -1, y1 = -1;
+    if (CFG.fireBox && !this.heatPoke && !this.oilBurning && this.loopBox && (this.fireScanN++ & 7) !== 0) {   // most steps: last step's hot cells (+2) - a full look only every 8th step or when something new got hot
+      const L = this.loopBox; if (L[2] < 0) { bx0 = 1; by0 = 1; bx1 = 0; by1 = 0; } else { bx0 = Math.max(1, L[0] - 2); by0 = Math.max(1, L[1] - 2); bx1 = Math.min(NX - 2, L[2] + 2); by1 = Math.min(NY - 2, L[3] + 2); }
+    } else if (CFG.fireBox) { this.heatPoke = false; const fT0 = this.flameT; let x0 = NX, y0 = NY, x1 = -1, y1 = -1;
       for (let cy = 0; cy < NY; cy++) { const r = cy * NX; let any = -1, last = -1; for (let cx = 0; cx < NX; cx++) { const c = r + cx; if (heat[c] > 0 || burn[c] || oilHeat[c] > 0 || fT0[c] > 0.05) { if (any < 0) any = cx; last = cx; } }
         if (any >= 0) { if (any < x0) x0 = any; if (last > x1) x1 = last; if (cy < y0) y0 = cy; y1 = cy; } }
       if (x1 < 0) { bx0 = 1; by0 = 1; bx1 = 0; by1 = 0; } else { bx0 = Math.max(1, x0 - 2); by0 = Math.max(1, y0 - 2); bx1 = Math.min(NX - 2, x1 + 2); by1 = Math.min(NY - 2, y1 + 2); } }
     this.fireBoxC = [bx0, by0, bx1, by1];
     // foam smothers its own cell and the cells under it (a blanket on top of burning oil)
-    const smother = this.smother, fl = rest * 0.1;
-    for (let cy = by0; cy <= by1; cy++) for (let c = cy * NX + bx0, ce = cy * NX + bx1; c <= ce; c++) {
-      const a = c + upOff, b = c + 2 * upOff, d = c + 3 * upOff;
-      smother[c] = (denF[c] > fl || this.denS[c] > rest * 0.3 || (a >= 0 && a < n && denF[a] > fl) || (b >= 0 && b < n && denF[b] > fl) || (d >= 0 && d < n && denF[d] > fl)) ? 1 : 0;
-    }
+    const smother = this.smother, fl = rest * 0.1, denS = this.denS, sl = rest * 0.3;
+    if ((this.smScanN++ & 15) === 0) { let any = false; const pt = this.pt; for (let i = 0; i < this.N; i++) if (pt[i] === 2 || pt[i] === 3) { any = true; break; } this.smAny = any; }   // any foam or sand at all? (checked now and then)
+    if (this.smAny) { this.smWas = true;
+      for (let cy = by0; cy <= by1; cy++) for (let c = cy * NX + bx0, ce = cy * NX + bx1; c <= ce; c++) {
+        const a = c + upOff, b = c + 2 * upOff, d = c + 3 * upOff;
+        smother[c] = (denF[c] > fl || denS[c] > sl || (a >= 0 && a < n && denF[a] > fl) || (b >= 0 && b < n && denF[b] > fl) || (d >= 0 && d < n && denF[d] > fl)) ? 1 : 0;
+      } } else if (this.smWas) { smother.fill(0); this.smWas = false; }   // (no foam or sand: nothing smothers - skip the pass)
     const sp = CFG.fireSpread;
     const D = Math.min(0.24, 4 * sp * dt), R = Math.min(0.6, 9 * sp * dt), cool = Math.exp(-1.4 * dt);
     const ign = Math.min(1, 3 * sp * dt * CFG.fireEase), spreadP = Math.min(1, 0.6 * sp * dt * CFG.fireEase), burnRate = dt / CFG.woodBurnTime;   // (same catching rate as wooden objects)
     const plastCnt = this.plastCnt;
     this.stepRopes(dt);
-    let nBurn = 0, hot = false;
+    let nBurn = 0, hot = false; const hg = CFG.fxHotGlow, chr = this.char, wbt = CFG.wallsBurnThrough; let lx0 = NX, ly0 = NY, lx1 = -1, ly1 = -1;   // (lx..: where it is hot after this step)
     for (let cx = 0; cx < NX; cx++) { const a1 = cx, a2 = (NY - 1) * NX + cx; heat[a1] = heat[a2] = 0; burn[a1] = burn[a2] = 0; fireSrc[a1] = fireSrc[a2] = 0; this.steamSrc[a1] = this.steamSrc[a2] = 0; }   // the outer border cells (never updated below): no heat can get stuck there
     for (let cy = 0; cy < NY; cy++) { const a1 = cy * NX, a2 = cy * NX + NX - 1; heat[a1] = heat[a2] = 0; burn[a1] = burn[a2] = 0; fireSrc[a1] = fireSrc[a2] = 0; this.steamSrc[a1] = this.steamSrc[a2] = 0; }
     { const fT = this.flameT, K = CFG.fxIgnite, fv = this.fv && this.stepCount - this.fvT < 20 ? this.fv : null;   // drawn flames -> heat for catching fire
@@ -2861,6 +2899,7 @@ class World {
       const c = cy * NX + cx, f = fuel[c];
       if (solid[c] && woodN[c] === 0) { heat[c] = 0; burn[c] = 0; continue; }   // stone blocks heat
       const t = heatTmp[c];
+      if (t === 0 && !burn[c] && oilHeat[c] === 0 && fT[c] <= 0.5 && heatTmp[c - 1] === 0 && heatTmp[c + 1] === 0 && heatTmp[c - NX] === 0 && heatTmp[c + NX] === 0) { heat[c] = 0; continue; }   // cold & nothing hot next to it: nothing can happen here (most cells of a big fire's box)
       let nt = t + D * (heatTmp[c - 1] + heatTmp[c + 1] + heatTmp[c - NX] + heatTmp[c + NX] - 4 * t) + R * (heatTmp[c - upOff] - t);
       nt *= cool;
       const oh = oilHeat[c];
@@ -2889,29 +2928,35 @@ class World {
         if (Math.random() < 1.6 * dt * CFG.fxSparks) { const up = (0.5 + Math.random() * 1.5) * h, px = (cx + Math.random()) * h + this.upX * up, py = (cy + Math.random()) * h + this.upY * up;   // sparks only where the flame is really hot
           if (this.flameRaw[this.cellOf(px, py)] > 0.5 || !this.fv) this.spawnEmber(px, py,
           (Math.random() - 0.5) * 40 * U + this.upX * 30 * U, (Math.random() - 0.5) * 40 * U + this.upY * 30 * U, 0.6 + Math.random() * 0.8, 0); }
-      } else if (woodN[c] > 0 && !wet && !foamy && (CFG.wallsBurnThrough || !solid[c - 1] || !solid[c + 1] || !solid[c - NX] || !solid[c + NX])) {
+      } else if (woodN[c] > 0 && !wet && !foamy && (wbt || !solid[c - 1] || !solid[c + 1] || !solid[c - NX] || !solid[c + NX])) {
         // fire creeps along wood cell by cell - only on its open surface (inside wood catches when the outside has burnt away, so water can always reach the flames)
         const nbB = burn[c - 1] | burn[c + 1] | burn[c - NX] | burn[c + NX] | burn[c - NX - 1] | burn[c - NX + 1] | burn[c + NX - 1] | burn[c + NX + 1];
         if ((nbB && Math.random() < spreadP) || ((nt > 0.5 || fT[c] > 0.5) && Math.random() < ign)) burn[c] = 1;
       }
-      if (!burn[c] && woodN[c] > 0 && nt > 0.5 && this.char[c] > 0.35) { this.char[c] -= burnRate * 1.5 * nt; if (Math.random() < 0.1) this.markChar(c); }   // hot wood next to the flames gets scorched dark
+      if (!burn[c] && woodN[c] > 0 && nt > 0.5 && chr[c] > 0.35) { chr[c] -= burnRate * 1.5 * nt; if (Math.random() < 0.1) this.markChar(c); }   // hot wood next to the flames gets scorched dark
       if (oh > 0 && Math.random() < 1.5 * dt) this.spawnEmber((cx + Math.random()) * h, (cy + Math.random()) * h, 0, 0, 0.5 + Math.random() * 0.7, 0);
-      if (nt > 0.75 && fireSrc[c] < 0.6 && !wet) fireSrc[c] = Math.max(fireSrc[c], Math.min(0.6, (nt - 0.75) * 1.4));   // hot air glows as flame tongues
-      if (nt < 0.004) nt = 0; else hot = true;
+      if (hg > 0 && nt > 0.75 && fireSrc[c] < 0.6 * hg && !wet) fireSrc[c] = Math.max(fireSrc[c], Math.min(0.6, (nt - 0.75) * 1.4) * hg);   // hot air glows as flame tongues (Setup: how much)
+      if (nt < 0.03) nt = 0; else hot = true;   // (faint warmth does nothing - dropping it keeps most of the box cold & fast)
       heat[c] = nt;
+      if (nt > 0 || burn[c]) { if (cx < lx0) lx0 = cx; if (cx > lx1) lx1 = cx; if (cy < ly0) ly0 = cy; if (cy > ly1) ly1 = cy; }
     }
+    this.loopBox = [lx0, ly0, lx1, ly1];
     oilHeat.fill(0);
     this.burning = nBurn; this.hot = hot;
+    const ftO = performance.now(); fP.grid = fP.grid * 0.9 + (ftO - ftG) * 0.1; fP.box = (bx1 - bx0 + 1) * (by1 - by0 + 1); fP.n++;
     this.burnBodies(dt);
+    const ftA = performance.now(); fP.obj = fP.obj * 0.9 + (ftA - ftO) * 0.1;
     let k = 0;
     while (this.burnQueue.length && k++ < 12) {
       const c = this.burnQueue.shift();
-      this.burnAt(((c % NX) + 0.5) * h, (((c / NX) | 0) + 0.5) * h, h * 1.5);
+      this.burnAt(((c % NX) + 0.5) * h, (((c / NX) | 0) + 0.5) * h, h * 1.5, 'burn', true);
       for (const o of [-1, 1, -NX, NX, -NX - 1, -NX + 1, NX - 1, NX + 1]) {     // fire never stops halfway along wood
         const nc = c + o;
         if (nc > 0 && nc < n && woodN[nc] > 0 && !burn[nc] && denW[nc] < rest * 0.3 && !this.smother[nc]) burn[nc] = 1;
       }
     }
+    this.burnFlushT += dt; if (this.burnFlushT >= 0.1 || this.burnBoxes.length > 48) { this.burnFlushT = 0; this.flushBurns(); }   // (walls updated 10x a second: burnt wood is gone a moment later for the water)
+    fP.away = fP.away * 0.9 + (performance.now() - ftA) * 0.1;
   }
   updateGlobs(dt) {
     const g = this.globs, MW = this.MW, rest = this.restDensity, gx = this.gx * 0.7, gy = this.gy * 0.7, U = this.U;
@@ -3756,7 +3801,7 @@ class World {
     }
     this.hot = true; this.fxLinger = 3;
   }
-  igniteWallsAt(x, y, R) {     // the fire finger: wood & coal walls under it catch (open surface), like a wooden object does
+  igniteWallsAt(x, y, R) { this.heatPoke = true;     // the fire finger: wood & coal walls under it catch (open surface), like a wooden object does
     const { NX, NY, h, burn, denW, solid, woodN, restDensity: rest } = this;
     for (let cy = clamp(((y - R) / h) | 0, 1, NY - 2); cy <= clamp(((y + R) / h) | 0, 1, NY - 2); cy++)
       for (let cx = clamp(((x - R) / h) | 0, 1, NX - 2); cx <= clamp(((x + R) / h) | 0, 1, NX - 2); cx++) {
@@ -3765,7 +3810,7 @@ class World {
         if (!solid[c - 1] || !solid[c + 1] || !solid[c - NX] || !solid[c + NX]) burn[c] = 1;
       }
   }
-  igniteAt(x, y, R) {          // rope flame: lights wood (walls & objects), bombs and plasteline it touches
+  igniteAt(x, y, R) { this.heatPoke = true;          // rope flame: lights wood (walls & objects), bombs and plasteline it touches
     const { NX, NY, h, fuel, burn, denW, restDensity: rest } = this;
     for (let cy = clamp(((y - R) / h) | 0, 1, NY - 2); cy <= clamp(((y + R) / h) | 0, 1, NY - 2); cy++)
       for (let cx = clamp(((x - R) / h) | 0, 1, NX - 2); cx <= clamp(((x + R) / h) | 0, 1, NX - 2); cx++) {
@@ -6352,7 +6397,7 @@ const MAX_SPRITE_FLOATS = 120 * 72;
 
 class Renderer {
   constructor(canvas) {
-    this.fireT = undefined; this.fireDt = undefined; this.fireMix = undefined; this.fireOn = undefined; this.fxTarget = undefined;   // (all fields made up front - see World)
+    this.fireStepsN = 0; this.fireT = undefined; this.fireDt = undefined; this.fireMix = undefined; this.fireOn = undefined; this.fxTarget = undefined;   // (all fields made up front - see World)
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false,
       premultipliedAlpha: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 not available');
@@ -6608,6 +6653,7 @@ class Renderer {
       if (this.fireDt >= sdt * 0.95) {
         const n = Math.min(Math.max(1, CFG.fxMaxSteps | 0), Math.max(1, Math.round(this.fireDt / sdt))), h = Math.min(this.fireDt / n, 1 / 25);   // (Setup: at most this many steps a frame - a slow iPad lets the flames move a bit slower instead of falling further behind)
         for (let i = 0; i < n; i++) this.fire.step(world, h, this.fireT - (n - 1 - i) * h, i === n - 1, i === 0);
+        this.fireStepsN += n;
         this.fireDt = 0;
       }
       this.fireMix = this.fireDt / sdt;
@@ -6812,8 +6858,10 @@ function layout() {
 
 /* ---- build / rebuild the world, carrying over the scene ---- */
 function onWorldBurn(x, y, rad, box, mode = 'burn') {
-  userStrokes.push({ mode, rN: rad / world.MW, pts: [x / world.MW, y / world.MH] });
-  renderBG(box[0], box[1], box[2], box[3]);
+  const L = userStrokes[userStrokes.length - 1], rN = rad / world.MW;
+  if (L && L.mode === 'dots' && L.dm === mode && L.rN === rN && L.pts.length < 4000) L.pts.push(x / world.MW, y / world.MH);   // burnt-away spots join one stroke (not one stroke each: thousands made every rebuild slow)
+  else userStrokes.push({ mode: 'dots', dm: mode, rN, pts: [x / world.MW, y / world.MH] });
+  queueBG(box[0], box[1], box[2], box[3]);         // (redrawn once per frame, merged)
 }
 function rebuildWorld(cap, mask, keep, from) {   // keep: 'all' | 'creatures' | null · from: a stored scene (restart) instead of the current world
   const old = from || world, MW = cap.MW, MH = cap.MH, N = MW * MH;
@@ -9299,7 +9347,7 @@ function applyClear(w, z) {
   if (z) { clearPart(w, z); return; }   // split screen: only this player's part
   if (w.power) drawingCables.clear();
   if (w.liquid) W.clearLiquids();
-  if (w.fire) { W.burn.fill(0); W.heat.fill(0); W.fireSrc.fill(0); W.oilHeat.fill(0); for (let i = 0; i < W.N; i++) if (W.pt[i] === 1 && W.pl[i] > 0) W.pl[i] = 0; }
+  if (w.fire) W.stopFire(null);
   if (w.animals) W.creatures.length = 0;
   if (w.vehicles) { W.cannons.length = 0; W.shots.length = 0; }
   if (w.bombs) { W.bombs.length = 0; W.ropes.length = 0; }
@@ -9323,8 +9371,7 @@ function clearPart(w, z) {                      // Clear in one rectangle (a pla
   const keep = (L, f) => { for (let k = L.length - 1; k >= 0; k--) if (f(L[k])) L.splice(k, 1); };
   if (w.power) drawingCables.clear();
   if (w.liquid) for (let i = W.N - 1; i >= 0; i--) if (I(W.px[i], W.py[i])) W.removeAt(i);
-  if (w.fire) { const h = W.h; for (let cy = 0; cy < W.NY; cy++) for (let cx = 0; cx < W.NX; cx++) if (I((cx + 0.5) * h, (cy + 0.5) * h)) { const c = cy * W.NX + cx; W.burn[c] = 0; W.heat[c] = 0; W.fireSrc[c] = 0; W.oilHeat[c] = 0; }
-    for (let i = 0; i < W.N; i++) if (W.pt[i] === 1 && W.pl[i] > 0 && I(W.px[i], W.py[i])) W.pl[i] = 0; }
+  if (w.fire) W.stopFire(z);
   if (w.animals) keep(W.creatures, IO);
   if (w.vehicles) { keep(W.cannons, IO); keep(W.shots, IO); }
   if (w.bombs) { keep(W.bombs, IO); keep(W.ropes, r => I(r.pts[0], r.pts[1])); }
@@ -10031,7 +10078,7 @@ function demoScene() {
 /* ---------------------------------------------------------------------
    Main loop
    --------------------------------------------------------------------- */
-let last = performance.now(), acc = 0, fpsT = 0, frames = 0, simMs = 0;
+let last = performance.now(), acc = 0, fpsT = 0, frames = 0, simMs = 0, renderMs = 0;
 function frame(t) {
   requestAnimationFrame(frame);
   if (!world) return;
@@ -10069,7 +10116,7 @@ function frame(t) {
   if (wasPaused && !simPaused && world) for (const b of world.bodies) world.wakeBody(b);   // unpaused: moved objects fall again
   wasPaused = simPaused;
   if (!simPaused) simClock += dt;   // paused: the clock stops too - flames, smoke & shimmer freeze
-  renderer.render(world, simClock, simPaused ? 0 : dt * CFG.timeScale);
+  { const r0 = performance.now(); renderer.render(world, simClock, simPaused ? 0 : dt * CFG.timeScale); renderMs = renderMs * 0.9 + (performance.now() - r0) * 0.1; }   // (JS side of drawing - the GPU itself runs after)
   if (!ovLow) drawOverlay(simClock);
   if (NET.role === 'host') netHostFrame(t);
   frames++;
@@ -10078,7 +10125,8 @@ function frame(t) {
       const P = world.prof || {}, red = (v, full) => full ? `<b style="color:#d22">${v}</b>` : v, f1 = v => (v || 0).toFixed(1);
       const other = Math.max(0, simMs - (P.water || 0) - (P.obj || 0) - (P.fire || 0));
       $('stats').innerHTML = `${Math.round(frames * 1000 / (t - fpsT))} fps · sim ${f1(simMs)} ms (water ${f1(P.water)} · objects ${f1(P.obj)} · fire ${f1(P.fire)} · other ${f1(other)}) · ` +
-        `${red(world.N + ' drops', world.N >= world.maxP - 50)} · ${red(world.bodies.filter(b => !b.isBomb && !b.vehicle).length + ' obj', world.bodies.filter(b => !b.isBomb && !b.vehicle).length >= 40)} · ${red(world.creatures.length + ' 🐟', world.creatures.length >= CFG.maxCreatures)}<br>screen ${window.innerWidth}×${window.innerHeight} (×${(window.devicePixelRatio || 1).toFixed(1)}) · picture ${world.MW - 2 * world.frame}×${world.MH - 2 * world.frame} · drawn ${glc.width}×${glc.height} · water ${world.NX}×${world.NY} (${world.h} px) · fire ${renderer && renderer.fire && renderer.fire.w ? renderer.fire.w + '×' + renderer.fire.h : '–'} · grid ${gridStep()} px` + netStats();
+        `${red(world.N + ' drops', world.N >= world.maxP - 50)} · ${red(world.bodies.filter(b => !b.isBomb && !b.vehicle).length + ' obj', world.bodies.filter(b => !b.isBomb && !b.vehicle).length >= 40)} · ${red(world.creatures.length + ' 🐟', world.creatures.length >= CFG.maxCreatures)}<br>screen ${window.innerWidth}×${window.innerHeight} (×${(window.devicePixelRatio || 1).toFixed(1)}) · picture ${world.MW - 2 * world.frame}×${world.MH - 2 * world.frame} · drawn ${glc.width}×${glc.height} · water ${world.NX}×${world.NY} (${world.h} px) · fire ${renderer && renderer.fire && renderer.fire.w ? renderer.fire.w + '×' + renderer.fire.h : '–'} · grid ${gridStep()} px` +
+        (() => { const F = world.fireProf, fs = renderer.fireStepsN / Math.max(1, frames); renderer.fireStepsN = 0; return `<br>fire parts: heat grid ${F.grid.toFixed(1)} ms (box ${F.box} cells) · objects ${F.obj.toFixed(1)} · burn-away ${F.away.toFixed(1)} · sparks ${F.emb.toFixed(1)} · flame steps/frame ${fs.toFixed(1)} · drawing (JS) ${renderMs.toFixed(1)} ms · frame ${(1000 / Math.max(1, Math.round(frames * 1000 / (t - fpsT)))).toFixed(0)} ms`; })() + netStats();
       if (NET.role === 'host') netSendAll({ t: 'stats', h: $('stats').innerHTML });
     }
     fpsT = t; frames = 0;
