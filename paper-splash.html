@@ -326,7 +326,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v39.4</div>
+  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v39.9</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -482,7 +482,7 @@ const DEFAULTS = {
   lavaStone: 0, sandStone: 0, sound: 1, fuseTime: 3, bombRadius: 42, fireBombGlobs: 13, cannonSpread: 4, cannonLife: 100, cannonSpeed: 650, cannonMax: 3,
   sandLiquid: 1, autoRestart: 1,
   dbgLiquid: 1, dbgSand: 1, dbgLavaAcid: 1, dbgSprites: 1, dbgOverlay: 1,
-  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, frzD: 510, tubeWall: 10, coldSlow: 5, laserVehT: 10, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
+  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, frzD: 510, floatSleep: 1, physSubCalm: 4, tubeWall: 10, coldSlow: 5, laserVehT: 10, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
   dprCap: 1, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1, wallAA: 1, fxWaterAir: 1, lavaBoil: 2.5, rWaterLava11: 1, fxHandAir: 1, steamRise: 1, smokeRise: 0, wallGap: 0.2, bombPhys: 1, waterBehind: 1, shipBlast: 0.05, cabMidS: 0.25, cabMidT: 0.6, cabEndS: 0.25, cabEndT: 0.6, cabDevS: 0, cabDevT: 0, cabSettleD: 0.9, cabSettleT: 2, mpWalls: 1, mpBelts: 0, pistonSpeed: 85, grid: 0, gridSize: 0, gridShow: 1, gridOnlyTool: 1, gridWalls: 1, gridObj: 1, gridPower: 1, gridMach: 1, gridThings: 1, gridMove: 1, gridAngle: 3, gridOpacity: 0.3, beltLen: 1, eraseTint: 1, pzShow: 0, pzDev: 1.3, pzSock: 1.2, pzCable: 2.4, wallsFront: 1, lavaBehind: 0, fireBehind: 0, embersBehind: 0, fireBehindWalls: 0, objWater: 0.4, acidVehicle: 0.25, shootInterval: 3, shipFloat: 2, steamPuffs: 1, waterHeavy: 1, oilHeavy: 1, foamHeavy: 1, slimeHeavy: 1, fireEase: 1, wallsBurnThrough: 0, objsBurnThrough: 0, fxSteamLife: 2, fxEddyDetail: 0.5, fxUpdraft: 0.35, fxUpdTex: 0.5, fxUpdOff: 0, fxUpdShift: 0.5, fxSpots: 0.5, fxRegion: 1, fxRegionPad: 1, fxNoDown: 0.5, fxIgnite: 1.5, fxFlickSize: 0.5, fxFlickStretch: 0.5, fxSrcSize: 0.35, liqFlat: 0.5, fxHardEdge: 0, oneRes: 1, oneResAA: 0, oneResAll: 0, waterRelief: 0.6, toonAll: 0, fxWindTool: 0.65, fxTime: 0.65,
   physSub: 8, physHz: 15, physPush: 100, physFriction: 1, physBounce: 1, physSleep: 1, physSleepTime: 0.5, physShowSleep: 0, autoRemove: 1,
 };
@@ -716,6 +716,8 @@ const SETTINGS = [
   { k: 'physBounce', l: 'Bounciness (× normal)', min: 0, max: 4, step: 0.1 },
   { k: 'physSleep', sp: 'on = faster (still objects cost nothing)', l: 'Still objects go to sleep (saves time, no jitter)', toggle: 1 },
   { k: 'physSleepTime', sp: 'shorter = faster (objects fall asleep sooner)', l: 'Sleep after being still for (s)', min: 0.1, max: 3, step: 0.1 },
+  { k: 'floatSleep', sp: 'on = faster (calm floating objects cost nothing)', l: 'Floating objects sleep too, while the water around them is calm', toggle: 1 },
+  { k: 'physSubCalm', sp: 'fewer = faster (CPU objects)', l: 'Sub-steps when everything is calm (0 = always the full number)', min: 0, max: 16, step: 1 },
   { k: 'physShowSleep', l: 'Show sleeping objects (blue tint)', toggle: 1 },
   { k: 'bombPhys', l: 'Bombs are round physics objects (they stack, roll, push & get pushed – not counted as objects)', toggle: 1 },
   { k: 'objWater', l: 'Objects push the water (1 = normal, lower = lighter touch, 0 = they float / sink without pushing it)', min: 0, max: 1, step: 0.01 },
@@ -1658,8 +1660,14 @@ function buildBodyProps(b) {
     if (i === 0 || j === 0 || i === W - 1 || j === H - 1 || !m[j * W + i - 1] || !m[j * W + i + 1] || !m[(j - 1) * W + i] || !m[(j + 1) * W + i])
       bp.push(i + 0.5 - cx, j + 0.5 - cy);
   }
-  const np = bp.length / 2, stride = Math.max(1, Math.ceil(np / 140)), bnd = [];
-  for (let k = 0; k < np; k += stride) bnd.push(bp[2 * k], bp[2 * k + 1]);
+  // contact points: the outline thinned on a small grid - one point per cell, the most 'cornery' pixel of it (corners always stay),
+  // evenly all around (the old every-n-th pixel in row order could leave a whole side without points)
+  const np = bp.length / 2, G = Math.max(4, Math.min(8, Math.round(np / 32))), GW = Math.ceil(W / G) + 1, best = new Map(), bnd = [];
+  const emp = (i, j) => i < 0 || j < 0 || i >= W || j >= H || !m[j * W + i];
+  for (let k = 0; k < np; k++) { const i = Math.round(bp[2 * k] - 0.5 + cx), j = Math.round(bp[2 * k + 1] - 0.5 + cy);
+    let e = 0; for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) if ((ox || oy) && emp(i + ox, j + oy)) e++;
+    const key = ((j / G) | 0) * GW + ((i / G) | 0), q = best.get(key); if (!q || e > q[1]) best.set(key, [k, e]); }
+  for (const [k] of best.values()) bnd.push(bp[2 * k], bp[2 * k + 1]);
   b.bnd = new Float32Array(bnd);
   const BW = Math.ceil(W / 2), smp = [];
   for (let bj = 0; bj < H; bj += 2) for (let bi = 0; bi < W; bi += 2) {
@@ -1746,6 +1754,9 @@ class World {
     this.slimeN = 0; this.reactT = 0; this.fireDt = 0; this.lavaDt = 0; this.iceDrops = null; this.nearL = null; this.nearT = null; this.nearW = null;
     this.pAcc = null; this.pB = null; this.pK = null; this.pM = null; this.pPar = null; this.pPrev = null; this.sDyn = null; this.sandSolid = false;
     this.onBurn = null; this.onBg = null; this.onDropBox = null; this.onDots = null; this.onHole = null; this.hollow = this.hollow || null;
+    // every field the world ever gets is created here (bodies: see createBody), never later: Safari gives up its fast property lookups for good on a big object that gets a new field
+    // after it was first used (all water loops ran ~4x slower after the first crate, even after deleting it). Keep this list complete - no 'delete' on the world either.
+    this._cl = undefined; this._cp = undefined; this._ctN = undefined; this._ctOut = undefined; this._ctPool = undefined; this._gh = undefined; this._gi = undefined; this._gn = undefined; this._mpT = undefined; this._mps = undefined; this._pendCables = undefined; this._pfb = undefined; this._pr = undefined; this._pxs = undefined; this._wlv = undefined; this._wsPool = undefined; this.anyCold = undefined; this.bodyCell = undefined; this.bodyIds = undefined; this.bodyList = undefined; this.bodyTick = undefined; this.bornN = undefined; this.dragDevs = undefined; this.flameOn = undefined; this.freezing = undefined; this.hashStep = undefined; this.lavaDebt = undefined; this.nBodies0 = undefined; this.newBomb = undefined; this.newPiece = undefined; this.prof = undefined; this.stepN = undefined; this.warm = undefined; this.windVer = undefined;
   }
 
   /* ---- walls ---- */
@@ -3084,7 +3095,9 @@ class World {
   createBody(x0, y0, W, H, m, texFn) {
     if (this.bodies.filter(o => !o.isBomb && !o.vehicle).length >= 40 && !this.newBomb && !this.makeRoom(this.newPiece ? W * H : Infinity)) { if (!this.newPiece) limitFlash = { x0, y0, W, H, m, t: performance.now() }; return null; }   // full: a red outline shows where it would have been   // full: a broken-off piece makes room (see makeRoom)
     const b = { W, H, m, th: 0, c: 1, s: 0, vx: 0, vy: 0, w: 0, x: 0, y: 0,
-      blockBurn: new Float32Array(Math.ceil(W / 2) * Math.ceil(H / 2)), texDirty: true, propsDirty: false, grab: false };
+      blockBurn: new Float32Array(Math.ceil(W / 2) * Math.ceil(H / 2)), texDirty: true, propsDirty: false, grab: false ,
+      // every field an object ever gets is listed here (Safari: a big object that gets new fields after its first use loses its fast lookups for good)
+      P: undefined, R: undefined, SH: undefined, SW: undefined, TH: undefined, TW: undefined, _nFor: undefined, am: undefined, bnd: undefined, born: undefined, bsmp: undefined, burning: undefined, coal: undefined, crumbling: undefined, cx: undefined, cy: undefined, dc: undefined, dpx: undefined, dpy: undefined, dryN: undefined, ds: undefined, dth: undefined, dvx: undefined, dvy: undefined, dw: undefined, floatK: undefined, ghAll: undefined, ghCap: undefined, ghost: undefined, hasWood: undefined, id: undefined, invI: undefined, invM: undefined, isBomb: undefined, lit: undefined, mass: undefined, n: undefined, n0: undefined, piece: undefined, pvx: undefined, pvy: undefined, pw: undefined, sdf: undefined, sdfN: undefined, ship: undefined, slT: undefined, slWL: undefined, slWet: undefined, slX: undefined, slY: undefined, sleep: undefined, sleepT: undefined, smp: undefined, stoneN: undefined, stuck: undefined, tex: undefined, vax: undefined, vay: undefined, vehicle: undefined, wasBurning: undefined, wax: undefined, way: undefined, wet: undefined, wetT: undefined, wlS: undefined };
     if (!buildBodyProps(b)) return null;
     b.n0 = b.n; b.born = this.bornN = (this.bornN || 0) + 1; if (this.newPiece) b.piece = true;
     b.x = x0 + b.cx; b.y = y0 + b.cy;
@@ -3184,13 +3197,35 @@ class World {
         const p = P[5 * i] * Tx + P[5 * i + 1] * Ty;
         if (p < p0) { p0 = p; i0 = i; } if (p > p1) { p1 = p; i1 = i; }
       }
-      const pick = [i0]; if (i1 !== i0) pick.push(i1); if (i2 !== i0 && i2 !== i1 && sd < Math.min(P[5 * i0 + 4], P[5 * i1 + 4]) - 0.3) pick.push(i2);
-      for (const i of pick) out.push({ A, B, px: P[5 * i], py: P[5 * i + 1], nx: Nx, ny: Ny, sep: P[5 * i + 4], e, mu, lam: 0, lamT: 0,
-        lAx: 0, lAy: 0, lBx: 0, lBy: 0, mN: 0, mT: 0, bias: 0 });
+      const np = i1 !== i0 ? (i2 !== i0 && i2 !== i1 && sd < Math.min(P[5 * i0 + 4], P[5 * i1 + 4]) - 0.3 ? 3 : 2) : 1, pool = this._ctPool;
+      for (let q = 0; q < np; q++) { const i = q === 0 ? i0 : q === 1 ? i1 : i2, o = pool[this._ctN] || (pool[this._ctN] = {}); this._ctN++;   // (contacts are reused every frame: no garbage)
+        o.A = A; o.B = B; o.px = P[5 * i]; o.py = P[5 * i + 1]; o.nx = Nx; o.ny = Ny; o.sep = P[5 * i + 4]; o.e = e; o.mu = mu; o.lam = 0; o.lamT = 0;
+        o.lAx = 0; o.lAy = 0; o.lBx = 0; o.lBy = 0; o.mN = 0; o.mT = 0; o.bias = 0; out.push(o); }
     }
   }
+  bodyPairs() {                                    // which objects may touch: a grid of 64 px cells (each object in the cells its box covers), squared distances only
+    const B = this.bodies, n = B.length, P = this._pr || (this._pr = { a: new Int32Array(512), n: 0 }); P.n = 0;
+    const add = (i, j) => { if (P.n * 2 + 2 > P.a.length) { const a = new Int32Array(P.a.length * 2); a.set(P.a); P.a = a; } P.a[2 * P.n] = i; P.a[2 * P.n + 1] = j; P.n++; };
+    const near = (A, C) => { if (A.sleep && C.sleep) return false; const dx = A.x - C.x, dy = A.y - C.y, r = A.R + C.R + 2; return dx * dx + dy * dy <= r * r; };
+    if (n < 60) { for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (near(B[i], B[j])) add(i, j); return P; }   // under 60 objects every pair (squared distances) is quicker than the grid (measured: 40 objects 1.7 µs vs 4.5 µs)
+    const G = 64, iG = 1 / G, NX = Math.ceil(this.MW * iG) + 1, NY = Math.ceil(this.MH * iG) + 1, NC = NX * NY;
+    let head = this._gh; if (!head || head.length !== NC) head = this._gh = new Int32Array(NC); head.fill(-1);
+    let ids = this._gi, nxt = this._gn; if (!ids || ids.length < n * 16) { ids = this._gi = new Int32Array(n * 32); nxt = this._gn = new Int32Array(n * 32); }
+    const cx = v => v < 0 ? 0 : v >= NX ? NX - 1 : v | 0, cy = v => v < 0 ? 0 : v >= NY ? NY - 1 : v | 0;
+    let k = 0;
+    for (let i = 0; i < n; i++) { const b = B[i], x0 = cx((b.x - b.R - 1) * iG), x1 = cx((b.x + b.R + 1) * iG), y0 = cy((b.y - b.R - 1) * iG), y1 = cy((b.y + b.R + 1) * iG);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (k >= ids.length) { const a = new Int32Array(ids.length * 2), c = new Int32Array(ids.length * 2); a.set(ids); c.set(nxt); ids = this._gi = a; nxt = this._gn = c; }
+        const c = y * NX + x; ids[k] = i; nxt[k] = head[c]; head[c] = k; k++; } }
+    for (let c = 0; c < NC; c++) for (let p = head[c]; p >= 0; p = nxt[p]) for (let q = nxt[p]; q >= 0; q = nxt[q]) {
+      const i = ids[p], j = ids[q], A = B[i], C = B[j];
+      const ox = cx((Math.max(A.x - A.R, C.x - C.R) - 1) * iG), oy = cy((Math.max(A.y - A.R, C.y - C.R) - 1) * iG);   // a pair is looked at only in the cell where their boxes start to overlap (never twice)
+      if (oy * NX + ox !== c || !near(A, C)) continue;
+      if (i < j) add(i, j); else add(j, i);
+    }
+    return P;
+  }
   bodyContacts(dt) {
-    const B = this.bodies, out = [], P = this._cp || (this._cp = []);
+    const B = this.bodies, out = this._ctOut || (this._ctOut = []), P = this._cp || (this._cp = []); out.length = 0; this._ctPool = this._ctPool || []; this._ctN = 0;
     for (const b of B) {
       if (b.sleep) continue;
       const bnd = b.bnd, c = b.c, s = b.s, lim = Math.min(SDF_CLAMP - 2, 0.6 + 1 + (Math.hypot(b.vx, b.vy) + Math.abs(b.w) * b.R) * dt);   // (the wall distance map ends at SDF_CLAMP)
@@ -3210,15 +3245,15 @@ class World {
           continue;
         }
         const d = this.sdfAt(wx, wy); if (d >= lim) continue;
-        const g = this.sdfGrad(wx, wy);
-        P.push(wx, wy, g[0], g[1], d - 0.6);
+        { const MW = this.MW, ix = clamp(wx | 0, 1, MW - 2), iy = clamp(wy | 0, 1, this.MH - 2), o = iy * MW + ix, S = this.sdf, gx = S[o + 1] - S[o - 1], gy = S[o + MW] - S[o - MW], l = Math.hypot(gx, gy);
+          if (l > 1e-5) P.push(wx, wy, gx / l, gy / l, d - 0.6); else P.push(wx, wy, 0, -1, d - 0.6); }
       }
       if (P.length) this.manifold(out, b, null, P, 0.12 * CFG.physBounce, 0.6 * CFG.physFriction);
     }
-    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
-      const A = B[i], C = B[j];
-      if ((A.sleep && C.sleep) || Math.hypot(A.x - C.x, A.y - C.y) > A.R + C.R + 2) continue;
-      if (A.sleep !== C.sleep) { const aw = A.sleep ? C : A; if (Math.hypot(aw.vx, aw.vy) + Math.abs(aw.w) * aw.R > 12 * this.U) this.wakeBody(A.sleep ? A : C); }   // a moving neighbour wakes it (a still one leans on it as on a wall)
+    const PR = this.bodyPairs();
+    for (let q = 0; q < PR.n; q++) {
+      const A = B[PR.a[2 * q]], C = B[PR.a[2 * q + 1]];
+      if (A.sleep !== C.sleep) { const aw = A.sleep ? C : A, sb = A.sleep ? A : C; if (Math.hypot(aw.vx, aw.vy) + Math.abs(aw.w) * aw.R > (sb.slWet && aw.wet ? 40 : 12) * this.U) this.wakeBody(A.sleep ? A : C); }   // a moving neighbour wakes it (a still one leans on it as on a wall)
       const lim = 0.4 + 1 + (Math.hypot(A.vx - C.vx, A.vy - C.vy) + Math.abs(A.w) * A.R + Math.abs(C.w) * C.R) * dt;
       P.length = 0;
       for (let q = 0; q < 2; q++) {
@@ -3325,8 +3360,8 @@ class World {
       if (Bb) { Bb.vx -= d * nx * k.bM; Bb.vy -= d * ny * k.bM; Bb.w -= (k.rbx * ny - k.rby * nx) * d * k.bI; }
     }
     for (const b of B) { b.c = Math.cos(b.th); b.s = Math.sin(b.th); }
-    WS0.clear();
-    for (const k of CT) { let a = WS0.get(k.key); if (!a) WS0.set(k.key, a = []); a.push(k.lAx, k.lAy, k.lam, k.lamT); }
+    WS0.clear(); const WP = this._wsPool || (this._wsPool = []); let wi = 0;
+    for (const k of CT) { let a = WS0.get(k.key); if (!a) { a = WP[wi] || (WP[wi] = []); wi++; a.length = 0; WS0.set(k.key, a); } a.push(k.lAx, k.lAy, k.lam, k.lamT); }   // (the arrays are reused)
   }
   wakeBody(b) { if (b.sleep) { b.sleep = false; } b.sleepT = 0; }
   wakeBodiesIn(x0, y0, x1, y1) { for (const b of this.bodies) if (b.sleep && b.x + b.R > x0 - 2 && b.x - b.R < x1 + 2 && b.y + b.R > y0 - 2 && b.y - b.R < y1 + 2) this.wakeBody(b); }
@@ -3350,6 +3385,47 @@ class World {
       bb.stuck = true; bb.attach = { b, lx: dx * b.c + dy * b.s, ly: -dx * b.s + dy * b.c };
     }
   }
+  waterNear(b) {                                   // any liquid in the cells around the object (every 2nd cell)? - cheap test before the waterline search
+    const h = this.h, inv = 1 / h, pad = b.R + 5 * h, dens = this.density, lim = this.restDensity * 0.3, NX = this.NX, NY = this.NY;
+    const x0 = Math.max(0, ((b.x - pad) * inv) | 0), x1 = Math.min(NX - 1, ((b.x + pad) * inv) | 0), y0 = Math.max(0, ((b.y - pad) * inv) | 0), y1 = Math.min(NY - 1, ((b.y + pad) * inv) | 0);
+    for (let cy = y0; cy <= y1; cy += 2) for (let cx = x0; cx <= x1; cx += 2) if (dens[cy * NX + cx] > lim) return true;
+    return false;
+  }
+  waterline(b) {                                   // the pool's surface height beside the object (or -1e9) · this._wlv = water velocity sum & count
+    const ux = this.upX, uy = this.upY, rest = this.restDensity, h = this.h, dens = this.density, bnd = b.bnd, c = b.c, s = b.s;
+    let nWet = 0, vwx = 0, vwy = 0;
+    // waterline: walk up the water columns just left and right of the object (in the gravity frame),
+    // starting below its bottom. Deck puddles, rain on top or water sheets running down the hull don't count.
+    const rgx = -uy, rgy = ux;                 // "right" axis
+    let bottomH = 1e9, topH = -1e9, minR = 1e9, maxR = -1e9;
+    for (let k = 0; k < bnd.length; k += 2) {
+      const wx = b.x + bnd[k] * c - bnd[k + 1] * s, wy = b.y + bnd[k] * s + bnd[k + 1] * c;
+      const hh = wx * ux + wy * uy, rr = wx * rgx + wy * rgy;
+      if (hh < bottomH) bottomH = hh; if (hh > topH) topH = hh;
+      if (rr < minR) minR = rr; if (rr > maxR) maxR = rr;
+    }
+    let wl = 1e9;
+    const colLevel = side => {               // surface height of the pool in one column, or null
+      const at = q => this.cellOf(rgx * side + ux * q, rgy * side + uy * q), deep = q => { for (let k = 0; k < 3; k++) { const c3 = at(q - k * h * 0.5); if (dens[c3] < rest * 0.6 || this.solid[c3]) return false; } return true; };
+      let hh = bottomH + h * 0.5, cc = at(hh), up = null;
+      while (this.solid[cc] && hh < topH) { hh += h * 0.5; cc = at(hh); }   // resting on the ground: start above it
+      if (dens[cc] >= rest * 0.5 && !this.solid[cc]) {
+        while (hh < topH + 4 * h) { const nh = hh + h * 0.5; cc = at(nh); if (dens[cc] < rest * 0.6 || this.solid[cc]) break; hh = nh; }   // thin falling water is not a pool
+        up = hh;
+      }
+      // an air gap low down beside it (after a big splash, or a big object pushing the water aside): look for deep water from above too
+      let dn = null; if (up === null || up < topH - h) for (let q = topH + 4 * h; q > bottomH + h; q -= h * 0.5) if (deep(q)) { dn = q; break; }
+      const L = up === null ? dn : (dn === null ? up : Math.max(up, dn)); if (L === null) return null;   // (deep water above an air gap counts)
+      const gv = this.gridVel(rgx * side + ux * (L - h), rgy * side + uy * (L - h)); if (gv) { vwx += gv[0]; vwy += gv[1]; nWet++; }
+      return L;
+    };
+    // pools are level: use the lowest reading, so water spilling down one side can't fake a deep pool
+    for (const side of [minR - 2.5 * h, maxR + 2.5 * h, minR - 4 * h, maxR + 4 * h]) { const L = colLevel(side); if (L !== null && L < wl) wl = L; }
+    if (wl === 1e9) for (const side of [minR - 1.3 * h, maxR + 1.3 * h]) { const L = colLevel(side); if (L !== null && L < wl) wl = L; }
+    if (wl === 1e9) wl = -1e9;
+    this._wlv = this._wlv || [0, 0, 0]; this._wlv[0] = vwx; this._wlv[1] = vwy; this._wlv[2] = nWet;
+    return wl;
+  }
   stepBodies(dt) {
     const B = this.bodies;
     if (!B.length) return;
@@ -3363,7 +3439,12 @@ class World {
     for (const b of B) {
       b.c = Math.cos(b.th); b.s = Math.sin(b.th); if (b.ghost > 0) b.ghost -= dt;
       if (b.sleep && (!CFG.physSleep || b.grab || b.vx || b.vy || b.w || b.x !== b.slX || b.y !== b.slY || b.th !== b.slT)) this.wakeBody(b);   // pushed by something
-      if (b.sleep && ((this.bodyTick = (this.bodyTick || 0) + 1) % 6) === 0) {     // water came: float again
+      const tick6 = b.sleep && ((this.bodyTick = (this.bodyTick || 0) + 1) % 6) === 0;
+      if (tick6 && b.slWet) {   // asleep afloat: wake when the water moves or rises / falls
+        b.c = Math.cos(b.th); b.s = Math.sin(b.th); const wl = this.waterline(b), q = this._wlv, k = Math.min(1, 6 * 1.5 / 60);
+        if (q[2]) { b.wax += (q[0] / q[2] - b.wax) * k; b.way += (q[1] / q[2] - b.way) * k; }
+        if (wl < -1e8 || Math.abs(wl - b.slWL) > 1.25 * h || Math.hypot(b.wax, b.way) > 36 * this.U) this.wakeBody(b);
+      } else if (tick6) {     // water came: float again
         const bnd = b.bnd; for (let k = 0; k < bnd.length; k += 8) { const cc = this.cellOf(b.x + bnd[k] * b.c - bnd[k + 1] * b.s, b.y + bnd[k] * b.s + bnd[k + 1] * b.c); if (dens[cc] > rest * 0.4) { this.wakeBody(b); break; } }
       }
     }
@@ -3373,35 +3454,14 @@ class World {
       if (b.grab || b.sleep) continue;
       let fx = gx * b.mass, fy = gy * b.mass, tq = 0;
       const bnd = b.bnd, c = b.c, s = b.s;
-      // waterline: walk up the water columns just left and right of the object (in the gravity frame),
-      // starting below its bottom. Deck puddles, rain on top or water sheets running down the hull don't count.
-      const rgx = -uy, rgy = ux;                 // "right" axis
-      let bottomH = 1e9, topH = -1e9, minR = 1e9, maxR = -1e9;
-      for (let k = 0; k < bnd.length; k += 2) {
-        const wx = b.x + bnd[k] * c - bnd[k + 1] * s, wy = b.y + bnd[k] * s + bnd[k + 1] * c;
-        const hh = wx * ux + wy * uy, rr = wx * rgx + wy * rgy;
-        if (hh < bottomH) bottomH = hh; if (hh > topH) topH = hh;
-        if (rr < minR) minR = rr; if (rr > maxR) maxR = rr;
+      let wl = -1e9, nWet = 0, vwx = 0, vwy = 0;
+      if (this.N && !(b.dryN > 0 && b.dryN--)) {   // (dry and no water near it: skip the search for a few frames)
+        if ((b.wlS === undefined || b.wlS < -1e8) && !this.waterNear(b)) b.dryN = 3;
+        else { wl = this.waterline(b); const q = this._wlv; nWet = q[2]; vwx = q[0]; vwy = q[1]; }
       }
-      let wl = 1e9, nWet = 0, vwx = 0, vwy = 0;
-      const colLevel = side => {               // surface height of the pool in one column, or null
-        const at = q => this.cellOf(rgx * side + ux * q, rgy * side + uy * q), deep = q => { for (let k = 0; k < 3; k++) { const c3 = at(q - k * h * 0.5); if (dens[c3] < rest * 0.6 || this.solid[c3]) return false; } return true; };
-        let hh = bottomH + h * 0.5, cc = at(hh), up = null;
-        while (this.solid[cc] && hh < topH) { hh += h * 0.5; cc = at(hh); }   // resting on the ground: start above it
-        if (dens[cc] >= rest * 0.5 && !this.solid[cc]) {
-          while (hh < topH + 4 * h) { const nh = hh + h * 0.5; cc = at(nh); if (dens[cc] < rest * 0.6 || this.solid[cc]) break; hh = nh; }   // thin falling water is not a pool
-          up = hh;
-        }
-        // an air gap low down beside it (after a big splash, or a big object pushing the water aside): look for deep water from above too
-        let dn = null; if (up === null || up < topH - h) for (let q = topH + 4 * h; q > bottomH + h; q -= h * 0.5) if (deep(q)) { dn = q; break; }
-        const L = up === null ? dn : (dn === null ? up : Math.max(up, dn)); if (L === null) return null;   // (deep water above an air gap counts)
-        const gv = this.gridVel(rgx * side + ux * (L - h), rgy * side + uy * (L - h)); if (gv) { vwx += gv[0]; vwy += gv[1]; nWet++; }
-        return L;
-      };
-      // pools are level: use the lowest reading, so water spilling down one side can't fake a deep pool
-      for (const side of [minR - 2.5 * h, maxR + 2.5 * h, minR - 4 * h, maxR + 4 * h]) { const L = colLevel(side); if (L !== null && L < wl) wl = L; }
-      if (wl === 1e9) for (const side of [minR - 1.3 * h, maxR + 1.3 * h]) { const L = colLevel(side); if (L !== null && L < wl) wl = L; }
-      if (wl === 1e9) wl = -1e9;
+      { const k = Math.min(1, 1.5 * dt);           // the water's & the object's drift, averaged over about a second (the drops' own jitter cancels out)
+        if (nWet) { b.wax = (b.wax || 0) + (vwx / nWet - (b.wax || 0)) * k; b.way = (b.way || 0) + (vwy / nWet - (b.way || 0)) * k; } else b.wax = b.way = 0;
+        b.vax = (b.vax || 0) + (b.vx - (b.vax || 0)) * k; b.vay = (b.vay || 0) + (b.vy - (b.vay || 0)) * k; }
       if (wl > -1e9) {                         // the column reading jumps in half-cell steps: follow it smoothly
         if (b.wlS === undefined || b.wlS < -1e8 || wl < b.wlS - 3 * h) b.wlS = wl; else b.wlS += (wl - b.wlS) * Math.min(1, 4 * dt);
         wl = b.wlS; b.wet = true;
@@ -3439,28 +3499,47 @@ class World {
       b.vx = clamp((g.tx - wx) * 12, -2500, 2500); b.vy = clamp((g.ty - wy) * 12, -2500, 2500); b.w *= 0.8;
     }
     const vmax = CFG.vmax * this.U;
-    let mv = 0;
+    let mv = 0, wetAwake = false;
     for (const b of B) {
       const sp = Math.hypot(b.vx, b.vy); if (sp > vmax) { b.vx *= vmax / sp; b.vy *= vmax / sp; } b.w = clamp(b.w, -20, 20);
       if (b.grab || b.sleep) { b.dvx = b.dvy = b.dw = 0; }            // held: moves exactly as the finger says
       else { b.dvx = b.vx - b.pvx; b.dvy = b.vy - b.pvy; b.dw = b.w - b.pw; b.vx = b.pvx; b.vy = b.pvy; b.w = b.pw; }   // forces get added inside the sub-steps
-      if (!b.sleep) mv = Math.max(mv, (Math.hypot(b.vx + b.dvx, b.vy + b.dvy) + Math.abs(b.w + b.dw) * b.R) * dt);
+      if (!b.sleep) { mv = Math.max(mv, (Math.hypot(b.vx + b.dvx, b.vy + b.dvy) + Math.abs(b.w + b.dw) * b.R) * dt); if (b.wet) wetAwake = true; }
     }
     const nOut = Math.min(4, Math.ceil(mv / 7) || 1), odt = dt / nOut;   // fast throws: re-check contacts more often, so walls are always seen in time
     if (nOut > 1) for (const b of B) { b.dvx /= nOut; b.dvy /= nOut; b.dw /= nOut; }
     for (let q = 0; q < nOut; q++) {
       for (const b of B) { b.c = Math.cos(b.th); b.s = Math.sin(b.th); }
-      this.solveBodiesSoft(this.bodyContacts(odt), odt, CFG.physSub | 0 || 1);
+      this.solveBodiesSoft(this.bodyContacts(odt), odt, mv < 0.5 && !wetAwake && CFG.physSubCalm ? Math.max(2, Math.min(CFG.physSub, CFG.physSubCalm)) : (CFG.physSub | 0 || 1));   // everything calm (< 0.5 px a frame, nothing afloat - floating objects need them to settle): fewer sub-steps
     }
     for (let it = 0; it < 2; it++) for (const bb of this.bombs) if (!bb.dead && !bb.held && !bb.body) for (const b of B) if (!b.isBomb) this.bombBody(bb, b);
     const sl = 5 * this.U;
     for (const b of B) {                       // still for half a second (and dry): sleep until something touches it
       if (b.sleep) continue;
-      if (b.grab || b.wet || this.noSleep || !CFG.physSleep || Math.hypot(b.vx, b.vy) + Math.abs(b.w) * b.R > sl) { b.sleepT = 0; continue; }
+      const calmFloat = b.wet && CFG.floatSleep && Math.hypot(b.wax, b.way) < 24 * this.U && Math.hypot(b.vax, b.vay) < 6 * this.U && Math.hypot(b.vx, b.vy) + Math.abs(b.w) * b.R < 40 * this.U;   // afloat: drifting with calm water, only jiggling
+      if (b.grab || (b.wet && !calmFloat) || this.noSleep || !CFG.physSleep || (!b.wet && Math.hypot(b.vx, b.vy) + Math.abs(b.w) * b.R > sl)) { b.sleepT = 0; continue; }
       b.sleepT = (b.sleepT || 0) + dt;
-      if (b.sleepT > CFG.physSleepTime) { b.sleep = true; b.vx = b.vy = b.w = 0; b.slX = b.x; b.slY = b.y; b.slT = b.th; }
+      if (b.sleepT > CFG.physSleepTime * (b.wet ? 2 : 1)) { b.sleep = true; b.vx = b.vy = b.w = 0; b.slX = b.x; b.slY = b.y; b.slT = b.th; b.slWet = b.wet; b.slWL = b.wlS; }   // (afloat: still for twice as long)
     }
     this.pushFromBodies();
+  }
+  dragLight(b, kW) {                               // drops touching the object are dragged along where its side moves into them (same as the light-touch branch below, without the slow lookups)
+    const { px, py, vx, vy, pNX, pNY, pInv, cellStart, cellEntries } = this, N = this.N, r = this.r, R = b.R + r, R2 = R * R;
+    const SW = b.SW, SH = b.SH, S = b.sdf;
+    if (b._nFor !== S) {                           // each texel's outward direction, worked out once per shape
+      const NN = new Float32Array(SW * SH * 2);
+      for (let y = 1; y < SH - 1; y++) for (let x = 1; x < SW - 1; x++) { const o = y * SW + x, gx = S[o + 1] - S[o - 1], gy = S[o + SW] - S[o - SW], l = Math.hypot(gx, gy) || 1; NN[2 * o] = gx / l; NN[2 * o + 1] = gy / l; }
+      b.sdfN = NN; b._nFor = S;
+    }
+    const NN = b.sdfN, c = b.c, s = b.s, ox = b.cx - 0.5 + b.P + 0.5, oy = b.cy - 0.5 + b.P + 0.5, k = 0.8 * (2 * kW) ** 2, bvx = b.vx, bvy = b.vy, bx = b.x, by = b.y;
+    const gx0 = clamp(((bx - R - 2) * pInv) | 0, 0, pNX - 1), gx1 = clamp(((bx + R + 2) * pInv) | 0, 0, pNX - 1), gy0 = clamp(((by - R - 2) * pInv) | 0, 0, pNY - 1), gy1 = clamp(((by + R + 2) * pInv) | 0, 0, pNY - 1);
+    for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) { const cc = gy * pNX + gx;
+      for (let q = cellStart[cc], e = cellStart[cc + 1]; q < e; q++) { const j = cellEntries[q]; if (j >= N) continue;
+        const dx = px[j] - bx, dy = py[j] - by; if (dx * dx + dy * dy > R2) continue;
+        const ix = (dx * c + dy * s + ox) | 0, iy = (-dx * s + dy * c + oy) | 0; if (ix < 1 || iy < 1 || ix >= SW - 1 || iy >= SH - 1) continue;
+        const o = iy * SW + ix; if (S[o] >= r) continue;
+        const lx = NN[2 * o], ly = NN[2 * o + 1], nx = lx * c - ly * s, ny = lx * s + ly * c, bn = bvx * nx + bvy * ny, dn = vx[j] * nx + vy[j] * ny;
+        if (bn > dn) { vx[j] += nx * (bn - dn) * k; vy[j] += ny * (bn - dn) * k; } } }
   }
   pushFromBodies() {
     const kW = CFG.objWater; if (kW <= 0) return;   // objects don't push the water at all (they still float or sink)
@@ -3470,6 +3549,7 @@ class World {
     for (const b of this.bodies) {
       const R = b.R + r;
       let jx = 0, jy = 0, jt = 0, cx = 0, cy = 0, nc = 0;
+      if (kW < 0.5 && useH) { this.dragLight(b, kW); continue; }   // light touch (Setup < 0.5): the fast way - it never moves the object, only the drops
       if (useH) {                                  // only the drops in the cells around the object (the grid from the separation step), not all of them
         const gx0 = clamp(((b.x - R - 2) * pInv) | 0, 0, pNX - 1), gx1 = clamp(((b.x + R + 2) * pInv) | 0, 0, pNX - 1), gy0 = clamp(((b.y - R - 2) * pInv) | 0, 0, pNY - 1), gy1 = clamp(((b.y + R + 2) * pInv) | 0, 0, pNY - 1);
         for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) { const c = gy * pNX + gx; for (let k = cellStart[c], e = cellStart[c + 1]; k < e; k++) { const j = cellEntries[k]; if (j < N) buf[nc++] = j; } }
@@ -4815,7 +4895,7 @@ class World {
       let hb = null; for (const b of this.bodies) if (Math.abs(b.x - x) < b.R && Math.abs(b.y - y) < b.R && sampleBody(b, x, y) < 0.5) { hb = b; break; }
       if (hb) { hit = 'body'; d.beamB = hb; break; }
       if (k % 2 === 0 && this.lightBlock(x, y, d.att && d.att.b)) { hit = 'body'; for (const b of this.bombs) if (!b.dead && Math.hypot(b.x - x, b.y - y) < this.bombR() * 1.3) b.lit = true; break; }   // taps, drains, mills, vehicles, bombs, the piston plate
-      if (this.denW[this.cellOf(x, y)] > rest * 0.6) { hit = 'water'; break; }   // water swallows the beam
+      { const cc = this.cellOf(x, y); if (this.denW[cc] > rest * 0.6) { hit = 'water'; break; } if (this.denO[cc] > rest * 0.4) { hit = 'oil'; break; } }   // water & oil stop the beam
       if (k % 3 === 0) {
         for (const b of this.bombs) if (!b.dead && !b.lit && Math.hypot(b.x - x, b.y - y) < this.bombR()) b.lit = true;
         for (const r of pts) { const p = r.pts; for (let i = 0; i < r.st.length; i++) if (r.st[i] === 0 && Math.abs(p[2 * i] - x) < 3 * U && Math.abs(p[2 * i + 1] - y) < 3 * U) r.st[i] = 1e-6; }
@@ -4832,7 +4912,13 @@ class World {
       const t = this.devAt(x + ax * 3, y + ay * 3); if (t && t.type === 'burner') t.laserHit = 0.15;   // hits a burner: it lights up
       if (t && t.type === 'light') t.litT = 0.2;                                                         // hits a light sensor: it gives power
       if (Math.random() < 0.5) this.spawnEmber(x, y, (Math.random() - 0.5) * 80 * U - ax * 40 * U, (Math.random() - 0.5) * 80 * U - ay * 40 * U, 0.2, 2);
-    } else if (hit === 'water') this.steamSrc[this.cellOf(x, y)] = 1;
+    } else if (hit === 'water' || hit === 'oil') {   // water boils away where the beam hits it · oil catches fire
+      const R2 = (5 * U) ** 2, { px, py, pt, pl } = this; let n = 0;
+      for (let i = this.N - 1; i >= 0; i--) { const dx = px[i] - x, dy = py[i] - y; if (dx * dx + dy * dy > R2) continue;
+        if (hit === 'water' && pt[i] === 0 && n < 120 * dt) { this.removeAt(i); n++; }   // (about 120 drops a second)
+        else if (hit === 'oil' && pt[i] === 1 && pl[i] === 0) pl[i] = CFG.oilBurnTime * (0.6 + 0.8 * Math.random()); }
+      if (hit === 'water') this.steamSrc[this.cellOf(x, y)] = 1; else { this.stampHeat(x, y, 3 * U, 1.3, 0.7); this.hot = true; }
+    }
   }
   isWired(o) { if (this._pc) { if (!this._wiredNow) { const ws = new Set(); for (const c of this.cables) for (const h of c.hook) if (h && h.t === 'port') ws.add(h.o); this._wiredNow = ws; } return this._wiredNow.has(o); }
     return this.cables.some(c => c.hook.some(h => h && h.t === 'port' && h.o === o)); }
@@ -5966,6 +6052,7 @@ const FIRE_PAL = [   // edge → core; all real flame colours (differences: more
   [[0.5, 0.08, 0.0], [1.0, 0.4, 0.05], [1.0, 0.8, 0.3], [1.0, 0.95, 0.6], [1.0, 1.0, 0.85]]];        // bright yellow-white (gas-rich)
 class FireFX {
   constructor(R) {
+    this.vel = undefined; this.scal = undefined; this.prs = undefined; this.curl = undefined; this.srcBuf = undefined; this.solBuf = undefined; this.wvBuf = undefined; this.wallTex = undefined; this.wallBuf = undefined; this.srcBox = undefined; this.boxes = undefined; this.lastRg = undefined; this.fadeBox = undefined; this.rg = undefined; this.rbChecked = undefined; this.mixA = undefined;   // (all fields made up front - see World)
     this.R = R; const gl = this.gl = R.gl;
     this.ok = R.floatFB;
     const P = fs => R.program(VS_FULL, fs);
@@ -6201,6 +6288,7 @@ const MAX_SPRITE_FLOATS = 120 * 72;
 
 class Renderer {
   constructor(canvas) {
+    this.fireT = undefined; this.fireDt = undefined; this.fireMix = undefined; this.fireOn = undefined; this.fxTarget = undefined;   // (all fields made up front - see World)
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false,
       premultipliedAlpha: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 not available');
@@ -6697,7 +6785,7 @@ function rebuildWorld(cap, mask, keep, from) {   // keep: 'all' | 'creatures' | 
         const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
         nw.cables = nw._pendCables.map(c => nw.makeCable(c.pts, [null, null]));
         nw._pendCables.forEach((c, j) => { nw.cables[j].L = 4 * nw.U; nw.cables[j].hook = c.hook.map(h => !h ? null : (h.t === 'cable' ? (nw.cables[h.ci] ? { t: 'cable', o: nw.cables[h.ci], i: h.i } : null) : (nw[LST[h.kind]][h.oi] ? { t: 'port', kind: h.kind, k: h.k, o: nw[LST[h.kind]][h.oi] } : null))); });
-        delete nw._pendCables;
+        nw._pendCables = null;   // (never 'delete' on the world: see the constructor)
       }
       nw.winds = old.winds.map(w => ({ ...w, pts: w.pts.map((v, i) => v * (i & 1 ? sy : sx)) }));
       nw.rebuildWind();
