@@ -326,7 +326,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v40.0</div>
+  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v40.1</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -477,12 +477,12 @@ const DEFAULTS = {
   windSpeed: 420, windAccel: 3000, windWidth: 14, windOnAnimals: 0.5,
   millSize: 34, millFriction: 0.25, millMass: 800,
   maxCreatures: 40, creatureSize: 22, creatureSwim: 60, dryTime: 10,
-  fireSpread: 1, woodBurnTime: 15, oilBurnTime: 4, fireBrush: 16, fireSize: 1.1, fireSwirl: 1, fxRise: 1, fxFlicker: 0.6, fxFlickRate: -0.5, fxLength: 1.1, fxVortex: 1, fxEddy: 1, fxWind: 0, fxCalm: 0.25, fxSharp: 0.75, fxSoft: 1, fxPal: 1, fxBright: 1, fxCore: 1, fxGlow: 3, fxSmoke: 0, fxSmokeLife: 0, fxSmokeDark: 0, fxSteam: 2, fxSparks: 1, fxSparkSize: 1, fxSparkLife: 1.25, fxSparkBright: 1, fxToon: 0, tEdge: 0.12, tB1: 0.38, tB2: 0.7, tB3: 1.6, tOl: 0.07, tOlD: 0.55, tSoft: 1, tSm: 0.12, tSmA: 0.5, fxPress: 2, fxSide: 0.6, fxRate: 40,
+  fireSpread: 1, woodBurnTime: 15, oilBurnTime: 4, fireBrush: 16, fireSize: 1.1, fireSwirl: 1, fxRise: 1, fxFlicker: 0.6, fxFlickRate: -0.5, fxLength: 1.1, fxVortex: 1, fxEddy: 1, fxWind: 0, fxCalm: 0.25, fxSharp: 0, fxSoft: 1, fxPal: 1, fxBright: 1, fxCore: 1, fxGlow: 3, fxSmoke: 0, fxSmokeLife: 0, fxSmokeDark: 0, fxSteam: 2, fxSparks: 1, fxSparkSize: 1, fxSparkLife: 1.25, fxSparkBright: 1, fxToon: 0, tEdge: 0.12, tB1: 0.38, tB2: 0.7, tB3: 1.6, tOl: 0.07, tOlD: 0.55, tSoft: 1, tSm: 0.12, tSmA: 0.5, fxPress: 2, fxSide: 0.6, fxRate: 40,
   ropeSpeed: 14, plastSpeed: 150, sandFriction: 0.8,
   lavaStone: 0, sandStone: 0, sound: 1, fuseTime: 3, bombRadius: 42, fireBombGlobs: 13, cannonSpread: 4, cannonLife: 100, cannonSpeed: 650, cannonMax: 3,
   sandLiquid: 1, autoRestart: 1,
   dbgLiquid: 1, dbgSand: 1, dbgLavaAcid: 1, dbgSprites: 1, dbgOverlay: 1,
-  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, frzD: 510, floatSleep: 1, physSubCalm: 4, tubeWall: 10, coldSlow: 5, laserVehT: 10, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
+  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, frzD: 510, fxMaxSteps: 1, fxDrawBox: 1, fireBox: 1, fireHz: 30, fxTurbQ: 1, fxFineWalls: 0, floatSleep: 1, physSubCalm: 4, tubeWall: 10, coldSlow: 5, laserVehT: 10, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
   dprCap: 1, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1, wallAA: 1, fxWaterAir: 1, lavaBoil: 2.5, rWaterLava11: 1, fxHandAir: 1, steamRise: 1, smokeRise: 0, wallGap: 0.2, bombPhys: 1, waterBehind: 1, shipBlast: 0.05, cabMidS: 0.25, cabMidT: 0.6, cabEndS: 0.25, cabEndT: 0.6, cabDevS: 0, cabDevT: 0, cabSettleD: 0.9, cabSettleT: 2, mpWalls: 1, mpBelts: 0, pistonSpeed: 85, grid: 0, gridSize: 0, gridShow: 1, gridOnlyTool: 1, gridWalls: 1, gridObj: 1, gridPower: 1, gridMach: 1, gridThings: 1, gridMove: 1, gridAngle: 3, gridOpacity: 0.3, beltLen: 1, eraseTint: 1, pzShow: 0, pzDev: 1.3, pzSock: 1.2, pzCable: 2.4, wallsFront: 1, lavaBehind: 0, fireBehind: 0, embersBehind: 0, fireBehindWalls: 0, objWater: 0.4, acidVehicle: 0.25, shootInterval: 3, shipFloat: 2, steamPuffs: 1, waterHeavy: 1, oilHeavy: 1, foamHeavy: 1, slimeHeavy: 1, fireEase: 1, wallsBurnThrough: 0, objsBurnThrough: 0, fxSteamLife: 2, fxEddyDetail: 0.5, fxUpdraft: 0.35, fxUpdTex: 0.5, fxUpdOff: 0, fxUpdShift: 0.5, fxSpots: 0.5, fxRegion: 1, fxRegionPad: 1, fxNoDown: 0.5, fxIgnite: 1.5, fxFlickSize: 0.5, fxFlickStretch: 0.5, fxSrcSize: 0.35, liqFlat: 0.5, fxHardEdge: 0, oneRes: 1, oneResAA: 0, oneResAll: 0, waterRelief: 0.6, toonAll: 0, fxWindTool: 0.65, fxTime: 0.65,
   physSub: 8, physHz: 15, physPush: 100, physFriction: 1, physBounce: 1, physSleep: 1, physSleepTime: 0.5, physShowSleep: 0, autoRemove: 1,
 };
@@ -530,6 +530,7 @@ try {
   if (!saved.v381) { CFG.wallS = 15; CFG.wallM = 30; CFG.wallL = 45; CFG.pipeWidth = 20; CFG.sewerRadius = 30; }   // sizes are now in px (the grid sizes, with or without the grid)
   if (!saved.v382) { if (CFG.cabMidT === 0.8) CFG.cabMidT = 0.6; if (CFG.cabEndT === 0.8) CFG.cabEndT = 0.6; }
   if (!saved.v383) { if (CFG.cabSettleD === 0.8) CFG.cabSettleD = 0.9; if (CFG.cabSettleT === 0.6) CFG.cabSettleT = 2; }
+  if (!saved.v400) { if (CFG.fxSharp === 0.75) CFG.fxSharp = 0; }   // faster fire: no sharpening by default
   if (!saved.v390) { if (CFG.tubeWall === 5) CFG.tubeWall = 10; CFG.showStats = 1; }
   if (!saved.v389) { if (CFG.cell === 6) CFG.cell = 5; }   // Fast: 5 px cells too (the same for every speed)
   if (!saved.v384) { if (CFG.pzSock === 1.3) CFG.pzSock = 1.2; if (CFG.pzCable === 2.6) CFG.pzCable = 2.4; }
@@ -558,7 +559,7 @@ try {
   if (!saved.v89) { if (saved.ropeSpeed === 5 || saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.woodBurnTime === 7) CFG.woodBurnTime = DEFAULTS.woodBurnTime; }
   if (!saved.v88) { if (saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.millFriction === 0.6) CFG.millFriction = DEFAULTS.millFriction; if (saved.millMass === 2500) CFG.millMass = DEFAULTS.millMass; }
 } catch (e) {}
-function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1, v258: 1, v262: 1, v263: 1, v265: 1, v280: 1, v281: 1, v282: 1, v284: 1, v285: 1, v286: 1, v291: 1, v297: 1, v299: 1, v305: 1, v306: 1, v307: 1, v310: 1, v312: 1, v314: 1, v315: 1, v316: 1, v317: 1, v321: 1, v324: 1, v325: 1, v330: 1, v332: 1, v333: 1, v336: 1, v337: 1, v340: 1, v342: 1, v354: 1, v355: 1, v361: 1, v365: 1, v367: 1, v370: 1, v371: 1, v376: 1, v380: 1, v381: 1, v382: 1, v383: 1, v384: 1, v389: 1, v390: 1 })); } catch (e) {} }
+function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1, v258: 1, v262: 1, v263: 1, v265: 1, v280: 1, v281: 1, v282: 1, v284: 1, v285: 1, v286: 1, v291: 1, v297: 1, v299: 1, v305: 1, v306: 1, v307: 1, v310: 1, v312: 1, v314: 1, v315: 1, v316: 1, v317: 1, v321: 1, v324: 1, v325: 1, v330: 1, v332: 1, v333: 1, v336: 1, v337: 1, v340: 1, v342: 1, v354: 1, v355: 1, v361: 1, v365: 1, v367: 1, v370: 1, v371: 1, v376: 1, v380: 1, v381: 1, v382: 1, v383: 1, v384: 1, v389: 1, v390: 1, v400: 1 })); } catch (e) {} }
 
 const SETTINGS = [
   { g: 'Water simulation' },
@@ -637,6 +638,13 @@ const SETTINGS = [
   { k: 'fxRate', sp: 'higher = slower (GPU – each flame step costs the same; at low FPS several steps run per frame)', l: 'Flame steps per second – quality (more = finer motion; the speed stays the same)', min: 20, max: 120, step: 5 },
   { k: 'fxRegion', sp: 'on = much faster with small fires (only the box around the fire is simulated)', l: 'Simulate flames only around the fire', toggle: 1 },
   { k: 'fxRegionPad', l: 'Room around the fire (bigger if flames or smoke get cut off at an invisible edge)', min: 0.5, max: 3, step: 0.05 },
+  { h: '⚡ Fire speed' },
+  { k: 'fxMaxSteps', sp: 'fewer = much faster on slow iPads (GPU)', l: 'Flame steps per frame at most (at low FPS the flames then move a bit slower instead of costing more)', min: 1, max: 4, step: 1 },
+  { k: 'fxDrawBox', sp: 'on = faster (GPU)', l: 'Draw flames only in the box around the fire (not the whole screen)', toggle: 1 },
+  { k: 'fireBox', sp: 'on = faster (CPU)', l: 'Heat grid: work only around hot & burning places', toggle: 1 },
+  { k: 'fireHz', sp: 'lower = faster (CPU)', l: 'Heat grid updates per second (burning, spreading, heat)', min: 10, max: 60, step: 5 },
+  { k: 'fxTurbQ', sp: 'lower = faster (GPU)', l: 'Flame turbulence noise', min: 0, max: 2, step: 1, names: ['Off', 'Cheap (1 layer)', 'Full (3 layers)'] },
+  { k: 'fxFineWalls', sp: 'on = slower (GPU)', l: 'Flames start at the exact wood edge (full resolution) – off: the 5-px grid', toggle: 1 },
   { k: 'fxPress', sp: 'fewer = faster (GPU – about 5 % of the flame work each)', l: 'Air pressure rounds (fewer = slightly less accurate swirls)', min: 2, max: 30, step: 1 },
   { h: '🔥 Flame size & shape' },
   { k: 'fireSize', sp: 'bigger = slightly slower (GPU – more screen covered by flames)', l: 'Fire size (flames)', min: 0.3, max: 10, step: 0.05 },
@@ -661,7 +669,7 @@ const SETTINGS = [
   { k: 'fxEddy', l: 'Eddy size (small ↔ big swirls)', min: 0.3, max: 3, step: 0.05 },
   { k: 'fxEddyDetail', l: 'Swirl detail (0 = only big smooth swirls, 1 = many small curls mixed in)', min: 0, max: 1, step: 0.05 },
   { k: 'fxVortex', l: 'Swirl keeping (vorticity – curls stay alive)', min: 0, max: 4, step: 0.05 },
-  { k: 'fxSharp', l: 'Sharpness of moving flames & smoke (0 = soft blur)', min: 0, max: 1, step: 0.05 },
+  { k: 'fxSharp', sp: '0 = faster (GPU: one pass & 6 reads less)', l: 'Sharpness of moving flames & smoke (0 = soft blur)', min: 0, max: 1, step: 0.05 },
   { k: 'fxCalm', l: 'Air drag (higher = calmer, slower air)', min: 0, max: 5, step: 0.05 },
   { h: '🌬️ Wind & updraft' },
   { k: 'fxWind', l: 'Wind (← left · right →)', min: -3, max: 3, step: 0.05 },
@@ -1784,7 +1792,7 @@ class World {
     this.onBurn = null; this.onBg = null; this.onDropBox = null; this.onDots = null; this.onHole = null; this.hollow = this.hollow || null;
     // every field the world ever gets is created here (bodies: see createBody), never later: Safari gives up its fast property lookups for good on a big object that gets a new field
     // after it was first used (all water loops ran ~4x slower after the first crate, even after deleting it). Keep this list complete - no 'delete' on the world either.
-    this._cl = undefined; this._cp = undefined; this._ctN = undefined; this._ctOut = undefined; this._ctPool = undefined; this._gh = undefined; this._gi = undefined; this._gn = undefined; this._mpT = undefined; this._mps = undefined; this._pendCables = undefined; this._pfb = undefined; this._pr = undefined; this._pxs = undefined; this._wlv = undefined; this._wsPool = undefined; this.anyCold = undefined; this.bodyCell = undefined; this.bodyIds = undefined; this.bodyList = undefined; this.bodyTick = undefined; this.bornN = undefined; this.dragDevs = undefined; this.flameOn = undefined; this.freezing = undefined; this.hashStep = undefined; this.lavaDebt = undefined; this.nBodies0 = undefined; this.newBomb = undefined; this.newPiece = undefined; this.prof = undefined; this.stepN = undefined; this.warm = undefined; this.windVer = undefined;
+    this._cl = undefined; this._cp = undefined; this._ctN = undefined; this._ctOut = undefined; this._ctPool = undefined; this._gh = undefined; this._gi = undefined; this._gn = undefined; this._mpT = undefined; this._mps = undefined; this._pendCables = undefined; this._pfb = undefined; this._pr = undefined; this._pxs = undefined; this._wlv = undefined; this._wsPool = undefined; this.anyCold = undefined; this.bodyCell = undefined; this.bodyIds = undefined; this.bodyList = undefined; this.bodyTick = undefined; this.bornN = undefined; this.dragDevs = undefined; this.flameOn = undefined; this.freezing = undefined; this.hashStep = undefined; this.lavaDebt = undefined; this.nBodies0 = undefined; this.newBomb = undefined; this.newPiece = undefined; this.prof = undefined; this.stepN = undefined; this.warm = undefined; this.windVer = undefined; this.fireBoxC = null;
   }
 
   /* ---- walls ---- */
@@ -2795,8 +2803,8 @@ class World {
   }
   stepFire(dt) {
     this.updateEmbers(dt);
-    this.fireDt = (this.fireDt || 0) + dt; if ((this.stepCount & 1) && this.fxLinger > 0) return;   // the heat / fire grid runs every second step (cheaper, looks the same)
-    dt = this.fireDt; this.fireDt = 0;
+    this.fireDt = (this.fireDt || 0) + dt; if (this.fxLinger > 0 && this.fireDt < 1 / Math.max(5, CFG.fireHz)) return;   // the heat / fire grid runs at a fixed rate (Setup), not every sim step: a slow frame with several sim steps costs no extra fire steps
+    dt = Math.min(this.fireDt, 0.1); this.fireDt = 0;
     const { NX, NY, h, heat, heatTmp, burn, fuel, fireSrc, smokeSrc, steamSrc, flashSrc, oilHeat, denW, denF, solid, evap, woodN } = this;
     const n = NX * NY;
     if (this.flashOn) {
@@ -2818,9 +2826,15 @@ class World {
     this.updateGlobs(dt);
     const upOff = Math.abs(this.upX) > Math.abs(this.upY) ? (this.upX > 0 ? 1 : -1) : (this.upY > 0 ? NX : -NX);
     heatTmp.set(heat);
+    let bx0 = 1, by0 = 1, bx1 = NX - 2, by1 = NY - 2;   // only the box around everything hot or burning (+2 cells: heat spreads 1 cell a step) - Setup can switch it off
+    if (CFG.fireBox) { const fT0 = this.flameT; let x0 = NX, y0 = NY, x1 = -1, y1 = -1;
+      for (let cy = 0; cy < NY; cy++) { const r = cy * NX; let any = -1, last = -1; for (let cx = 0; cx < NX; cx++) { const c = r + cx; if (heat[c] > 0 || burn[c] || oilHeat[c] > 0 || fT0[c] > 0.05) { if (any < 0) any = cx; last = cx; } }
+        if (any >= 0) { if (any < x0) x0 = any; if (last > x1) x1 = last; if (cy < y0) y0 = cy; y1 = cy; } }
+      if (x1 < 0) { bx0 = 1; by0 = 1; bx1 = 0; by1 = 0; } else { bx0 = Math.max(1, x0 - 2); by0 = Math.max(1, y0 - 2); bx1 = Math.min(NX - 2, x1 + 2); by1 = Math.min(NY - 2, y1 + 2); } }
+    this.fireBoxC = [bx0, by0, bx1, by1];
     // foam smothers its own cell and the cells under it (a blanket on top of burning oil)
     const smother = this.smother, fl = rest * 0.1;
-    for (let c = 0; c < n; c++) {
+    for (let cy = by0; cy <= by1; cy++) for (let c = cy * NX + bx0, ce = cy * NX + bx1; c <= ce; c++) {
       const a = c + upOff, b = c + 2 * upOff, d = c + 3 * upOff;
       smother[c] = (denF[c] > fl || this.denS[c] > rest * 0.3 || (a >= 0 && a < n && denF[a] > fl) || (b >= 0 && b < n && denF[b] > fl) || (d >= 0 && d < n && denF[d] > fl)) ? 1 : 0;
     }
@@ -2843,7 +2857,7 @@ class World {
       const c = (Math.random() * NX * NY) | 0; if (this.flameRaw[c] < 0.6 || Math.random() > 2.5 * dt * CFG.fxSparks) continue;
       const cx = c % NX, cy = (c / NX) | 0; this.spawnEmber((cx + Math.random()) * h, (cy + Math.random()) * h, (Math.random() - 0.5) * 50 * this.U + this.upX * 40 * this.U, (Math.random() - 0.5) * 50 * this.U + this.upY * 40 * this.U, 0.5 + Math.random() * 0.7, 0);
     }
-    for (let cy = 1; cy < NY - 1; cy++) for (let cx = 1; cx < NX - 1; cx++) {
+    for (let cy = by0; cy <= by1; cy++) for (let cx = bx0; cx <= bx1; cx++) {
       const c = cy * NX + cx, f = fuel[c];
       if (solid[c] && woodN[c] === 0) { heat[c] = 0; burn[c] = 0; continue; }   // stone blocks heat
       const t = heatTmp[c];
@@ -3125,7 +3139,7 @@ class World {
     const b = { W, H, m, th: 0, c: 1, s: 0, vx: 0, vy: 0, w: 0, x: 0, y: 0,
       blockBurn: new Float32Array(Math.ceil(W / 2) * Math.ceil(H / 2)), texDirty: true, propsDirty: false, grab: false ,
       // every field an object ever gets is listed here (Safari: a big object that gets new fields after its first use loses its fast lookups for good)
-      P: undefined, R: undefined, SH: undefined, SW: undefined, TH: undefined, TW: undefined, _nFor: undefined, am: undefined, bnd: undefined, born: undefined, bsmp: undefined, burning: undefined, coal: undefined, crumbling: undefined, cx: undefined, cy: undefined, dc: undefined, dpx: undefined, dpy: undefined, dryN: undefined, ds: undefined, dth: undefined, dvx: undefined, dvy: undefined, dw: undefined, floatK: undefined, ghAll: undefined, ghCap: undefined, ghost: undefined, hasWood: undefined, id: undefined, invI: undefined, invM: undefined, isBomb: undefined, lit: undefined, mass: undefined, n: undefined, n0: undefined, piece: undefined, pvx: undefined, pvy: undefined, pw: undefined, sdf: undefined, sdfN: undefined, ship: undefined, slT: undefined, slWL: undefined, slWet: undefined, slX: undefined, slY: undefined, sleep: undefined, sleepT: undefined, smp: undefined, stoneN: undefined, stuck: undefined, tex: undefined, vax: undefined, vay: undefined, vehicle: undefined, wasBurning: undefined, wax: undefined, way: undefined, wet: undefined, wetT: undefined, wlS: undefined };
+      P: undefined, R: undefined, SH: undefined, SW: undefined, TH: undefined, TW: undefined, _nFor: undefined, am: undefined, bnd: undefined, born: undefined, bsmp: undefined, burning: undefined, coal: undefined, crumbling: undefined, cx: undefined, cy: undefined, dc: undefined, dpx: undefined, dpy: undefined, dryN: undefined, ds: undefined, dth: undefined, dvx: undefined, dvy: undefined, dw: undefined, floatK: undefined, ghAll: undefined, ghCap: undefined, ghost: undefined, hasWood: undefined, id: undefined, invI: undefined, invM: undefined, isBomb: undefined, lit: undefined, mass: undefined, n: undefined, n0: undefined, piece: undefined, pvx: undefined, pvy: undefined, pw: undefined, sdf: undefined, sdfN: undefined, ship: undefined, slT: undefined, slWL: undefined, slWet: undefined, slX: undefined, slY: undefined, sleep: undefined, sleepT: undefined, smp: undefined, stoneN: undefined, stuck: undefined, tex: undefined, vax: undefined, vay: undefined, vehicle: undefined, wasBurning: undefined, fixT: undefined, wax: undefined, way: undefined, wet: undefined, wetT: undefined, wlS: undefined };
     if (!buildBodyProps(b)) return null;
     b.n0 = b.n; b.born = this.bornN = (this.bornN || 0) + 1; if (this.newPiece) b.piece = true;
     b.x = x0 + b.cx; b.y = y0 + b.cy;
@@ -3160,11 +3174,13 @@ class World {
       const ii = i + di, jj = j + dj; if ((di || dj) && ii >= 0 && jj >= 0 && ii < b.W && jj < b.H && !b.m[jj * b.W + ii]) this.texBlock(b, ii, jj, ii + 1, jj + 1, clr); }
     b.propsDirty = true;
   }
-  fixBodies() {
+  fixBodies(minGap) {
+    const now = performance.now();
     for (let i = this.bodies.length - 1; i >= 0; i--) {
       const b = this.bodies[i];
       if (!b.propsDirty) continue;
-      b.propsDirty = false;
+      if (minGap && b.fixT && now - b.fixT < minGap * 1000) continue;   // (rebuilt a moment ago: the rest waits - it stays marked)
+      b.fixT = now; b.propsDirty = false;
       this.splitBody(b);                          // broken into separate pieces: each piece becomes its own object
       if (!buildBodyProps(b) || (b.n < 20 && (b.n0 || 0) > 20)) { this.crumbleFx(b.x, b.y, 10 * this.U); this.bodies.splice(this.bodies.indexOf(b), 1); }   // crumbs vanish
     }
@@ -3631,8 +3647,14 @@ class World {
   burnBodies(dt) {
     let nb = 0;
     const rest = this.restDensity, heat = this.heat, fireSrc = this.fireSrc, smokeSrc = this.smokeSrc, denW = this.denW, smother = this.smother, U = this.U;
+    const NXc = this.NX, NYc = this.NY, hc = this.h;
     for (const b of this.bodies) {
       if (!b.hasWood) continue;
+      if (!b.burning && !b.crumbling) {            // not burning: look at it only if there is heat near it (most wooden objects are nowhere near a fire)
+        const x0 = Math.max(0, ((b.x - b.R) / hc) | 0), x1 = Math.min(NXc - 1, ((b.x + b.R) / hc) | 0), y0 = Math.max(0, ((b.y - b.R) / hc) | 0), y1 = Math.min(NYc - 1, ((b.y + b.R) / hc) | 0);
+        let warm = false; for (let y = y0; y <= y1 && !warm; y++) for (let x = x0; x <= x1; x++) if (heat[y * NXc + x] > 0.5) { warm = true; break; }
+        if (!warm) continue;
+      }
       const smp = b.smp, c = b.c, s = b.s, BW = Math.ceil(b.W / 2);
       let burningHere = 0;
       for (let k = 0; k < smp.length; k += 5) {
@@ -3694,7 +3716,7 @@ class World {
       }
     }
     this.bodyBurning = nb;
-    this.fixBodies();
+    this.fixBodies(0.1);   // (burning away: each object's shape is rebuilt at most 10 times a second)
   }
   blockOnSurface(b, blk) {      // a block with open air (or burnt-away wood) next to it
     const BW = Math.ceil(b.W / 2), BH = Math.ceil(b.H / 2), bx = blk % BW, by = (blk / BW) | 0;
@@ -5849,7 +5871,8 @@ float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); 
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
 uniform float uEDet;
-float pot(vec2 p){ return vn(p) + uEDet * vn(p * 2.03 + 17.3) + uEDet * uEDet * vn(p * 4.11 + 5.7); }   // (swirl detail: how much finer swirls are mixed in)
+uniform float uTurbQ;
+float pot(vec2 p){ return uTurbQ > 1.5 ? vn(p) + uEDet * vn(p * 2.03 + 17.3) + uEDet * uEDet * vn(p * 4.11 + 5.7) : vn(p); }   // (Setup: full = 3 noise layers, cheap = 1)   // (swirl detail: how much finer swirls are mixed in)
 void main(){
   vec2 v = texture(uVel, vUv).xy;
   vec2 vm = texture(uVel, vUv - v * uDt * 0.5 * uInvDomain).xy;        // midpoint backtrace (RK2): steady even with big steps
@@ -5876,13 +5899,13 @@ void main(){
   vec2 wz = texture(uWindT, vUv).gb * 2.0 - 1.0; float wf = length(wz);       // wind tool zones (same as for water)
   if (wf > 0.02 && uWA > 0.0) { vec2 wd = wz / wf; float vt = dot(nv, wd), tg = uWS * wf; nv += wd * clamp(tg - vt, 0.0, uWA * wf * uDt); }
   // vorticity confinement: keeps the swirls alive (they would blur away on a coarse grid)
-  float c = texture(uCurl, vUv).x;
-  float cL = abs(texture(uCurl, vUv - vec2(uTexel.x, 0.)).x), cR = abs(texture(uCurl, vUv + vec2(uTexel.x, 0.)).x);
-  float cB = abs(texture(uCurl, vUv - vec2(0., uTexel.y)).x), cT = abs(texture(uCurl, vUv + vec2(0., uTexel.y)).x);
+  float c = texture(uCurl, vUv).y;
+  float cL = abs(texture(uCurl, vUv - vec2(uTexel.x, 0.)).y), cR = abs(texture(uCurl, vUv + vec2(uTexel.x, 0.)).y);
+  float cB = abs(texture(uCurl, vUv - vec2(0., uTexel.y)).y), cT = abs(texture(uCurl, vUv + vec2(0., uTexel.y)).y);
   vec2 g = vec2(cR - cL, cT - cB); g /= length(g) + 1e-4;
   nv += vec2(g.y, -g.x) * c * uVort * uDt;
   // turbulence: a divergence-free curl-noise push, only where it is hot -> flames break into licking tongues & eddies
-  if (T > 0.02) {
+  if (T > 0.02 && uTurbQ > 0.5) {
     vec2 q = vUv / uInvDomain * 0.16 / (uEddy * max(1.0, uRes * 0.6)) - uUp * vec2(1., -1.) * uTime * 1.6;
     float e = 0.35, p0 = pot(q), px = pot(q + vec2(e, 0.)), py = pot(q + vec2(0., e));
     nv += vec2(py - p0, -(px - p0)) / e * min(T, 1.2) * uTurb * uDt;
@@ -5898,9 +5921,9 @@ void main(){
 const FS_F_DIV = `#version 300 es
 precision highp float; in vec2 vUv; uniform sampler2D uVel; uniform vec2 uTexel; out vec4 o;
 void main(){
-  float L = texture(uVel, vUv - vec2(uTexel.x, 0.)).x, R = texture(uVel, vUv + vec2(uTexel.x, 0.)).x;
-  float B = texture(uVel, vUv - vec2(0., uTexel.y)).y, T = texture(uVel, vUv + vec2(0., uTexel.y)).y;
-  o = vec4(0.5 * ((R - L) + (T - B)), 0., 0., 1.);
+  vec2 L = texture(uVel, vUv - vec2(uTexel.x, 0.)).xy, R = texture(uVel, vUv + vec2(uTexel.x, 0.)).xy;
+  vec2 B = texture(uVel, vUv - vec2(0., uTexel.y)).xy, T = texture(uVel, vUv + vec2(0., uTexel.y)).xy;
+  o = vec4(0.5 * ((R.x - L.x) + (T.y - B.y)), 0.5 * ((R.y - L.y) - (T.x - B.x)), 0., 1.);   // x: divergence (for the pressure) · y: swirl (used by the next velocity pass - no separate swirl pass)
 }`;
 const FS_F_JAC = `#version 300 es
 precision highp float; in vec2 vUv; uniform sampler2D uP, uDiv; uniform vec2 uTexel; out vec4 o;
@@ -5923,22 +5946,26 @@ precision highp float; in vec2 vUv; uniform sampler2D uVel, uScal; uniform vec2 
 void main(){ vec2 v = texture(uVel, vUv).xy; v = texture(uVel, vUv - v * uDt * 0.5 * uInvDomain).xy; o = texture(uScal, vUv - v * uDt * uInvDomain); }`;
 const FS_F_SCAL = `#version 300 es
 precision highp float; in vec2 vUv;
-uniform sampler2D uVel, uScal, uAdv, uSrc, uSolid; uniform vec2 uInvDomain, uTexel; uniform vec4 uBox; uniform float uSrcN, uSpots, uSteamL, uDt, uTime, uSize, uMaxF, uShape, uSharp, uFlick, uFRate, uLen, uSmoke, uSmokeL, uSteam; uniform vec2 uFine;
+uniform sampler2D uVel, uScal, uAdv, uSrc, uSolid, uSolG; uniform vec2 uInvDomain, uTexel, uGT; uniform float uFineW; uniform vec4 uBox; uniform float uSrcN, uSpots, uSteamL, uDt, uTime, uSize, uMaxF, uShape, uSharp, uFlick, uFRate, uLen, uSmoke, uSmokeL, uSteam; uniform vec2 uFine;
 out vec4 o;
 void main(){
   vec2 v = texture(uVel, vUv).xy; v = texture(uVel, vUv - v * uDt * 0.5 * uInvDomain).xy; vec2 d = v * uDt * uInvDomain;
-  vec4 s1 = texture(uAdv, vUv);                                 // plain semi-Lagrangian result
-  vec4 back = texture(uAdv, vUv + d);                            // ...advected back again
-  vec4 s = s1 + 0.5 * uSharp * (texture(uScal, vUv) - back);              // MacCormack: remove the blur error
-  vec2 p = (vUv - d) / uTexel - 0.5, f = floor(p) + 0.5;          // clamp to the 4 source texels -> no overshoot
-  vec4 a0 = texture(uScal, f * uTexel), a1 = texture(uScal, (f + vec2(1, 0)) * uTexel), a2 = texture(uScal, (f + vec2(0, 1)) * uTexel), a3 = texture(uScal, (f + vec2(1, 1)) * uTexel);
-  s = clamp(s, min(min(a0, a1), min(a2, a3)), max(max(a0, a1), max(a2, a3)));
+  vec4 s;
+  if (uSharp > 0.0) {                                           // (Setup 'Sharpness' > 0: 6 more reads & the extra flow pass)
+    vec4 s1 = texture(uAdv, vUv);                               // plain semi-Lagrangian result
+    vec4 back = texture(uAdv, vUv + d);                          // ...advected back again
+    s = s1 + 0.5 * uSharp * (texture(uScal, vUv) - back);        // MacCormack: remove the blur error
+    vec2 p = (vUv - d) / uTexel - 0.5, f = floor(p) + 0.5;        // clamp to the 4 source texels -> no overshoot
+    vec4 a0 = texture(uScal, f * uTexel), a1 = texture(uScal, (f + vec2(1, 0)) * uTexel), a2 = texture(uScal, (f + vec2(0, 1)) * uTexel), a3 = texture(uScal, (f + vec2(1, 1)) * uTexel);
+    s = clamp(s, min(min(a0, a1), min(a2, a3)), max(max(a0, a1), max(a2, a3)));
+  } else s = texture(uScal, vUv - d);                           // plain: one read, a bit softer
   vec4 src = texture(uSrc, vUv);
   if (uShape > 0.5) {                     // flames start at the real edge of the wood (full resolution), not on the 5-px heat cells
-    vec2 a = vec2(uFine.x * 1.5, 0.0), b = vec2(0.0, uFine.y * 1.5), A = a * 3.5, B = b * 3.5;
-    float wH = texture(uSolid, vUv).g;
-    float wN = max(max(texture(uSolid, vUv + a).g, texture(uSolid, vUv - a).g), max(texture(uSolid, vUv + b).g, texture(uSolid, vUv - b).g));
-    float wC = max(wH, max(max(texture(uSolid, vUv + A).g, texture(uSolid, vUv - A).g), max(texture(uSolid, vUv + B).g, texture(uSolid, vUv - B).g)));
+    float wH, wN;
+    if (uFineW > 0.5) { vec2 a = vec2(uFine.x * 1.5, 0.0), b = vec2(0.0, uFine.y * 1.5);   // full-resolution wall shape (Setup)
+      wH = texture(uSolid, vUv).g; wN = max(max(texture(uSolid, vUv + a).g, texture(uSolid, vUv - a).g), max(texture(uSolid, vUv + b).g, texture(uSolid, vUv - b).g)); }
+    else { vec2 a = vec2(uGT.x * 0.5, 0.0), b = vec2(0.0, uGT.y * 0.5);           // the 5-px heat grid (small texture: much faster)
+      wH = texture(uSolG, vUv).a; wN = max(max(texture(uSolG, vUv + a).a, texture(uSolG, vUv - a).a), max(texture(uSolG, vUv + b).a, texture(uSolG, vUv - b).a)); }
     float inside = wH, atEdge = wN * (1.0 - wH);                    // the pixel is wood / air touching wood / plain air
     src.r *= mix(mix(1.0, uShape, atEdge), 0.3, inside);   // brightest right at the wood surface, weak inside it, unchanged in the air around (no empty rim)
   }
@@ -6079,7 +6106,7 @@ const FIRE_PAL = [   // edge → core; all real flame colours (differences: more
   [[0.5, 0.08, 0.0], [1.0, 0.4, 0.05], [1.0, 0.8, 0.3], [1.0, 0.95, 0.6], [1.0, 1.0, 0.85]]];        // bright yellow-white (gas-rich)
 class FireFX {
   constructor(R) {
-    this.vel = undefined; this.scal = undefined; this.prs = undefined; this.curl = undefined; this.srcBuf = undefined; this.solBuf = undefined; this.wvBuf = undefined; this.wallTex = undefined; this.wallBuf = undefined; this.srcBox = undefined; this.boxes = undefined; this.lastRg = undefined; this.fadeBox = undefined; this.rg = undefined; this.rbChecked = undefined; this.mixA = undefined;   // (all fields made up front - see World)
+    this.wvBox = null; this.vel = undefined; this.scal = undefined; this.prs = undefined; this.curl = undefined; this.srcBuf = undefined; this.solBuf = undefined; this.wvBuf = undefined; this.wallTex = undefined; this.wallBuf = undefined; this.srcBox = undefined; this.boxes = undefined; this.lastRg = undefined; this.fadeBox = undefined; this.rg = undefined; this.rbChecked = undefined; this.mixA = undefined;   // (all fields made up front - see World)
     this.R = R; const gl = this.gl = R.gl;
     this.ok = R.floatFB;
     const P = fs => R.program(VS_FULL, fs);
@@ -6142,13 +6169,17 @@ class FireFX {
     this.srcBox = x1 >= 0 ? [x0 * world.h, y0 * world.h, (x1 + 1) * world.h, (y1 + 1) * world.h] : null;   // where something burns / smokes (sim px)
     gl.bindTexture(gl.TEXTURE_2D, this.srcTex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NY, gl.RGBA, gl.UNSIGNED_BYTE, b);
-    if (CFG.fxWaterAir > 0) {                     // moving water drags the air (flames, smoke, steam) - 4 bytes per 5-px cell, cheap
-      const W = this.wvBuf, u = world.u, v = world.v, dw = world.denW, th = world.restDensity * 0.3, sc = 127 / (400 * world.U);
-      for (let c = 0, j = 0; c < n; c++, j += 4) {
+    if (CFG.fxWaterAir > 0) {                     // moving water drags the air (flames, smoke, steam) - only needed inside the simulated box around the fire
+      const W = this.wvBuf, u = world.u, v = world.v, dw = world.denW, th = world.restDensity * 0.3, sc = 127 / (400 * world.U), rg = this.lastRg;
+      let b = [0, 0, NX - 1, NY - 1];
+      if (rg && CFG.fxRegion) b = rg[2] > rg[0] ? [Math.max(0, Math.floor(rg[0] / this.w * NX) - 2), Math.max(0, Math.floor(rg[1] / this.h * NY) - 2), Math.min(NX - 1, Math.ceil(rg[2] / this.w * NX) + 2), Math.min(NY - 1, Math.ceil(rg[3] / this.h * NY) + 2)] : null;
+      const P = this.wvBox;                          // clear what the last box filled
+      if (P) for (let y = P[1]; y <= P[3]; y++) for (let c = y * NX + P[0], j = c * 4; c <= y * NX + P[2]; c++, j += 4) { W[j] = 128; W[j + 1] = 128; W[j + 3] = 0; }
+      if (b) for (let y = b[1]; y <= b[3]; y++) for (let c = y * NX + b[0], j = c * 4; c <= y * NX + b[2]; c++, j += 4) {
         if (dw[c] > th) { const wu = (u[c] + u[c + 1]) * 0.5, wv = (v[c] + v[c + NX]) * 0.5; W[j] = Math.max(1, Math.min(255, 128 + wu * sc)); W[j + 1] = Math.max(1, Math.min(255, 128 + wv * sc)); W[j + 3] = 255; }
-        else { W[j] = 128; W[j + 1] = 128; W[j + 3] = 0; }
       }
-      gl.bindTexture(gl.TEXTURE_2D, this.wvTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NY, gl.RGBA, gl.UNSIGNED_BYTE, W);
+      if (b || P) { gl.bindTexture(gl.TEXTURE_2D, this.wvTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NY, gl.RGBA, gl.UNSIGNED_BYTE, W); }
+      this.wvBox = b;
     }
     if ((world.windVer || 0) !== this.windVer) {           // wind zones -> g,b of the small solid texture (flames feel the wind)
       this.windVer = world.windVer || 0; const s = this.solBuf, wx = world.windX, wy = world.windY;
@@ -6159,7 +6190,7 @@ class FireFX {
       this.solidVer = world.wallsVersion;
       const s = this.solBuf, so = world.solid, fu = world.fuel;
       const wn = world.woodN;
-      for (let c = 0; c < n; c++) s[c * 4] = (so[c] && wn[c] === 0) ? 255 : 0;
+      for (let c = 0; c < n; c++) { s[c * 4] = (so[c] && wn[c] === 0) ? 255 : 0; s[c * 4 + 3] = wn[c] > 0 ? 255 : 0; }   // a: wood (flames start at its edge - 5-px version)
       gl.bindTexture(gl.TEXTURE_2D, this.solidTex);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NX, NY, gl.RGBA, gl.UNSIGNED_BYTE, s);
       const wb = this.wallBuf, wl = world.wall, wm = world.mat, nP = world.MW * world.MH; for (let i = 0; i < nP; i++) { const fu = wl[i] && (wm[i] === 2 || wm[i] === 4); wb[2 * i] = wl[i] && !fu ? 255 : 0; wb[2 * i + 1] = fu ? 255 : 0; }   // stone & pencil block the flames (wood & coal burn, so not)
@@ -6187,9 +6218,8 @@ class FireFX {
     dt = Math.min(dt, 1 / 25);
     const swap = k => { const t = this[k][0]; this[k][0] = this[k][1]; this[k][1] = t; };
     const texel = L => gl.uniform2f(L('uTexel'), tx, ty);
-    this.run(this.pCurl, this.curl, { uVel: this.vel[0][0] }, texel);
     this.run(this.pVel, this.vel[1], { uVel: this.vel[0][0], uScal: this.scal[0][0], uCurl: this.curl[0], uSolid: this.wallTex, uWindT: this.solidTex, uWV: this.wvTex }, L => {
-      gl.uniform1f(L('uWK'), CFG.fxWaterAir); gl.uniform1f(L('uWVS'), 400 * U); gl.uniform1f(L('uHK'), CFG.fxHandAir); gl.uniform1f(L('uHR'), 22 * U);
+      gl.uniform1f(L('uWK'), CFG.fxWaterAir); gl.uniform1f(L('uTurbQ'), CFG.fxTurbQ); gl.uniform1f(L('uWVS'), 400 * U); gl.uniform1f(L('uHK'), CFG.fxHandAir); gl.uniform1f(L('uHR'), 22 * U);
       { const H = new Float32Array(16).fill(-9); (world.stirs || []).slice(0, 4).forEach((s, k) => { H[4 * k] = s.x / world.MW; H[4 * k + 1] = s.y / world.MH; H[4 * k + 2] = s.vx; H[4 * k + 3] = s.vy; }); gl.uniform4fv(L('uHand[0]'), H); }
       gl.uniform1f(L('uWS'), CFG.windSpeed * U * CFG.fxWindTool); gl.uniform1f(L('uUpd'), CFG.fxUpdraft * 100 * U); gl.uniform1f(L('uStR'), CFG.steamRise); gl.uniform1f(L('uSmR'), CFG.smokeRise); gl.uniform1f(L('uUpdTex'), CFG.fxUpdTex); gl.uniform1f(L('uUpdOff'), CFG.fxUpdOff); gl.uniform1f(L('uUpdShift'), CFG.fxUpdShift); gl.uniform1f(L('uSrcN'), CFG.fxSrcSize); gl.uniform1f(L('uWA'), CFG.windAccel * U * CFG.fxWindTool);
       texel(L); gl.uniform2f(L('uInvDomain'), 1 / world.MW, 1 / world.MH); gl.uniform2f(L('uUp'), world.upX, world.upY);
@@ -6201,9 +6231,9 @@ class FireFX {
     for (let k = 0; k < (CFG.fxPress | 0); k++) { this.run(this.pJac, this.prs[1], { uP: this.prs[0][0], uDiv: this.curl[0] }, texel); swap('prs'); }
     this.run(this.pProj, this.vel[1], { uVel: this.vel[0][0], uP: this.prs[0][0], uSolid: this.wallTex }, L => { texel(L); gl.uniform2f(L('uUp'), world.upX, world.upY); gl.uniform1f(L('uNoDown'), CFG.fxNoDown); });
     swap('vel');
-    this.run(this.pAdv, this.prs[1], { uVel: this.vel[0][0], uScal: this.scal[0][0] }, L => { gl.uniform2f(L('uInvDomain'), 1 / world.MW, 1 / world.MH); gl.uniform1f(L('uDt'), dt); });
-    this.run(this.pScal, this.scal[1], { uVel: this.vel[0][0], uScal: this.scal[0][0], uAdv: this.prs[1][0], uSrc: this.srcTex, uSolid: this.wallTex }, L => {
-      texel(L);
+    if (CFG.fxSharp > 0) this.run(this.pAdv, this.prs[1], { uVel: this.vel[0][0], uScal: this.scal[0][0] }, L => { gl.uniform2f(L('uInvDomain'), 1 / world.MW, 1 / world.MH); gl.uniform1f(L('uDt'), dt); });
+    this.run(this.pScal, this.scal[1], { uVel: this.vel[0][0], uScal: this.scal[0][0], uAdv: this.prs[1][0], uSrc: this.srcTex, uSolid: this.wallTex, uSolG: this.solidTex }, L => {
+      texel(L); gl.uniform1f(L('uFineW'), CFG.fxFineWalls); gl.uniform2f(L('uGT'), 1 / world.NX, 1 / world.NY);
       gl.uniform2f(L('uInvDomain'), 1 / world.MW, 1 / world.MH); gl.uniform1f(L('uDt'), dt); gl.uniform1f(L('uTime'), time);
       gl.uniform1f(L('uSize'), CFG.fireSize); gl.uniform1f(L('uMaxF'), CFG.flameMax); gl.uniform1f(L('uShape'), CFG.flameEdge ? CFG.flameEdgeK : 0); gl.uniform2f(L('uFine'), 1 / world.MW, 1 / world.MH);
       gl.uniform1f(L('uSharp'), CFG.fxSharp); gl.uniform1f(L('uSrcN'), CFG.fxSrcSize); gl.uniform1f(L('uSpots'), CFG.fxSpots); gl.uniform1f(L('uSteamL'), CFG.fxSteamLife); { const B = this.rg; if (B) gl.uniform4f(L('uBox'), B[0] <= 0 ? -1e4 : B[0], B[1] <= 0 ? -1e4 : B[1], B[2] >= this.w ? 1e4 : B[2], B[3] >= this.h ? 1e4 : B[3]); else gl.uniform4f(L('uBox'), -1e4, -1e4, 1e4, 1e4); } gl.uniform1f(L('uFlick'), CFG.fxFlicker); gl.uniform1f(L('uFRate'), CFG.fxFlickRate); gl.uniform1f(L('uLen'), CFG.fxLength); gl.uniform1f(L('uSmoke'), CFG.fxSmoke); gl.uniform1f(L('uSmokeL'), CFG.fxSmokeLife); gl.uniform1f(L('uSteam'), CFG.steamPuffs ? Math.max(1.5, CFG.fxSteam) : CFG.fxSteam);   // (steam only ever comes from water meeting fire / lava)
@@ -6277,6 +6307,13 @@ class FireFX {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const tex = this.ok ? this.scal[0][0] : this.srcTex;
     const tw = this.ok ? this.w : world.NX, th = this.ok ? this.h : world.NY;
+    const rg = this.ok && CFG.fxDrawBox && CFG.fxRegion ? this.lastRg : null;
+    if (rg) {                                       // draw only the simulated box around the fire (+ room for the glow): the rest of the screen costs nothing
+      if (rg[2] <= rg[0] || rg[3] <= rg[1]) { gl.disable(gl.BLEND); return; }
+      const ow = this.R.ow || this.R.canvas.width, oh = this.R.oh || this.R.canvas.height, m = Math.ceil(12 * ow / world.MW) + 2;
+      const x0 = Math.max(0, Math.floor(rg[0] / tw * ow) - m), x1 = Math.min(ow, Math.ceil(rg[2] / tw * ow) + m), y0 = Math.max(0, Math.floor((1 - rg[3] / th) * oh) - m), y1 = Math.min(oh, Math.ceil((1 - rg[1] / th) * oh) + m);
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, y0, x1 - x0, y1 - y0);
+    }
     const prev = this.ok ? this.scal[1][0] : tex;
     this.run(this.pDraw, null, { uScal: tex, uPrev: prev }, L => {
       gl.uniform1f(L('uMix'), this.ok ? this.mixA : 1);
@@ -6285,7 +6322,7 @@ class FireFX {
       const P = FIRE_PAL[CFG.fxPal | 0] || FIRE_PAL[0]; ['uC0', 'uC1', 'uC2', 'uC3', 'uC4'].forEach((n, i) => gl.uniform3f(L(n), P[i][0], P[i][1], P[i][2]));
       gl.uniform1f(L('uFSz'), CFG.fxFlickSize); gl.uniform1f(L('uFStr'), CFG.fxFlickStretch); gl.uniform1f(L('uFlick'), CFG.fxFlicker); gl.uniform1f(L('uFRate'), CFG.fxFlickRate); gl.uniform1f(L('uSoft'), CFG.fxSoft); gl.uniform1f(L('uBright'), CFG.fxBright); gl.uniform1f(L('uCore'), CFG.fxCore); gl.uniform1f(L('uGlow'), CFG.fxGlow); gl.uniform1f(L('uSmokeD'), CFG.fxSmokeDark);
     });
-    gl.disable(gl.BLEND);
+    gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST);
   }
   drawEmbers(world) {
     const n = world.nEmb; if (!n) return;
@@ -6569,7 +6606,7 @@ class Renderer {
       this.fireDt = Math.min(0.2, (this.fireDt || 0) + fdt);   // fixed-rate flame steps (in flame time)
       const sdt = CFG.fxTime / CFG.fxRate;                     // steps per real second stay = the slider
       if (this.fireDt >= sdt * 0.95) {
-        const n = Math.min(4, Math.max(1, Math.round(this.fireDt / sdt))), h = Math.min(this.fireDt / n, 1 / 25);
+        const n = Math.min(Math.max(1, CFG.fxMaxSteps | 0), Math.max(1, Math.round(this.fireDt / sdt))), h = Math.min(this.fireDt / n, 1 / 25);   // (Setup: at most this many steps a frame - a slow iPad lets the flames move a bit slower instead of falling further behind)
         for (let i = 0; i < n; i++) this.fire.step(world, h, this.fireT - (n - 1 - i) * h, i === n - 1, i === 0);
         this.fireDt = 0;
       }
