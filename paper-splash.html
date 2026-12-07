@@ -326,7 +326,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v39.9</div>
+  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v40.0</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -1177,6 +1177,34 @@ function stoneRGB(mx, my, out) {
 }
 const LIGHT_X = -0.7071, LIGHT_Y = -0.7071;
 const EBX = [], EBY = []; for (let k = 0; k < 8; k++) { EBX.push(Math.cos(k * Math.PI / 4 + 0.39) * 3.4); EBY.push(Math.sin(k * Math.PI / 4 + 0.39) * 3.4); }   // edge-smoothing ring (mask px)     // light from the top-left (screen space)
+// background redraws are collected and done once per frame: each changed cell once, neighbours merged into one rectangle.
+// (A big fire asked for ~700 small redraws per frame - about 25 ms; the same cell many times.)
+let bgMask = null, bgAny = false;
+function queueBG(x0, y0, x1, y1) {              // a changed box (mask px): redrawn with its shape (bevels, shadows) at the end of the frame
+  const w = world; if (!w) return; const h = w.h, NX = w.NX, NY = w.NY;
+  if (!bgMask || bgMask.length !== NX * NY) bgMask = new Uint8Array(NX * NY);
+  const cx0 = Math.max(0, Math.floor(x0 / h)), cy0 = Math.max(0, Math.floor(y0 / h)), cx1 = Math.min(NX - 1, Math.floor((x1 - 1) / h)), cy1 = Math.min(NY - 1, Math.floor((y1 - 1) / h));
+  for (let y = cy0; y <= cy1; y++) for (let x = cx0; x <= cx1; x++) bgMask[y * NX + x] = 2;
+  bgAny = true;
+}
+function flushBG() {
+  const w = world; if (!w) return; const h = w.h, NX = w.NX, NY = w.NY, n = NX * NY;
+  if (!bgMask || bgMask.length !== n) { bgMask = new Uint8Array(n); bgAny = false; }
+  const M = bgMask, CL = w.charList, CM = w.charMark;
+  if (CL.length) {                               // blackening wood: at most 120 cells a frame (the rest next frame - it darkens slowly anyway)
+    const take = Math.min(CL.length, 120);
+    for (let i = 0; i < take; i++) { const c = CL[i]; CM[c] = 0; if (!M[c]) M[c] = 1; }
+    CL.splice(0, take); bgAny = true;
+  }
+  if (!bgAny) return; bgAny = false;
+  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {       // greedy rectangles: run to the right, then grow down while the whole run is marked the same
+    const v = M[y * NX + x]; if (!v) continue;
+    let x1 = x; while (x1 + 1 < NX && M[y * NX + x1 + 1] === v) x1++;
+    let y1 = y; grow: while (y1 + 1 < NY) { for (let q = x; q <= x1; q++) if (M[(y1 + 1) * NX + q] !== v) break grow; y1++; }
+    for (let yy = y; yy <= y1; yy++) M.fill(0, yy * NX + x, yy * NX + x1 + 1);
+    renderBG(x * h - 1, y * h - 1, (x1 + 1) * h + 1, (y1 + 1) * h + 1, v === 1);
+  }
+}
 function renderBG(x0, y0, x1, y1, sameShape) {      // box in mask px
   if (CFG.look3d && !sameShape) { x0 -= 3; y0 -= 3; x1 += 3; y1 += 3; }   // room for bevels & shadows of changed walls
   const { W, H, MW, MH, kx, ky, img, photo, paper } = BG, w = world;
@@ -1710,7 +1738,7 @@ class World {
     this.denF = F(); this.denA = F(); this.denS = F(); this.denL = F(); this.lavaN = 0; this.heat = F(); this.heatTmp = F(); this.fuel = F();
     this.fireSrc = F(); this.smokeSrc = F(); this.steamSrc = F(); this.flashSrc = F(); this.oilHeat = F();
     this.burn = new Uint8Array(n); this.evap = new Uint8Array(n); this.smother = new Uint8Array(n); this.woodN = new Int32Array(n); this.coalN = new Int32Array(n);
-    this.char = new Float32Array(n).fill(1); this.charList = [];
+    this.char = new Float32Array(n).fill(1); this.charList = []; this.charMark = new Uint8Array(n);   // (charMark: a cell is listed once until it is redrawn)
     this.solid = new Uint8Array(n); this.type = new Uint8Array(n);
     this.validU = new Uint8Array(n); this.validV = new Uint8Array(n);
     this.fixU = new Uint8Array(n); this.fixV = new Uint8Array(n);
@@ -2749,6 +2777,7 @@ class World {
       if (smokeSrc[c] < 0.2) smokeSrc[c] = 0.2;
     }
   }
+  markChar(c) { if (!this.charMark[c]) { this.charMark[c] = 1; this.charList.push(c); } }   // blackening wood: redraw this cell (once, however often it is asked)
   wetNear(c, R) {                        // is there water within R cells? (only asked for burning cells: few)
     const d = this.denW, t = this.restDensity * 0.3, NX = this.NX, NY = this.NY, cx = c % NX, cy = (c / NX) | 0;
     for (let y = Math.max(0, cy - R); y <= Math.min(NY - 1, cy + R); y++) for (let x = Math.max(0, cx - R); x <= Math.min(NX - 1, cx + R); x++) if (d[y * NX + x] > t) return true;
@@ -2825,8 +2854,7 @@ class World {
       if (plastCnt[c] > 0 && nt > 0.5) this.triggerPlast(c);
       const foamy = smother[c] === 1;
       let wet = denW[c] > rest * 0.3;
-      if (!wet && nt > 0.3 && this.wetAround(c) >= 3) wet = true;              // a hot spot with water around goes out
-      if (!wet && woodN[c] > 0 && (burn[c] || nt > 0.4)) wet = this.wetAround(c) >= 1 || (burn[c] && this.wetNear(c, 3));   // water touching (or close to) burning wood puts it out - also a bit inside the wood
+      if (!wet && woodN[c] > 0 && (burn[c] || nt > 0.4)) wet = this.wetAround(c) >= 1;   // only water really touching burning wood puts it out (water nearby changes nothing: everything burns the same)
       if (wet || foamy) {
         if ((burn[c] || nt > 0.35) && !oh) {
           steamSrc[c] = 1;
@@ -2842,7 +2870,7 @@ class World {
         if (nt < 1.15) nt = 1.15;
         fireSrc[c] = 1; if (smokeSrc[c] < 0.35) smokeSrc[c] = 0.35;
         if (!this.coalN[c]) fuel[c] = f - burnRate;   // coal keeps burning without burning away
-        if (this.char[c] > 0.05) { this.char[c] = Math.max(0.05, this.char[c] - burnRate * 2.5); if (Math.random() < 0.2) this.charList.push(c); }   // blackens quickly while it burns (redrawn now and then)
+        if (this.char[c] > 0.05) { this.char[c] = Math.max(0.05, this.char[c] - burnRate * 2.5); if (Math.random() < 0.2) this.markChar(c); }   // blackens quickly while it burns (redrawn now and then)
         if (fuel[c] <= 0) { fuel[c] = 0; burn[c] = 0; this.burnQueue.push(c); }
         if (Math.random() < 1.6 * dt * CFG.fxSparks) { const up = (0.5 + Math.random() * 1.5) * h, px = (cx + Math.random()) * h + this.upX * up, py = (cy + Math.random()) * h + this.upY * up;   // sparks only where the flame is really hot
           if (this.flameRaw[this.cellOf(px, py)] > 0.5 || !this.fv) this.spawnEmber(px, py,
@@ -2852,7 +2880,7 @@ class World {
         const nbB = burn[c - 1] | burn[c + 1] | burn[c - NX] | burn[c + NX] | burn[c - NX - 1] | burn[c - NX + 1] | burn[c + NX - 1] | burn[c + NX + 1];
         if ((nbB && Math.random() < spreadP) || ((nt > 0.5 || fT[c] > 0.5) && Math.random() < ign)) burn[c] = 1;
       }
-      if (!burn[c] && woodN[c] > 0 && nt > 0.5 && this.char[c] > 0.35) { this.char[c] -= burnRate * 1.5 * nt; if (Math.random() < 0.1) this.charList.push(c); }   // hot wood next to the flames gets scorched dark
+      if (!burn[c] && woodN[c] > 0 && nt > 0.5 && this.char[c] > 0.35) { this.char[c] -= burnRate * 1.5 * nt; if (Math.random() < 0.1) this.markChar(c); }   // hot wood next to the flames gets scorched dark
       if (oh > 0 && Math.random() < 1.5 * dt) this.spawnEmber((cx + Math.random()) * h, (cy + Math.random()) * h, 0, 0, 0.5 + Math.random() * 0.7, 0);
       if (nt > 0.75 && fireSrc[c] < 0.6 && !wet) fireSrc[c] = Math.max(fireSrc[c], Math.min(0.6, (nt - 0.75) * 1.4));   // hot air glows as flame tongues
       if (nt < 0.004) nt = 0; else hot = true;
@@ -4266,7 +4294,7 @@ class World {
     for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
       const c = cy * NX + cx; if (!woodN[c]) continue;
       const d = Math.hypot((cx + 0.5) * h - x, (cy + 0.5) * h - y) / R; if (d >= 1) continue;
-      const q = clamp((d - 0.55) / 0.45, 0, 1), v = 0.06 + 0.94 * q * q * (0.85 + 0.3 * Math.random()); if (v < ch[c]) { ch[c] = v; this.charList.push(c); }   // black at the broken edge, fading out
+      const q = clamp((d - 0.55) / 0.45, 0, 1), v = 0.06 + 0.94 * q * q * (0.85 + 0.3 * Math.random()); if (v < ch[c]) { ch[c] = v; this.markChar(c); }   // black at the broken edge, fading out
     }
     for (const b of this.bodies) {
       if (!b.hasWood || Math.hypot(b.x - x, b.y - y) > R + b.R) continue;
@@ -5447,8 +5475,7 @@ class World {
       if (!wet) { const bnd = b.bnd, h7 = this.h * 0.7, step = Math.max(2, ((bnd.length / 2 / 16) | 0) * 2);   // water touching the lump anywhere puts it out (like wood) - it keeps its shape
         for (let k = 0; k < bnd.length && !wet; k += step) { const lx = bnd[k], ly = bnd[k + 1], l = Math.hypot(lx, ly) || 1, ox = lx + lx / l * h7, oy = ly + ly / l * h7;
           const q = this.cellOf(b.x + ox * b.c - oy * b.s, b.y + ox * b.s + oy * b.c); if (this.denW[q] > this.restDensity * 0.25 || this.smother[q]) { wet = true; wc = q; } } }
-      if (wet) { if (b.lit) { b.lit = false; this.steamSrc[wc] = 1; this.steamSrc[c] = 1; } b.wetT = 1; continue; }
-      if (b.wetT > 0) { b.wetT -= dt; continue; }        // just doused: stays out for a moment
+      if (wet) { if (b.lit) { b.lit = false; this.steamSrc[wc] = 1; this.steamSrc[c] = 1; } continue; }   // (dry again: it catches fire like before - no 'still wet' time)
       if (!b.lit) { let hm = 0; for (let k = 0; k < 6; k++) { const a = k * 1.047; const cc = this.cellOf(b.x + Math.cos(a) * b.R, b.y + Math.sin(a) * b.R); hm = Math.max(hm, this.heat[cc], this.flameT[cc]); } if (hm > 0.5 && Math.random() < 3 * dt * CFG.fireSpread * CFG.fireEase) b.lit = true; continue; }   // catches like wood
       { const bnd = b.bnd, stp = Math.max(2, ((bnd.length / 2 / 10) | 0) * 2);   // burns on its surface like wood (flames from the edge, not one blob) - but never burns away
         for (let k = 0; k < bnd.length; k += stp) { const lx = bnd[k], ly = bnd[k + 1]; this.stampHeat(b.x + lx * b.c - ly * b.s, b.y + lx * b.s + ly * b.c, this.h * 1.2, 1.15, 1); } }
@@ -6758,7 +6785,7 @@ function rebuildWorld(cap, mask, keep, from) {   // keep: 'all' | 'creatures' | 
   const nw = new World(MW, MH, A);
   nw.hollow = A.hollow;
   nw.onBurn = onWorldBurn;
-  nw.onBg = box => renderBG(box[0], box[1], box[2], box[3]);
+  nw.onBg = box => queueBG(box[0], box[1], box[2], box[3]);   // (done once per frame, merged - see flushBG)
   nw.onDropBox = (x, y) => { tool.objSize = tool.objSize ?? 1; dropBox({ x, y }, false); };
   nw.onDots = st => { const L = userStrokes[userStrokes.length - 1]; if (L && L.mode === 'dots' && (L.dm || 'stone') === (st.dm || 'stone') && L.rN === st.rN && L.pts.length < 4000) L.pts.push(...st.pts); else userStrokes.push({ ...st, pts: st.pts.slice() }); };
   nw.onHole = (x, y, a, b, nx, ny, box) => { userStrokes.push({ mode: 'oval', a: a / nw.MW, b: b / nw.MW, n: [nx, ny], pts: [x / nw.MW, y / nw.MH] }); renderBG(box[0], box[1], box[2], box[3]); };
@@ -9998,11 +10025,7 @@ function frame(t) {
   }
   if (acc > base) acc = 0;
   if (ticks) simMs = simMs * 0.9 + 0.1 * (performance.now() - t0) / ticks;
-  if (world.charList.length) {           // re-render blackening wood
-    const h = world.h, NX = world.NX;
-    for (const c of world.charList) { const x = (c % NX) * h, y = ((c / NX) | 0) * h; renderBG(x - 1, y - 1, x + h + 1, y + h + 1, true); }
-    world.charList.length = 0;
-  }
+  flushBG();                              // changed walls (burnt away, melted, blasted…) and blackening wood: redrawn once per frame, merged
   const ovLow = renderer.ovLow = CFG.oneRes && CFG.oneResAll && ov.width === world.MW;
   if (ovLow) drawOverlay(simClock);   // (drawn first: the renderer puts it into the small picture)
   { const pb = $('pauseBadge'); if (pb && pb.parentNode !== $('stageClip')) { $('stageClip').appendChild(pb); pb.style.position = 'absolute'; } if (pb) { const v = simPaused ? '' : 'none'; if (pb.style.display !== v) pb.style.display = v; } }
