@@ -201,6 +201,8 @@
   #bNet.live { background: #5be37d; box-shadow: 0 3px 0 #2b9a48, 0 0 0 3px #fff; }
   #netBadge { position: fixed; z-index: 11; left: calc(var(--uiw, 0px) + env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 8px);
               font-size: 13px; font-weight: 800; background: rgba(25,30,45,.78); padding: 4px 10px; border-radius: 10px; pointer-events: none; }
+  .dragGhost { position: fixed; z-index: 40; width: 46px; height: 46px; margin: -23px 0 0 -23px; pointer-events: none; background: rgba(255,255,255,.85); border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
+  .dragGhost svg { width: 34px; height: 34px; }
   #netScr { background: rgba(10,14,24,.82); display: flex; align-items: center; justify-content: center; }
   #netBox { width: min(520px, 94vw); max-height: 90vh; display: flex; flex-direction: column; background: #252b3d; border-radius: 22px;
             box-shadow: 0 20px 60px rgba(0,0,0,.5); overflow: hidden; }
@@ -326,7 +328,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v40.4</div>
+  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v42.5</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -482,8 +484,8 @@ const DEFAULTS = {
   lavaStone: 0, sandStone: 0, sound: 1, fuseTime: 3, bombRadius: 42, fireBombGlobs: 13, cannonSpread: 4, cannonLife: 100, cannonSpeed: 650, cannonMax: 3,
   sandLiquid: 1, autoRestart: 1,
   dbgLiquid: 1, dbgSand: 1, dbgLavaAcid: 1, dbgSprites: 1, dbgOverlay: 1,
-  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, frzD: 510, fxHotGlow: 0.3, fxMaxSteps: 1, fxDrawBox: 1, fireBox: 1, fireHz: 30, fxTurbQ: 1, fxFineWalls: 0, floatSleep: 1, physSubCalm: 4, tubeWall: 10, coldSlow: 5, laserVehT: 10, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
-  dprCap: 1, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1, wallAA: 1, fxWaterAir: 1, lavaBoil: 2.5, rWaterLava11: 1, fxHandAir: 1, steamRise: 1, smokeRise: 0, wallGap: 0.2, bombPhys: 1, waterBehind: 1, shipBlast: 0.05, cabMidS: 0.25, cabMidT: 0.6, cabEndS: 0.25, cabEndT: 0.6, cabDevS: 0, cabDevT: 0, cabSettleD: 0.9, cabSettleT: 2, mpWalls: 1, mpBelts: 0, pistonSpeed: 85, grid: 0, gridSize: 0, gridShow: 1, gridOnlyTool: 1, gridWalls: 1, gridObj: 1, gridPower: 1, gridMach: 1, gridThings: 1, gridMove: 1, gridAngle: 3, gridOpacity: 0.3, beltLen: 1, eraseTint: 1, pzShow: 0, pzDev: 1.3, pzSock: 1.2, pzCable: 2.4, wallsFront: 1, lavaBehind: 0, fireBehind: 0, embersBehind: 0, fireBehindWalls: 0, objWater: 0.4, acidVehicle: 0.25, shootInterval: 3, shipFloat: 2, steamPuffs: 1, waterHeavy: 1, oilHeavy: 1, foamHeavy: 1, slimeHeavy: 1, fireEase: 1, wallsBurnThrough: 0, objsBurnThrough: 0, fxSteamLife: 2, fxEddyDetail: 0.5, fxUpdraft: 0.35, fxUpdTex: 0.5, fxUpdOff: 0, fxUpdShift: 0.5, fxSpots: 0.5, fxRegion: 1, fxRegionPad: 1, fxNoDown: 0.5, fxIgnite: 1.5, fxFlickSize: 0.5, fxFlickStretch: 0.5, fxSrcSize: 0.35, liqFlat: 0.5, fxHardEdge: 0, oneRes: 1, oneResAA: 0, oneResAll: 0, waterRelief: 0.6, toonAll: 0, fxWindTool: 0.65, fxTime: 0.65,
+  fireFx: 1, flameMax: 0.75, fireRes: 3, flameEdge: 1, flameEdgeK: 0.5, bgBright: 0.5, sandWeight: 2, objScale: 50, frzD: 510, fxHotGlow: 0.3, fxMaxSteps: 1, fxDrawBox: 1, fireBox: 1, fireHz: 30, fxTurbQ: 1, fxFineWalls: 0, floatSleep: 1, physSubCalm: 4, tubeWall: 10, coldSlow: 5, laserVehT: 10, holdErase: 0.7, springSpeed: 900, springAuto: 200, objMinW: 15, objMinH: 15, objMaxW: 600, objMaxH: 600,
+  dprCap: 1, denScale: 1, blobSize: 3.9, showStats: 1, millCollide: 1, look3d: 1, wallAA: 1, fxWaterAir: 1, lavaBoil: 2.5, rWaterLava11: 1, fxHandAir: 1, steamRise: 1, smokeRise: 0, wallGap: 0.2, bombPhys: 1, waterBehind: 1, shipBlast: 0.05, cabMidS: 0.25, cabMidT: 0.6, cabEndS: 0.25, cabEndT: 0.6, cabDevS: 0, cabDevT: 0, cabSettleD: 0.9, cabSettleT: 2, mpWalls: 1, mpBelts: 0, pistonSpeed: 60, beltSpeed: 60, grid: 0, gridSize: 0, gridShow: 1, gridOnlyTool: 1, gridWalls: 1, gridObj: 1, gridPower: 1, gridMach: 1, gridThings: 1, gridMove: 1, gridAngle: 3, gridOpacity: 0.3, beltLen: 1, eraseTint: 1, pzShow: 0, pzDev: 1.3, pzSock: 1.2, pzCable: 2.4, wallsFront: 1, lavaBehind: 0, fireBehind: 0, embersBehind: 0, fireBehindWalls: 0, objWater: 0.4, acidVehicle: 0.25, shootInterval: 3, shipFloat: 2, steamPuffs: 1, waterHeavy: 1, oilHeavy: 1, foamHeavy: 1, slimeHeavy: 1, fireEase: 1, wallsBurnThrough: 0, objsBurnThrough: 0, fxSteamLife: 2, fxEddyDetail: 0.5, fxUpdraft: 0.35, fxUpdTex: 0.5, fxUpdOff: 0, fxUpdShift: 0.5, fxSpots: 0.5, fxRegion: 1, fxRegionPad: 1, fxNoDown: 0.5, fxIgnite: 1.5, fxFlickSize: 0.5, fxFlickStretch: 0.5, fxSrcSize: 0.35, liqFlat: 0.5, fxHardEdge: 0, oneRes: 1, oneResAA: 0, oneResAll: 0, waterRelief: 0.6, toonAll: 0, fxWindTool: 0.65, fxTime: 0.65,
   physSub: 8, physHz: 15, physPush: 100, physFriction: 1, physBounce: 1, physSleep: 1, physSleepTime: 0.5, physShowSleep: 0, autoRemove: 1,
 };
 const CFG_KEY = 'paperSplash.cfg6';
@@ -536,6 +538,9 @@ try {
   if (!saved.v384) { if (CFG.pzSock === 1.3) CFG.pzSock = 1.2; if (CFG.pzCable === 2.6) CFG.pzCable = 2.4; }
   if (!saved.v371) { CFG.mpWalls = 1; CFG.mpBelts = 0; }   // defaults: walls block a carried crate, belts & pistons do not
   if (!saved.v367 && CFG.beltLen === 0) CFG.beltLen = 1;
+  if (!saved.v416 && saved.springAuto === 120) CFG.springAuto = DEFAULTS.springAuto;
+  if (!saved.v413 && saved.holdErase === 1) CFG.holdErase = DEFAULTS.holdErase;
+  if (!saved.v412) { if (saved.pistonSpeed === 85 || saved.pistonSpeed === 55) CFG.pistonSpeed = DEFAULTS.pistonSpeed; if (saved.beltSpeed === 55) CFG.beltSpeed = DEFAULTS.beltSpeed; }   // piston = belt speed (60 px/s)
   if (!saved.v354) { if (CFG.pzDev === 1) CFG.pzDev = 1.3; if (CFG.pzSock === 0.7) CFG.pzSock = 1.3; }
   if (!saved.v355 && CFG.pzCable === 3) CFG.pzCable = 2.6;
   if (!saved.v342) { if (CFG.wallsFront === 0) CFG.wallsFront = 1; if (CFG.objWater === 0.49) CFG.objWater = 0.4; }
@@ -559,7 +564,7 @@ try {
   if (!saved.v89) { if (saved.ropeSpeed === 5 || saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.woodBurnTime === 7) CFG.woodBurnTime = DEFAULTS.woodBurnTime; }
   if (!saved.v88) { if (saved.ropeSpeed === 30) CFG.ropeSpeed = DEFAULTS.ropeSpeed; if (saved.millFriction === 0.6) CFG.millFriction = DEFAULTS.millFriction; if (saved.millMass === 2500) CFG.millMass = DEFAULTS.millMass; }
 } catch (e) {}
-function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1, v258: 1, v262: 1, v263: 1, v265: 1, v280: 1, v281: 1, v282: 1, v284: 1, v285: 1, v286: 1, v291: 1, v297: 1, v299: 1, v305: 1, v306: 1, v307: 1, v310: 1, v312: 1, v314: 1, v315: 1, v316: 1, v317: 1, v321: 1, v324: 1, v325: 1, v330: 1, v332: 1, v333: 1, v336: 1, v337: 1, v340: 1, v342: 1, v354: 1, v355: 1, v361: 1, v365: 1, v367: 1, v370: 1, v371: 1, v376: 1, v380: 1, v381: 1, v382: 1, v383: 1, v384: 1, v389: 1, v390: 1, v400: 1 })); } catch (e) {} }
+function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify({ ...CFG, v72: 1, v73: 1, v81: 1, v88: 1, v89: 1, v91: 1, v92: 1, v96: 1, v104: 1, v106: 1, v114: 1, v148: 1, v150: 1, v159: 1, v169: 1, v183: 1, v188: 1, v193: 1, v230: 1, v258: 1, v262: 1, v263: 1, v265: 1, v280: 1, v281: 1, v282: 1, v284: 1, v285: 1, v286: 1, v291: 1, v297: 1, v299: 1, v305: 1, v306: 1, v307: 1, v310: 1, v312: 1, v314: 1, v315: 1, v316: 1, v317: 1, v321: 1, v324: 1, v325: 1, v330: 1, v332: 1, v333: 1, v336: 1, v337: 1, v340: 1, v342: 1, v354: 1, v355: 1, v361: 1, v365: 1, v367: 1, v370: 1, v371: 1, v376: 1, v380: 1, v381: 1, v382: 1, v383: 1, v384: 1, v389: 1, v390: 1, v400: 1, v410: 1, v412: 1, v413: 1, v416: 1 })); } catch (e) {} }
 
 const SETTINGS = [
   { g: 'Water simulation' },
@@ -743,6 +748,7 @@ const SETTINGS = [
   { g: 'Tools' },
   { k: 'objScale', sp: 'bigger = slower when objects are in water (CPU)', l: 'Objects scale – crates, mills, cannons, bombs, pipes… (%)', min: 20, max: 150, step: 5 },
   { h: 'Size of the objects you make – crates & drawn objects (cut-outs from walls keep their size)' },
+  { k: 'holdErase', l: 'Hold still on a thing this long (s) to open its menu (Erase X / times)', min: 0.3, max: 3, step: 0.1 },
   { k: 'objMinW', l: 'Smallest width (px)', min: 5, max: 200, step: 5 },
   { k: 'objMinH', l: 'Smallest height (px)', min: 5, max: 200, step: 5 },
   { k: 'objMaxW', l: 'Biggest width (px)', min: 15, max: 600, step: 5, nl: 1 },
@@ -765,7 +771,10 @@ const SETTINGS = [
   { k: 'millCollide', l: 'Mills bump into walls, objects & bombs', toggle: 1 },
   { k: 'frzD', l: 'Freezer & heater reach – diameter (px)', min: 100, max: 1000, step: 10 },
   { k: 'coldSlow', l: 'Freezer: how much slower cold oil & acid flow (× – a heater makes them normal again)', min: 1, max: 20, step: 0.5 },
-  { k: 'pistonSpeed', l: 'Piston speed (px / s – the same for short & long pistons)', min: 20, max: 400, step: 5 },
+  { k: 'springAuto', l: 'Spring fires by itself when something lands on it faster than (px / s)', min: 40, max: 600, step: 10 },
+  { k: 'springSpeed', l: 'Spring: how fast it shoots things out (px / s)', min: 200, max: 2500, step: 50 },
+  { k: 'beltSpeed', l: 'Belt speed (px / s – everything on it moves this fast)', min: 10, max: 300, step: 5 },
+  { k: 'pistonSpeed', l: 'Piston speed (px / s – the same for short & long pistons; same as the belt by default)', min: 10, max: 400, step: 5 },
   { h: 'Belts & pistons moving crates' },
   { k: 'mpWalls', l: 'Walls block them (a crate stops at a wall – a pushing piston stops too)', toggle: 1 },
   { k: 'mpBelts', l: 'Belts & pistons block them (off: a carried crate passes other belts & pistons)', toggle: 1 },
@@ -789,7 +798,7 @@ const SETTINGS = [
   { k: 'gridSize', l: 'Grid size (Auto = fits the power devices: their sockets sit exactly on the grid)', min: 0, max: 3, step: 1, names: ['Auto', '5 px (1 water cell)', '10 px', '20 px'] },
   { k: 'gridShow', l: 'Show the grid', min: 0, max: 2, step: 1, names: ['Off', 'Dots', 'Lines'] },
   { k: 'gridOpacity', l: 'Grid opacity', min: 0.05, max: 1, step: 0.05 },
-  { k: 'beltLen', l: 'Belt ends (grid on)', min: 0, max: 1, step: 1, names: ['On the grid line', 'Half a cell before it'] },
+  { k: 'beltLen', l: 'Grid on: belt ends between grid lines – the rotation points (rollers) sit on grid points (off: the ends sit on grid lines)', toggle: 1 },
   { k: 'gridOnlyTool', l: 'Show it only while a building tool is selected', toggle: 1 },
   { h: 'What snaps to the grid' },
   { k: 'gridWalls', l: 'Walls & eraser: straight lines, clean shapes (rectangle, circle) and whole-cell wall thickness – free drawing stays free', toggle: 1 },
@@ -1634,8 +1643,9 @@ function nearOwn(st, k) {                     // a burning spot on the same rope
   return false;
 }
 function fusePoint(rb, t) {
+  t *= 0.75;                                       // (25 % shorter fuse)
   const p0x = rb * 0.78, p0y = -rb * 0.78, cx = rb * 1.75, cy = -rb * 1.95, p2x = rb * 2.55, p2y = -rb * 2.1, u = 1 - t;   // top-right diagonal
-  return [u * u * p0x + 2 * u * t * cx + t * t * p2x, u * u * p0y + 2 * u * t * cy + t * t * p2y];
+  return [-(u * u * p0x + 2 * u * t * cx + t * t * p2x), u * u * p0y + 2 * u * t * cy + t * t * p2y];   // (on the left side)
 }
 
 /* ---- rigid body helpers ---- */
@@ -1780,7 +1790,7 @@ class World {
     this.bombs = []; this.globs = []; this.torches = []; this.rings = []; this.burnQueue = [];
     this.booms = []; this.cannons = []; this.shots = []; this.mush = []; this.sandQueue = []; this.chains = [];
     this.gates = []; this.gatePix = new Uint8Array(MW * MH);
-    this.devs = []; this.cables = []; this.pumps = []; this.belts = []; this.pistons = []; this.food = [];
+    this.devs = []; this.joints = []; this.cables = []; this.pumps = []; this.belts = []; this.pistons = []; this.food = [];
     this.emb = new Float32Array(MAX_EMBERS * 7); this.nEmb = 0;
     this.burning = 0; this.oilBurning = 0; this.hot = false; this.flashOn = false; this.evapAny = false;
     this.fxLinger = 0; this.srcDirty = false; this.wallsVersion = 0;
@@ -1794,7 +1804,7 @@ class World {
     this._cset = null; this._pc = null; this._wired = null; this._wiredNow = null; this.acidN = 0; this.acidQ = null; this.alarmOn = false;
     this.slimeN = 0; this.reactT = 0; this.fireDt = 0; this.lavaDt = 0; this.iceDrops = null; this.nearL = null; this.nearT = null; this.nearW = null;
     this.pAcc = null; this.pB = null; this.pK = null; this.pM = null; this.pPar = null; this.pPrev = null; this.sDyn = null; this.sandSolid = false;
-    this.onBurn = null; this.onBg = null; this.onDropBox = null; this.onDots = null; this.onHole = null; this.hollow = this.hollow || null;
+    this.onBurn = null; this.onBg = null; this.onDropTpl = null; this.onDropBox = null; this.onDots = null; this.onHole = null; this.hollow = this.hollow || null;
     // every field the world ever gets is created here (bodies: see createBody), never later: Safari gives up its fast property lookups for good on a big object that gets a new field
     // after it was first used (all water loops ran ~4x slower after the first crate, even after deleting it). Keep this list complete - no 'delete' on the world either.
     this._cl = undefined; this._cp = undefined; this._ctN = undefined; this._ctOut = undefined; this._ctPool = undefined; this._gh = undefined; this._gi = undefined; this._gn = undefined; this._mpT = undefined; this._mps = undefined; this._pendCables = undefined; this._pfb = undefined; this._pr = undefined; this._pxs = undefined; this._wlv = undefined; this._wsPool = undefined; this.anyCold = undefined; this.bodyCell = undefined; this.bodyIds = undefined; this.bodyList = undefined; this.bodyTick = undefined; this.bornN = undefined; this.dragDevs = undefined; this.flameOn = undefined; this.freezing = undefined; this.hashStep = undefined; this.lavaDebt = undefined; this.nBodies0 = undefined; this.newBomb = undefined; this.newPiece = undefined; this.prof = undefined; this.stepN = undefined; this.warm = undefined; this.windVer = undefined; this.fireBoxC = null; this.burnBoxes = []; this.burnFlushT = 0; this.heatPoke = true; this.loopBox = null; this.fireScanN = 0; this.smScanN = 0; this.smAny = true; this.smWas = true; this.fireProf = { emb: 0, grid: 0, obj: 0, away: 0, box: 0, n: 0 };
@@ -2596,7 +2606,7 @@ class World {
       // out of water too long -> poof
       const dryNow = T.duck ? den < rest * 0.08 : c.wet < 0.5;
       c.dry = dryNow ? c.dry + dt : 0;
-      if (c.dry > CFG.dryTime) { this.poof(c.x, c.y, size); this.creatures.splice(ci, 1); continue; }
+      if (c.dry > CFG.dryTime && !T.duck) { this.poof(c.x, c.y, size); this.creatures.splice(ci, 1); continue; }   // (a duck lives on land too)
       // run away from bombs (a lot more from lit ones) and from fire / heat
       let fleeX = 0, fleeY = 0;
       const fr = T.fear || 1;
@@ -2625,12 +2635,23 @@ class World {
       if (T.puff) c.puff = (c.puff || 0) + (((fleeing || c.scared > 0) ? 1 : 0) - (c.puff || 0)) * Math.min(1, dt * (fleeing ? 6 : 0.8));
       const wv = this.gridVel(c.x, c.y);
       if (T.duck) {
-        const sub = Math.min(1.3, this.density[cell] / rest), k = 1 - 2.2 * sub;
+        const dc = this.cellOf(c.x - upx * size * 0.28, c.y - upy * size * 0.28), sub = Math.min(1.3, this.density[dc] / rest), deep = Math.min(1, denW[this.cellOf(c.x + upx * size * 0.3, c.y + upy * size * 0.3)] / rest), k = 1 - 2.2 * sub - 6 * deep;   // a duck sits ON the water: under it -> pushed up hard
         c.vx += gx * k * dt; c.vy += gy * k * dt;
         if (sub > 0.05) {
           const a = Math.min(1, 2 * dt) * sub;
           if (wv) { c.vx += (wv[0] - c.vx) * a; c.vy += (wv[1] - c.vy) * a; }
           c.vx *= 1 - 1.2 * dt; c.vy *= 1 - 1.2 * dt;
+          { const vu = c.vx * upx + c.vy * upy, kd = Math.min(1, 5 * dt * sub); c.vx -= upx * vu * kd; c.vy -= upy * vu * kd; }   // bobbing calms down quickly (no deep dive)
+          let fed = false;
+          if (this.food.length && !fleeing) { let best = null, bd = 360 * U;   // duck food on the water: paddle to it and nibble
+            for (const f of this.food) { if (f.ft !== 2) continue; const d = Math.hypot(f.x - c.x, f.y - c.y); if (d < bd) { bd = d; best = f; } }
+            if (best) { fed = true; const dx = (best.x - c.x) * rx + (best.y - c.y) * ry, want = clamp(dx * 2, -70 * U, 70 * U), vr = c.vx * rx + c.vy * ry, acc = clamp(want - vr, -160 * U * dt, 160 * U * dt); c.vx += rx * acc; c.vy += ry * acc;
+              if (bd < size * 1.0 && (c.eatT || 0) <= 0) { best.amt -= 0.26; c.eatT = 0.3 + Math.random() * 0.2; } } }
+          if (!fed && !fleeing && sub > 0.15) {           // nothing to eat: it paddles slowly along the surface, turns at walls & at the shore (and now and then)
+            if (!c.dDir) c.dDir = Math.random() < 0.5 ? -1 : 1;
+            const ax = c.x + rx * c.dDir * size * 0.8, ay = c.y + ry * c.dDir * size * 0.8;
+            if (this.sdfAt(ax, ay) < Math.min(size * 0.4, 10) || waterAt(ax - upx * size * 0.4, ay - upy * size * 0.4) < rest * 0.3 || Math.random() < 0.06 * dt) c.dDir = -c.dDir;
+            const vr = c.vx * rx + c.vy * ry, acc = clamp(c.dDir * 22 * U - vr, -40 * U * dt, 40 * U * dt); c.vx += rx * acc; c.vy += ry * acc; }
           if (fleeing) { c.vx += fleeX * 300 * U * dt; c.vy += fleeY * 300 * U * dt; }
         }
       } else if (c.wet > 0.5) {
@@ -2639,13 +2660,17 @@ class World {
         if (fleeing) {
           let da = Math.atan2(fleeY, fleeX) - c.heading; da = Math.atan2(Math.sin(da), Math.cos(da));
           c.heading += da * Math.min(1, 6 * dt);
-        } else if (this.food.length && (T.name === 'fish' || T.name === 'puffer')) {   // fish: food nearby -> swim to it and eat (ducks, jellies, octopus & turtles don't)
-          let best = null, bd = 320 * U;
-          for (const f of this.food) { const d = Math.hypot(f.x - c.x, f.y - c.y); if (d < bd) { bd = d; best = f; } }
+        } else if (this.food.length && (T.name === 'fish' || T.name === 'puffer' || T.name === 'turtle' || T.name === 'octopus')) {   // food nearby -> swim to it and eat (fish: fish food · turtles & octopus: their green food)
+          let best = null, bd = 320 * U; const myFt = T.name === 'turtle' ? 1 : (T.name === 'octopus' ? 3 : 0);
+          for (const f of this.food) { if ((f.ft || 0) !== myFt) continue; const d = Math.hypot(f.x - c.x, f.y - c.y); if (d < bd) { bd = d; best = f; } }
           if (best) {
             let da = Math.atan2(best.y - c.y, best.x - c.x) - c.heading; da = Math.atan2(Math.sin(da), Math.cos(da));
             c.heading += da * Math.min(1, 6 * dt); c.turn = 0;
-            if (bd < size * 0.7 && (c.eatT || 0) <= 0) { best.amt = 0; c.eatT = 1; }   // one bite: one pellet gone, then a 1 s pause
+            if (bd < size * 1.8) { const hx1 = Math.cos(c.heading), hy1 = Math.sin(c.heading), k = Math.min(1, 1.5 * dt); c.x += (best.x - hx1 * size * 0.35 - c.x) * k; c.y += (best.y - hy1 * size * 0.35 - c.y) * k; }   // close: it homes in, mouth on the food
+            if (bd < size * 0.9 && (c.eatT || 0) <= 0) {   // nibble: small bites, the pellet shrinks; the fish jerks back a little after each bite
+              best.amt -= 0.26; c.eatT = 0.28 + Math.random() * 0.2;
+              const hx0 = Math.cos(c.heading), hy0 = Math.sin(c.heading); c.vx -= hx0 * 15 * U; c.vy -= hy0 * 15 * U;
+              best.vx += hx0 * 5 * U; best.vy += hy0 * 5 * U; }
           }
         }
         // stay in clean water (also while fleeing): feel ahead, turn to the side with more water (away from air, oil & foam)
@@ -2710,10 +2735,10 @@ class World {
         if (this.sdf[(ny | 0) * MW + (nx | 0)] < 1) break;
         c.x = nx; c.y = ny;
       }
-      const d = this.sdfAt(c.x, c.y);
-      if (d < rad) {
+      const d = this.sdfAt(c.x, c.y), rw = Math.min(rad, SDF_CLAMP - 1.5);   // (the wall distance is only known up to 12 px: a big animal used to 'touch a wall' everywhere and got pushed up)
+      if (d < rw) {
         const [nx, ny] = this.sdfGrad(c.x, c.y);
-        c.x += nx * (rad - d); c.y += ny * (rad - d);
+        c.x += nx * (rw - d); c.y += ny * (rw - d);
         const vn = c.vx * nx + c.vy * ny;
         if (vn < 0) { const b = c.wet > 0.5 ? 1 : 1.35; c.vx -= b * vn * nx; c.vy -= b * vn * ny; }
         const hx = Math.cos(c.heading), hy = Math.sin(c.heading), hn = hx * nx + hy * ny;
@@ -2995,6 +3020,7 @@ class World {
     const rest = this.restDensity, U = this.U, rb = this.bombR(), MW = this.MW, MH = this.MH, f = this.frame;
     for (const b of this.bombs) {
       if (b.dead) continue;
+      if (b.noStick > 0) b.noStick -= dt;
       b.w = 0; b.invI = 0; b.invM = 1 / (9.4 * rb * rb);
       if (b.body && (!CFG.bombPhys || b.dead)) { const i = this.bodies.indexOf(b.body); if (i >= 0) this.bodies.splice(i, 1); b.body = null; }   // switched off: back to a plain bomb
       if (b.held) { b.vx = 0; b.vy = 0; b.stuck = false; b.attach = null; if (b.body) { b.body.x = b.x; b.body.y = b.y; b.body.vx = b.body.vy = b.body.w = 0; this.wakeBody(b.body); } }
@@ -3005,12 +3031,14 @@ class World {
           if (B) { B.isBomb = b; B.vx = b.vx || 0; B.vy = b.vy || 0; if (b.kind === 1) B.floatK = 3; b.body = B; }
         }
         const B = b.body; if (B) { b.x = B.x; b.y = B.y; b.vx = B.vx; b.vy = B.vy; }
+        if (b.kind === 2 && !(b.noStick > 0)) this.stickyCheck(b, rb);   // sticky bomb: glues itself onto whatever it touches
       }
       else if (b.stuck) {
         if (b.body) { const i = this.bodies.indexOf(b.body); if (i >= 0) this.bodies.splice(i, 1); b.body = null; }
         b.vx = 0; b.vy = 0;
         const at = b.attach;
-        if (at) {
+        if (at && at.c) { if (!this.cannons.includes(at.c) || at.c.dead) { b.stuck = false; b.attach = null; } else { b.x = at.c.x + at.lx; b.y = at.c.y + at.ly; } }   // stuck on a vehicle
+        else if (at) {
           if (!this.bodies.includes(at.b)) { b.stuck = false; b.attach = null; }
           else { const B = at.b; b.x = B.x + at.lx * B.c - at.ly * B.s; b.y = B.y + at.lx * B.s + at.ly * B.c; b.vx = B.vx; b.vy = B.vy; }
         }
@@ -3474,6 +3502,14 @@ class World {
       bb.stuck = true; bb.attach = { b, lx: dx * b.c + dy * b.s, ly: -dx * b.s + dy * b.c };
     }
   }
+  stickyCheck(b, rb) {                             // a sticky bomb touching a wall, an object or a vehicle: it sticks there
+    const m = 1.5 * this.U;
+    for (const o of this.bodies) { if (o === b.body || o.isBomb) continue; if (Math.abs(o.x - b.x) > o.R + rb + m || Math.abs(o.y - b.y) > o.R + rb + m) continue;
+      if (sampleBody(o, b.x, b.y) < rb + m) { const dx = b.x - o.x, dy = b.y - o.y; b.stuck = true; b.attach = { b: o, lx: dx * o.c + dy * o.s, ly: -dx * o.s + dy * o.c }; b.vx = b.vy = 0; return; } }
+    const K = OBJK(); for (const c of this.cannons) if (!c.dead && Math.hypot(c.x - b.x, c.y - b.y) < CANNON_R * this.U * K + rb) { b.stuck = true; b.attach = { c, lx: b.x - c.x, ly: b.y - c.y }; b.vx = b.vy = 0; return; }
+    if (b.y > this.frame + rb + 2) { const MW = this.MW, MH = this.MH, rr = rb + m;   // a wall, a belt, a gate, the floor … (wall pixels just around it - the distance map ends at 12 px)
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, x = (b.x + Math.cos(a) * rr) | 0, y = (b.y + Math.sin(a) * rr) | 0; if (x >= 0 && y >= 0 && x < MW && y < MH && this.wall[y * MW + x]) { b.stuck = true; b.attach = null; b.vx = b.vy = 0; return; } } }
+  }
   waterNear(b) {                                   // any liquid in the cells around the object (every 2nd cell)? - cheap test before the waterline search
     const h = this.h, inv = 1 / h, pad = b.R + 5 * h, dens = this.density, lim = this.restDensity * 0.3, NX = this.NX, NY = this.NY;
     const x0 = Math.max(0, ((b.x - pad) * inv) | 0), x1 = Math.min(NX - 1, ((b.x + pad) * inv) | 0), y0 = Math.max(0, ((b.y - pad) * inv) | 0), y1 = Math.min(NY - 1, ((b.y + pad) * inv) | 0);
@@ -3585,12 +3621,13 @@ class World {
     for (const g of this.grabs) {
       const b = g.b; if (!B.includes(b)) continue; this.wakeBody(b);
       const wx = b.x + g.lx * b.c - g.ly * b.s, wy = b.y + g.lx * b.s + g.ly * b.c;
-      b.vx = clamp((g.tx - wx) * 12, -2500, 2500); b.vy = clamp((g.ty - wy) * 12, -2500, 2500); b.w *= 0.8;
+      const gk = Math.min(40, 0.7 / dt), gm = 4000 * this.U;   // (follows the finger closely: most of the gap closed every frame)
+      b.vx = clamp((g.tx - wx) * gk, -gm, gm); b.vy = clamp((g.ty - wy) * gk, -gm, gm); b.w *= 0.8;
     }
     const vmax = CFG.vmax * this.U;
     let mv = 0, wetAwake = false;
     for (const b of B) {
-      const sp = Math.hypot(b.vx, b.vy); if (sp > vmax) { b.vx *= vmax / sp; b.vy *= vmax / sp; } b.w = clamp(b.w, -20, 20);
+      const sp = Math.hypot(b.vx, b.vy); if (sp > vmax && !b.grab) { b.vx *= vmax / sp; b.vy *= vmax / sp; } b.w = clamp(b.w, -20, 20);
       if (b.grab || b.sleep) { b.dvx = b.dvy = b.dw = 0; }            // held: moves exactly as the finger says
       else { b.dvx = b.vx - b.pvx; b.dvy = b.vy - b.pvy; b.dw = b.w - b.pw; b.vx = b.pvx; b.vy = b.pvy; b.w = b.pw; }   // forces get added inside the sub-steps
       if (!b.sleep) { mv = Math.max(mv, (Math.hypot(b.vx + b.dvx, b.vy + b.dvy) + Math.abs(b.w + b.dw) * b.R) * dt); if (b.wet) wetAwake = true; }
@@ -4520,7 +4557,7 @@ class World {
 
   /* ---- rope fuses: burn along their length, light what is at the end ---- */
   /* ---- electricity: cables join sources (battery, sensors, mills) to users (gates, burners, water taps) ---- */
-  devR() { return 13 * this.U * OBJK(); }
+  devR() { return gridAuto(); }   // a 30 x 30 px box (2 x 2 cells of the 15 px grid); sockets stick out 15 px left / right
   devAt(x, y) { const R = this.devR() * 1.85; for (const d of this.devs) if (Math.hypot(d.x - x, d.y - y) < R) return d; return null; }
   addDev(type, x, y, io) {
     if (this.devs.length >= 80) return null;
@@ -4529,19 +4566,19 @@ class World {
     this.devs.push(d); this.stampDev(d); return d;
   }
   devFrame(d) {                                    // the device's own axes: 'along' (ax, ay) and 'up' (vx, vy), turned by d.rot
-    const r = ROTATABLE.has(d.type) ? d.rot || 0 : 0, c = Math.cos(r), s = Math.sin(r), vx = this.upX * c - this.upY * s, vy = this.upX * s + this.upY * c;
+    const r = ROTATABLE.has(d.type) || (d.att && d.att.t === 'chain') ? d.rot || 0 : 0, c = Math.cos(r), s = Math.sin(r), vx = this.upX * c - this.upY * s, vy = this.upX * s + this.upY * c;
     return { ax: -vy, ay: vx, vx, vy };
   }
   stampDev(d) {                                    // the box is solid: things can stand on it (and press the plate)
     const { wall, mat, burnt, gatePix, MW, MH } = this, R = this.devR(), fr = this.frame;
     const F = this.devFrame(d), ux = F.ax, uy = F.ay, vx = F.vx, vy = F.vy;   // box axes: along / upwards
     d.pix = [];
-    if (d.type !== 'press') return;                // only the pressure plate is solid (things must rest on it); other power parts float over the picture
+    if (d.type !== 'press' && d.type !== 'spring') return;                // only the pressure plate (& the spring) is solid (things must rest on it); other power parts float over the picture
     const ext = R * 1.3;
     for (let y = Math.max(fr, Math.floor(d.y - ext)); y <= Math.min(MH - 1 - fr, Math.ceil(d.y + ext)); y++)
       for (let x = Math.max(fr, Math.floor(d.x - ext)); x <= Math.min(MW - 1 - fr, Math.ceil(d.x + ext)); x++) {
         const dx = x + 0.5 - d.x, dy = y + 0.5 - d.y, a = dx * ux + dy * uy, b = dx * vx + dy * vy;
-        if (Math.abs(a) > Math.max(R, gridAuto()) || b > gridAuto() || b < -R * 0.8) continue;
+        if (Math.abs(a) > Math.max(R, gridAuto()) || b > gridAuto() || b < -R) continue;
         const i = y * MW + x; if (wall[i]) continue;
         wall[i] = 1; mat[i] = 1; burnt[i] = 0; gatePix[i] = 1; d.pix.push(i);
       }
@@ -4549,7 +4586,7 @@ class World {
     this.refreshWalls(box); if (this.onBg) this.onBg(box);
   }
   moveDev(d, x, y) {
-    if (!d.pix.length && d.type !== 'press') { d.x = x; d.y = y; return; }   // (only the pressure plate is solid: nothing to redraw)
+    if (!d.pix.length && d.type !== 'press' && d.type !== 'spring') { d.x = x; d.y = y; return; }   // (only the pressure plate is solid: nothing to redraw)
     for (const i of d.pix) if (this.gatePix[i]) { this.gatePix[i] = 0; this.wall[i] = 0; }
     const e = this.devR() * 1.3, box = [Math.floor(d.x - e) - 2, Math.floor(d.y - e) - 2, Math.ceil(d.x + e) + 3, Math.ceil(d.y + e) + 3];
     this.refreshWalls(box); if (this.onBg) this.onBg(box);
@@ -4576,18 +4613,18 @@ class World {
   portsOf(kind, o) {
     const U = this.U, K = OBJK();
     if (kind === 'dev') {
-      const R = this.devR(), F = this.devFrame(o), ax = F.ax, ay = F.ay, off = 2 * Math.max(this.h, Math.round(R * 0.875 / this.h) * this.h);   // sockets exactly 2 grid cells from the centre (auto grid)   // sockets a bit away from the box: easy to hit
+      const R = this.devR(), F = this.devFrame(o), ax = F.ax, ay = F.ay, off = 2 * gridAuto();   // sockets exactly 2 grid cells from the centre (auto grid)   // sockets a bit away from the box: easy to hit
       if (o.type === 'laser') { const f = o.face || 1; return [[o.x - ax * off * f, o.y - ay * off * f]]; }
       if (o.type === 'and' || o.type === 'or' || o.type === 'xor' || o.type === 'memory') { const F = this.devFrame(o), up = off / 2; return [[o.x - ax * off + F.vx * up, o.y - ay * off + F.vy * up], [o.x - ax * off - F.vx * up, o.y - ay * off - F.vy * up], [o.x + ax * off, o.y + ay * off]]; }
-      return o.io || o.type === 'switch' || o.type === 'not' || o.type === 'timer' || o.type === 'pulser' || o.type === 'oneshot' || o.type === 'lag' ? [[o.x - ax * off, o.y - ay * off], [o.x + ax * off, o.y + ay * off]] : [SOURCES.has(o.type) ? [o.x + ax * off, o.y + ay * off] : [o.x - ax * off, o.y - ay * off]];   // one socket: a source gives power on the right, a user takes it on the left
+      return o.io || o.type === 'switch' || o.type === 'button' || o.type === 'not' || o.type === 'timer' || o.type === 'pulser' || o.type === 'oneshot' || o.type === 'lag' ? [[o.x - ax * off, o.y - ay * off], [o.x + ax * off, o.y + ay * off]] : [SOURCES.has(o.type) ? [o.x + ax * off, o.y + ay * off] : [o.x - ax * off, o.y - ay * off]];   // one socket: a source gives power on the right, a user takes it on the left
     }
-    if (kind === 'gate') { const G = this.gateGeom(o), nx = -G.uy, ny = G.ux, d = gridOn('Mach') ? Math.max(1, Math.round((G.bw + 7 * U * K) / gridStep())) * gridStep() : G.bw + 7 * U * K; return [[o.ax + nx * d, o.ay + ny * d]]; }
+    if (kind === 'gate') { const d = su(30), lx = this.upY, ly = -this.upX; void U; return [[o.ax + lx * d, o.ay + ly * d]]; }   // socket on the left of its base (15 px out)
     if (kind === 'pipe') { const G = pipeGeo(o), L = G.mid, s = G.sock, c = Math.cos(o.a), n = Math.sin(o.a); return [[o.x - c * L - n * s, o.y - n * L + c * s]]; }   // on the side of the pipe (left when it points down)
-    if (kind === 'mill') return [[o.x, o.y]];
+    if (kind === 'mill' || kind === 'joint') return [[o.x, o.y]];
     if (kind === 'cannon') { const t = o.tilt ?? 0, c = Math.cos(t), sn = Math.sin(t), back = Math.cos((o.a ?? 0) - t) >= 0 ? -1 : 1, lx = back * 25 * U * K, ly = (o.ship ? 4 : 8) * U * K; return [[o.x + lx * c - ly * sn, o.y + lx * sn + ly * c]]; }   // socket a bit away, at its back (opposite to where it aims)
     if (kind === 'sewer') { const r = gridOn('Things') ? Math.ceil((sewerR(o) + 4 * U * K) / gridStep()) * gridStep() : sewerR(o) + 6 * U * K; return [[o.x - r, o.y]]; }
-    if (kind === 'belt') { const dx = o.bx - o.ax, dy = o.by - o.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = dy / L, ny = -dx / L, d = 9 * U * K, s = nx * this.upX + ny * this.upY > 0 ? -1 : 1, mx = (o.ax + o.bx) / 2, my = (o.ay + o.by) / 2, g = 5 * U * K;
-      if (gridOn('Mach')) { const G = gridStep(), bo = beltOff(o), c = snapG({ x: mx - bo.x, y: my - bo.y }, 'Mach'), sx = nx * s, sy = ny * s; return [[c.x - ux * G + sx * G, c.y - uy * G + sy * G], [c.x + ux * G + sx * G, c.y + uy * G + sy * G]]; }   // grid: on the grid points one cell under its top surface
+    if (kind === 'belt') { const dx = o.bx - o.ax, dy = o.by - o.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = dy / L, ny = -dx / L, d = 9 * U * K, s = nx * this.upX + ny * this.upY > 0 ? -1 : 1, mx = (o.ax + o.bx) / 2, my = (o.ay + o.by) / 2, g = su(15);
+      if (gridOn('Mach')) { const G = gridStep(), bo = beltOff(o), c0 = { x: mx - bo.x, y: my - bo.y }, c = Math.abs(ux) < 1e-3 || Math.abs(uy) < 1e-3 ? snapG(c0, 'Mach') : c0, sx = nx * s, sy = ny * s, P2 = G; return [[c.x - ux * P2 + sx * G, c.y - uy * P2 + sy * G], [c.x + ux * P2 + sx * G, c.y + uy * P2 + sy * G]]; }   // (the two sockets on grid points, 30 px apart)   // grid: on the grid points one cell under its top surface
       return [[mx - ux * g + nx * d * s, my - uy * g + ny * d * s], [mx + ux * g + nx * d * s, my + uy * g + ny * d * s]]; }   // two sockets side by side under the middle
     if (kind === 'piston') { const G = this.pistonGeom(o), nx = G.uy, ny = -G.ux, d = G.sock, bx = o.ax - G.ux * (G.sockBack || 0), by = o.ay - G.uy * (G.sockBack || 0); return [[bx + nx * d, by + ny * d], [bx - nx * d, by - ny * d]]; }   // up (left when it points up) / down (right)
     if (kind === 'pump') { const rx = Math.cos(this.upAng), ry = Math.sin(this.upAng), d = gridOn('Mach') ? gridStep() : pumpR() + 4 * U * K; return [[o.ax - rx * d, o.ay - ry * d]]; }   // socket on the left of its round bottom
@@ -4604,6 +4641,7 @@ class World {
     for (const sw of this.sewers) this.portsOf('sewer', sw).forEach((p, k) => out.push({ kind: 'sewer', o: sw, k, x: p[0], y: p[1] }));
     for (const b of this.belts) this.portsOf('belt', b).forEach((p, k) => out.push({ kind: 'belt', o: b, k, x: p[0], y: p[1] }));
     for (const pi of this.pistons) this.portsOf('piston', pi).forEach((p, k) => out.push({ kind: 'piston', o: pi, k, x: p[0], y: p[1] }));
+    for (const J of this.joints) out.push({ kind: 'joint', o: J, k: 0, x: J.x, y: J.y });   // cable joints: fixed points many cables can meet at
     return out;
   }
   elecHook(x, y, self) {                         // nearest socket first, otherwise a point on another cable
@@ -4616,6 +4654,7 @@ class World {
     const g = this.gateAt(x, y); if (g) return { t: 'port', kind: 'gate', o: g, k: 0 };
     bd = 9 * U * K;
     for (const c of this.cables) { if (c === self) continue; for (let i = 0; i < c.n; i++) { const d = Math.hypot(c.p[2 * i] - x, c.p[2 * i + 1] - y); if (d < bd) { bd = d; best = { t: 'cable', o: c, i }; } } }
+    if (best && best.t === 'cable') { const J = this.jointOnCable(best.o, best.i); if (J) return { t: 'port', kind: 'joint', o: J, k: 0 }; }   // onto another cable: a joint is made there
     return best;
   }
   hookXY(h) {
@@ -4626,7 +4665,7 @@ class World {
   hookAlive(h) {
     if (!h) return false;
     if (h.t === 'cable') return (this._cset ? this._cset.has(h.o) : this.cables.includes(h.o)) && h.i < h.o.n;
-    const L = { dev: this.devs, gate: this.gates, pipe: this.pipes, mill: this.mills, cannon: this.cannons, pump: this.pumps, belt: this.belts, piston: this.pistons, sewer: this.sewers }[h.kind]; return L.includes(h.o);
+    const L = { dev: this.devs, gate: this.gates, pipe: this.pipes, mill: this.mills, cannon: this.cannons, pump: this.pumps, belt: this.belts, piston: this.pistons, sewer: this.sewers, joint: this.joints }[h.kind]; return !!L && L.includes(h.o);
   }
   refineCable(c) {
     const n = c.n, m = 2 * n - 1, P = new Float32Array(2 * m), Q = new Float32Array(2 * m);
@@ -4655,10 +4694,21 @@ class World {
     return c;
   }
   cableAt(x, y, R) { let best = null, bd = R; for (const c of this.cables) if (mineCable(c)) for (let i = 0; i < c.n; i++) { const d = Math.hypot(c.p[2 * i] - x, c.p[2 * i + 1] - y); if (d < bd) { bd = d; best = { c, i }; } } return best; }
+  jointOnCable(c, j) {                            // a joint made on a cable: the cable is cut there, both halves end in the new (fixed) joint
+    if (c.n < 3 || this.joints.length >= 60) return null;
+    j = clamp(j, 1, c.n - 2); const J = { x: c.p[2 * j], y: c.p[2 * j + 1] }; if (gridOn('Power')) { const q = snapG(J, 'Power'); J.x = q.x; J.y = q.y; } this.joints.push(J);
+    const a = Array.from(c.p.subarray(0, 2 * j + 2)), b = Array.from(c.p.subarray(2 * j)), jh = () => ({ t: 'port', kind: 'joint', o: J, k: 0 });
+    a[a.length - 2] = J.x; a[a.length - 1] = J.y; b[0] = J.x; b[1] = J.y;
+    const c1 = this.makeCable(a, [c.hook[0], jh()]); c1.owner = c.owner; c1.L = c.L;
+    const c2 = this.makeCable(b, [jh(), c.hook[1]]); c2.owner = c.owner; c2.L = c.L;
+    for (const o of this.cables) for (let e = 0; e < 2; e++) { const h = o.hook[e]; if (h && h.t === 'cable' && h.o === c) o.hook[e] = h.i <= j ? { t: 'cable', o: c1, i: h.i } : { t: 'cable', o: c2, i: h.i - j }; }
+    this.cables.splice(this.cables.indexOf(c), 1, c1, c2);
+    return J;
+  }
   splitCableAt(c, j, dev) {                       // a device dropped on a cable: the cable is cut and both halves plug into it
     j = clamp(j, 1, c.n - 2);
     const a = Array.from(c.p.subarray(0, 2 * j + 2)), b = Array.from(c.p.subarray(2 * j));
-    const two = dev.io || dev.type === 'switch' || dev.type === 'not' || dev.type === 'timer' || dev.type === 'pulser' || dev.type === 'oneshot' || dev.type === 'and' || dev.type === 'or' || dev.type === 'xor' || dev.type === 'memory' || dev.type === 'lag';
+    const two = dev.io || dev.type === 'switch' || dev.type === 'button' || dev.type === 'not' || dev.type === 'timer' || dev.type === 'pulser' || dev.type === 'oneshot' || dev.type === 'and' || dev.type === 'or' || dev.type === 'xor' || dev.type === 'memory' || dev.type === 'lag';
     let kIn = 0, kOut = two ? LOGIC_OUT[dev.type] ?? 1 : 0;
     if (two) {                                    // each half goes into the socket on its own side (shortest way), not crossed over
       const P = this.portsOf('dev', dev), A = a.length >= 4 ? [a[a.length - 4], a[a.length - 3]] : [a[0], a[1]], Bp = b.length >= 4 ? [b[2], b[3]] : [b[0], b[1]];
@@ -4747,7 +4797,7 @@ class World {
   }
   unstampSegs(o) { this.stampSegs(o, []); }
   addBelt(ax, ay, bx, by) { const b = { ax, ay, bx, by, dir: 0, pix: [], ph: 0 }; this.belts.push(b); this.stampSegs(b, beltSeg(b)); return b; }
-  addPiston(ax, ay, bx, by) { const p = { ax, ay, bx, by, e: 0, target: 0, pix: [] }; this.pistons.push(p); this.stampPiston(p); return p; }
+  addPiston(ax, ay, bx, by) { const p = { ax, ay, bx, by, e: 0, target: 0, pix: [], sdir: 1 }; this.pistons.push(p); this.stampPiston(p); return p; }
   pistonGeom(p) { const dx = p.bx - p.ax, dy = p.by - p.ay, L = Math.hypot(dx, dy) || 1, K = OBJK(), U = this.U;
     { const g = gridOn('Mach') ? gridStep() : gridAuto(); return { ux: dx / L, uy: dy / L, len: L, L: L - g / 2, base: g / 2, half: 2 * g, T: g / 2, back: g, hh: g, hf: 0, knob: 2 * g, sock: g, sockBack: g }; }   // (base: 30 x 15 px)   // grid: plate 60 x 15 px, its top on a grid line at both ends; sockets & knob on grid points
     const base = 9 * U * K; return { ux: dx / L, uy: dy / L, len: L, L, base, half: 16 * U * K, T: 4.5 * U * K, back: base * 0.95, hh: base * 0.55, hf: base * 0.55, knob: base * 0.95 + 10 * U * K, sock: base * 0.9 }; }
@@ -4770,7 +4820,7 @@ class World {
   }
   stepBelts(dt) {                                  // a running belt carries what lies on it
     this.stepN = (this.stepN || 0) + 1;
-    const U = this.U, K = OBJK(), sp = 55 * U * K, rb = this.bombR();
+    const U = this.U, K = OBJK(), sp = CFG.beltSpeed * U * K, rb = this.bombR();
     for (const b of this.belts) {
       const dx = b.bx - b.ax, dy = b.by - b.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L * (b.dir || 1), uy = dy / L * (b.dir || 1), T = beltT();
       if (b.dir) b.ph = (b.ph + sp * dt) % (8 * U);
@@ -4787,12 +4837,12 @@ class World {
         if (offEnd && (tc > 1 || tc < 0)) { o.vx += ux * 300 * U * dt; o.vy += uy * 300 * U * dt; o.w *= Math.exp(-6 * dt); o.sleep = false; }   // its middle is past the end: pushed off, barely turning   // its middle is past the end: it is pushed off (never balances on the round end)
         const vt = o.vx * ux + o.vy * uy, want = b.dir ? sp : 0, d = want - vt, g = 2400 * U * dt;   // grip: the crate takes the belt's speed (a hard push still moves it)
         const a = Math.max(-g, Math.min(g, d)); o.vx += ux * a; o.vy += uy * a;
-        if (b.dir) { const mx = ux * sp * dt * 0.6, my = uy * sp * dt * 0.6; if (!CFG.mpWalls || !CFG.mpBelts) { const e = beltExt(), lx = dx / L, ly = dy / L; o.ghost = 0.12; o.ghAll = true; o.ghCap = [b.ax - lx * e, b.ay - ly * e, b.bx + lx * e, b.by + ly * e, T]; } if (!this.bodyBlocked(o, mx, my, this.pixSetOf(b))) { o.x += mx; o.y += my; o.sleep = false; } }   // (A: not into a wall)   // and is carried along by the surface (wall friction can't hold it back)
+        if (b.dir) { const mx = ux * sp * dt * 0.1, my = uy * sp * dt * 0.1; if (!CFG.mpWalls || !CFG.mpBelts) { const e = beltExt(), lx = dx / L, ly = dy / L; o.ghost = 0.12; o.ghAll = true; o.ghCap = [b.ax - lx * e, b.ay - ly * e, b.bx + lx * e, b.by + ly * e, T]; } if (!this.bodyBlocked(o, mx, my, this.pixSetOf(b))) { o.x += mx; o.y += my; o.sleep = false; } }   // (A: not into a wall)   // and is carried along by the surface (wall friction can't hold it back)
       }
       if (!b.dir) continue;                      // stopped belt: only holds boxes
       for (const o of this.bombs) if (!o.dead && !o.held && near(o.x, o.y, rb + T + 2 * U)) { const vt = (o.vx || 0) * ux + (o.vy || 0) * uy; if (vt < sp) { o.vx = (o.vx || 0) + ux * Math.min(sp - vt, 300 * U * dt); o.vy = (o.vy || 0) + uy * Math.min(sp - vt, 300 * U * dt); } }
       for (const c of this.cannons) if (near(c.x, c.y, CANNON_R * U * K + T + 3 * U)) { c.x += ux * sp * dt; c.y += uy * sp * dt; }
-      for (const c of this.creatures) if (near(c.x, c.y, this.creatureSize(c) * 0.35 + T + 2 * U)) { c.x += ux * sp * dt; c.y += uy * sp * dt; }   // fish & other animals ride along too
+      for (const c of this.creatures) if (near(c.x, c.y, this.creatureSize(c) * 0.35 + T + 2 * U)) { c.x += ux * sp * dt; c.y += uy * sp * dt; if (c.wet < 0.5) { const vt = c.vx * ux + c.vy * uy; c.vx -= ux * vt; c.vy -= uy * vt; } }   // fish & other animals ride along too - always at the belt's speed, its way (their own sliding along it is stopped)
       { const dt2 = (b.dir || 0) * sp * dt / L;           // taps, drains, mills & chain ends sitting on the belt: carried along, they stop at its ends
         const R = [];
         for (const Lst of [this.pipes, this.sewers, this.mills, this.devs, this.pumps]) for (const o of Lst) if (o.att && o.att.t === 'belt' && o.att.b === b) R.push(o.att);
@@ -4802,7 +4852,7 @@ class World {
           let lim = dt2 > 0 ? 0.95 : 0.05;
           for (const r of R) { r.tt = dt2 > 0 ? Math.min(r.tt + dt2, lim) : Math.max(r.tt + dt2, lim); lim = dt2 > 0 ? r.tt - gap : r.tt + gap; }
         } }   // taps, drains & mills ride on a running belt
-      for (const f of this.food) if (near(f.x, f.y, T + 3 * U)) { f.x += ux * sp * dt; f.y += uy * sp * dt; }   // and fish food
+      for (const f of this.food) if (near(f.x, f.y, T + 3 * U)) { f.x += ux * sp * dt; f.y += uy * sp * dt; const vt = f.vx * ux + f.vy * uy; f.vx -= ux * vt; f.vy -= uy * vt; }   // and fish food (same speed)
       const { px, py } = this;
       for (let i = 0; i < this.N; i++) if (near(px[i], py[i], T + 2.5 * this.r)) { px[i] += ux * sp * dt * 0.8; py[i] += uy * sp * dt * 0.8; }
     }
@@ -4815,8 +4865,8 @@ class World {
       if (Math.abs(p.e - p.target) < 1e-4) { p.e = p.target; p.moving = false; continue; }
       if (!p.moving) { p.moving = true; sfx('piston'); }
       const G = this.pistonGeom(p), old = p.e;
-      const de = dt * CFG.pistonSpeed * this.U / Math.max(1, G.L - G.base);   // the plate always moves at the same speed (a long piston just takes longer)
-      p.e = p.target > p.e ? Math.min(1, p.e + de) : Math.max(0, p.e - de);
+      const de = dt * CFG.pistonSpeed * this.U * OBJK() / Math.max(1, G.L - G.base);   // the plate always moves at the same speed (a long piston just takes longer)
+      p.e = p.target > p.e ? Math.min(p.target, p.e + de) : Math.max(p.target, p.e - de);   // (stops exactly at its target - no shaking around a middle position)
       const v = (p.e - old) * (G.L - G.base) / dt, hx = p.ax + G.ux * (G.base + (G.L - G.base) * p.e), hy = p.ay + G.uy * (G.base + (G.L - G.base) * p.e);
       const dp = v * dt, nx = -G.uy, ny = G.ux, fr = G.T + 1.5 * U;   // how far the platform moved · its front face
       const touched = [], own = this.pixSetOf(p);
@@ -4835,6 +4885,10 @@ class World {
         if ((v > 0 && vn < v) || (v < 0 && upward && vn > v)) { o.vx += G.ux * (v - vn); o.vy += G.uy * (v - vn); }
       }
       for (const b of this.bombs) if (!b.dead && Math.hypot(b.x - hx, b.y - hy) < G.half + this.bombR() + 3 * U && v > 0) { b.vx = (b.vx || 0) + G.ux * v * 0.5; b.vy = (b.vy || 0) + G.uy * v * 0.5; }
+      { const upward = G.ux * this.upX + G.uy * this.upY > 0.5, side = G.half + 2 * U;   // fish food on / in front of the plate: pushed ahead of it, or carried down with it
+        for (const f of this.food) { const ex = f.x - hx, ey = f.y - hy, a = ex * G.ux + ey * G.uy, b = ex * nx + ey * ny; if (Math.abs(b) > side) continue;
+          if (dp > 0 && a > -G.T - dp - 1 && a < fr + 2 * U) { const da = fr + 1.5 * U - a; f.x += G.ux * da; f.y += G.uy * da; const vn = f.vx * G.ux + f.vy * G.uy; if (vn < v) { f.vx += G.ux * (v - vn); f.vy += G.uy * (v - vn); } }
+          else if (dp < 0 && upward && a > fr - 1 && a < fr + 3 * U && this.sdfAt(f.x + G.ux * dp, f.y + G.uy * dp) > 1.5 * U) { f.x += G.ux * dp; f.y += G.uy * dp; } } }   // (down with the plate - but it stays on a belt / floor it meets)
       this.stampPiston(p);
       if (p.e === p.target) p.moving = false;
     }
@@ -4934,6 +4988,26 @@ class World {
       Q.set(key, o ? [Math.min(o[0], b[0]), Math.min(o[1], b[1]), Math.max(o[2], b[2]), Math.max(o[3], b[3])] : b); }
     if (this.onDots) { this.onDots({ mode: 'dots', dm: 'acid', rN: R / MW, pts }); if (specks.length) this.onDots({ mode: 'dots', dm: 'acid', rN: 0.7 / MW, pts: specks }); }   // remembered: replays when the walls are rebuilt
   }
+  springHit(d, F, R) {                            // is anything landing on the spring fast (Settings: 200 px/s)?
+    const U = this.U, K = OBJK(), ax = F.ax, ay = F.ay, ux = F.vx, uy = F.vy, vmin = CFG.springAuto * U;
+    const hit = (x, y, r, vx, vy) => { const dx = x - d.x, dy = y - d.y, a = dx * ax + dy * ay, b = dx * ux + dy * uy; return Math.abs(a) < R * 1.3 + r * 0.6 && b > R * 0.2 && b < R + r + 8 * U && -((vx || 0) * ux + (vy || 0) * uy) >= vmin; };
+    for (const o of this.bodies) if (!o.grab && !o.isBomb && hit(o.x, o.y, o.R, o.vx, o.vy)) return true;
+    const rb = this.bombR(); for (const b of this.bombs) if (!b.dead && !b.held && hit(b.x, b.y, rb, b.vx, b.vy)) return true;
+    for (const c of this.creatures) if (hit(c.x, c.y, this.creatureSize(c) * 0.4, c.vx, c.vy)) return true;
+    for (const c of this.cannons) if (!c.dead && hit(c.x, c.y, CANNON_R * U * K, c.vx, c.vy)) return true;
+    return false;
+  }
+  springLaunch(d, F, R) {                         // Spring: what lies on it is shot out, fast, the way it points
+    const U = this.U, K = OBJK(), v = CFG.springSpeed * U, ax = F.ax, ay = F.ay, ux = F.vx, uy = F.vy;
+    const inZone = (x, y, r) => { const dx = x - d.x, dy = y - d.y, a = dx * ax + dy * ay, b = dx * ux + dy * uy; return Math.abs(a) < R * 1.3 + r * 0.6 && b > R * 0.2 && b < R + r + 6 * U; };
+    const shoot = o => { const va = (o.vx || 0) * ax + (o.vy || 0) * ay; o.vx = ux * v + ax * va * 0.3; o.vy = uy * v + ay * va * 0.3; };
+    for (const o of this.bodies) if (!o.grab && !o.isBomb && inZone(o.x, o.y, o.R)) { this.wakeBody(o); shoot(o); }
+    const rb = this.bombR();
+    for (const b of this.bombs) if (!b.dead && !b.held && inZone(b.x, b.y, rb)) { b.stuck = false; b.attach = null; b.noStick = 0.25; shoot(b); if (b.body) { this.wakeBody(b.body); b.body.vx = b.vx; b.body.vy = b.vy; } }
+    for (const c of this.creatures) if (inZone(c.x, c.y, this.creatureSize(c) * 0.4)) { shoot(c); c.vx *= 0.8; c.vy *= 0.8; }
+    for (const f of this.food) if (inZone(f.x, f.y, 3 * U)) { shoot(f); f.vx *= 0.6; f.vy *= 0.6; }
+    for (const c of this.cannons) if (!c.dead && inZone(c.x, c.y, CANNON_R * U * K)) shoot(c);
+  }
   stepFood(dt) {                                   // food pellets: sink slowly, get smaller while eaten
     const F = this.food; if (!F.length) return;
     if (F.length > 1000) F.splice(0, F.length - 1000);   // too much: the oldest pellets go
@@ -4941,9 +5015,16 @@ class World {
     for (let k = F.length - 1; k >= 0; k--) {
       const f = F[k];
       if (f.amt <= 0) { F.splice(k, 1); continue; }
-      const sub = Math.min(1, this.density[this.cellOf(f.x, f.y)] / rest);
-      f.vx += this.gx * (1 - 0.85 * sub) * dt; f.vy += this.gy * (1 - 0.85 * sub) * dt;
-      if (sub > 0.1) { f.vx *= 1 - 3 * dt; f.vy *= 1 - 3 * dt; }
+      const sub = Math.min(1, this.density[this.cellOf(f.x, f.y)] / rest), ft = f.ft || 0;
+      const drift = ft === 1 || ft === 3, kg = ft === 0 ? 1 - 0.85 * sub : (drift ? 1 - 1.03 * sub : 1 - 2.4 * sub);   // fish food sinks · turtle food hovers & drifts · duck food floats up to the surface
+      f.vx += this.gx * kg * dt; f.vy += this.gy * kg * dt;
+      if (sub > 0.1) { f.vx *= 1 - 3 * dt; f.vy *= 1 - 3 * dt;
+        if (drift) {                                 // turtle & octopus food: floats along in the water, wandering slowly (it does not sink)
+          if (f.ph === undefined) f.ph = Math.random() * 6.28;
+          const wv = this.gridVel(f.x, f.y), a = Math.min(1, 1.5 * dt), t = (f.age = (f.age || 0) + dt); if (wv) { f.vx += (wv[0] - f.vx) * a; f.vy += (wv[1] - f.vy) * a; }
+          f.vx += Math.cos(t * 0.5 + f.ph) * 130 * U * dt; f.vy += Math.sin(t * 0.4 + f.ph * 1.7) * 50 * U * dt;
+          const vu = f.vx * this.upX + f.vy * this.upY; if (vu < 0) { const k = Math.min(1, 4 * dt); f.vx -= this.upX * vu * k; f.vy -= this.upY * vu * k; }   // (the fall in is stopped: it hangs in the water)
+        } }
       const nx = f.x + f.vx * dt, ny = f.y + f.vy * dt;
       if (this.sdfAt(nx, ny) > 1.5 * U) { f.x = nx; f.y = ny; } else { f.vx = 0; f.vy = 0; }
     }
@@ -5104,7 +5185,7 @@ class World {
           if (clear) { lit = true; break; } }
         d.out = (d.dark ? !lit : lit) ? 1 : 0; }
       else if (d.type === 'radar') {                 // radar: something moving inside its 90° view
-        const F = this.devFrame(d), R = d.range || 80 * U, cos45 = 0.7071, mv = 25 * U;
+        const F = this.devFrame(d), R = d.range || 80 * U, cos45 = Math.cos(d.spread ?? Math.PI / 4), mv = 25 * U;   // (cos45: the view's half width, set with the handle)
         const seen = (x, y, vx, vy) => { const ex = x - d.x, ey = y - d.y, L = Math.hypot(ex, ey); return L > 1 && L < R && (ex * F.vx + ey * F.vy) / L > cos45 && Math.hypot(vx, vy) > mv; };
         const mvT = o => seen(o.x, o.y, o.mvx || 0, o.mvy || 0);   // taps, drains & mills that move (also carried by a belt - only the belt itself is never 'seen')
         for (const q of this.devs) if (q.att && q !== d) { q.mvx = q.mvx || 0; }
@@ -5116,12 +5197,21 @@ class World {
         d.out = h > 0.45 ? 1 : 0; }
       else if (d.type === 'water') { let m = 0; for (const [ox, oy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) m = Math.max(m, this.denW[this.cellOf(d.x + ox * D * 1.2, d.y + oy * D * 1.2)]); d.out = m > rest * 0.3 ? 1 : 0; }
       else if (d.type === 'press') {
-        const F = this.devFrame(d), ht = gridAuto() + 2.5 * U, px = d.x + F.vx * ht, py = d.y + F.vy * ht; let hit = 0;
-        for (const b of this.bodies) if (Math.abs(b.x - px) < b.R + 4 * U && Math.abs(b.y - py) < b.R + 4 * U && sampleBody(b, px, py) < 3 * U) { hit = 1; break; }
-        if (!hit) for (const b of this.bombs) if (!b.dead && Math.hypot(b.x - px, b.y - py) < this.bombR() + 3.5 * U) { hit = 1; break; }
-        if (!hit) for (const c of this.cannons) if (Math.hypot(c.x - px, c.y - py) < CANNON_R * U * OBJK() + 3 * U) { hit = 1; break; }
-        if (!hit && this.denS[this.cellOf(px, py)] > rest * 0.4) hit = 1;
+        const F = this.devFrame(d), R0 = this.devR(), pw = d.pw || R0, ph = d.ph || 0, b0 = R0 - 2 * U, b1 = R0 + ph + 2.5 * U;   // the yellow touch area: a rectangle on top (its size set with the handle)
+        const rel = (x, y) => { const dx = x - d.x, dy = y - d.y; return [dx * F.ax + dy * F.ay, dx * F.vx + dy * F.vy]; }, inRect = (x, y, m) => { const [a, b] = rel(x, y); return Math.abs(a) < pw + m && b > b0 - m && b < b1 + m; };
+        const pts = []; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) { const a = -pw + 2 * pw * i / 4, b = b0 + (b1 - b0) * j / 2; pts.push(d.x + F.ax * a + F.vx * b, d.y + F.ay * a + F.vy * b); }
+        let hit = 0; const rr = Math.hypot(pw, b1 - b0);
+        for (const b of this.bodies) { if (Math.hypot(b.x - d.x, b.y - d.y) > b.R + R0 + rr + ph + 8 * U) continue; for (let k = 0; k < pts.length; k += 2) if (sampleBody(b, pts[k], pts[k + 1]) < 3 * U) { hit = 1; break; } if (hit) break; }
+        if (!hit) for (const b of this.bombs) if (!b.dead && inRect(b.x, b.y, this.bombR() + 1.5 * U)) { hit = 1; break; }
+        if (!hit) for (const c of this.cannons) if (inRect(c.x, c.y, CANNON_R * U * OBJK() + 1 * U)) { hit = 1; break; }
+        if (!hit) for (const c of this.creatures) if (inRect(c.x, c.y, this.creatureSize(c) * 0.3)) { hit = 1; break; }
+        if (!hit) for (let k = 0; k < pts.length; k += 2) if (this.denS[this.cellOf(pts[k], pts[k + 1])] > rest * 0.4) { hit = 1; break; }
         d.out = hit;
+      } else if (d.type === 'pressure') {            // water pressure: how deep the water above would be to push this hard (px) - a closed, pumped tank pushes harder
+        const pp = this.pPrev, g = Math.hypot(this.gx, this.gy) || CFG.gravity * U, k = this.h / (g * dt || 1); let m = 0, nn = 0;
+        if (pp) { const c0 = this.cellOf(d.x, d.y), NX = this.NX; for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) { const v = pp[c0 + oy * NX + ox]; if (v > 0) { m += v; nn++; } } }
+        const val = nn ? m / nn * k / U : 0; d.pr = (d.pr || 0) + (val - (d.pr || 0)) * Math.min(1, dt * 5);
+        d.out = d.pr > (d.thr || 50) ? 1 : 0;
       } else if (LOGIC_OUT[d.type] === undefined) d.out = 0;
     }
     // follow the current: sources -> cables -> (cables ->) users; a switch lets it through only when on
@@ -5160,7 +5250,7 @@ class World {
           if (pow.has(m)) continue;
           pow.add(m);
           if (this._cset.has(m)) { m.live = true; if (dir) m.dir = dir; q.push(m); }
-          else if ((m.type === 'switch' && m.on) || (m.io && m.out)) q.push(m);   // a switch passes the power on only when switched on · a Sensor I/O only while it senses something
+          else if (((m.type === 'switch' || m.type === 'button') && m.on) || (m.io && m.out)) q.push(m);   // a switch passes the power on only when switched on · a Sensor I/O only while it senses something
         }
       }
       liveP = null; let changed = false;
@@ -5198,7 +5288,7 @@ class World {
     }
     for (const d of this.devs) if (d.manual && !SOURCES.has(d.type) && LOGIC_OUT[d.type] === undefined && !this.isWired(d)) pow.add(d);   // switched on by hand
     const hand = (o, p) => { if (o.pe !== p) { o.pe = p; o.hs = p; } return o.hs; };   // wired: follows each power change, a tap flips it in between
-    for (const d of this.devs) if (!SOURCES.has(d.type) && LOGIC_OUT[d.type] === undefined && d.type !== 'switch' && this.isWired(d)) { if (hand(d, pow.has(d))) pow.add(d); else pow.delete(d); }
+    for (const d of this.devs) if (!SOURCES.has(d.type) && LOGIC_OUT[d.type] === undefined && d.type !== 'switch' && d.type !== 'button' && this.isWired(d)) { if (hand(d, pow.has(d))) pow.add(d); else pow.delete(d); }
     for (const d of this.devs) if (d.laserHit > 0) d.laserHit -= dt;
     let alarm = false;
     for (const d of this.devs) {
@@ -5219,12 +5309,15 @@ class World {
     for (const pp of this.pipes) pp.powered = hand(pp, pow.has(pp));
     for (const c of this.cannons) { const pw = pow.has(c); if (pw && !c.elecPrev) this.fireCannon(c); c.elecPrev = pw; }   // each switch-on fires one shot
     for (const d of this.devs) {
-      if (d.type !== 'boxmaker' && d.type !== 'feeder' && d.type !== 'fishgen') continue;
+      if (d.type !== 'boxmaker' && d.type !== 'feeder' && d.type !== 'fishgen' && d.type !== 'spring') continue;
       const pw = pow.has(d), F = this.devFrame(d);
+      if (d.fireT > 0) d.fireT = Math.max(0, d.fireT - dt);
+      if (d.type === 'spring' && !(d.fireT > 0) && this.springHit(d, F, D)) { d.fireT = 0.3; this.springLaunch(d, F, D); }   // something falls on it fast (80 px/s or more): it fires by itself
       if ((pw && !d.elecPrev) || d.pulse) { d.pulse = false;
-        if (d.type === 'boxmaker' && this.onDropBox) this.onDropBox(d.x - F.vx * D * 2.4, d.y - F.vy * D * 2.4);   // a crate falls out of the bottom
+        if (d.type === 'boxmaker' && this.onDropBox) { const ox = d.x - F.vx * D * 2.4, oy = d.y - F.vy * D * 2.4; if (d.tpl && d.tpl.animal !== undefined) this.spawnCreature(ox, oy, d.tpl.animal, d.tpl.sz || 1); else if (d.tpl && d.tpl.bomb !== undefined) { if (this.bombs.length < 30) this.bombs.push({ x: ox, y: oy, vx: 0, vy: 0, kind: d.tpl.bomb, lit: false, left: CFG.fuseTime, held: false, szMul: d.tpl.szMul || 1 }); } else if (d.tpl && this.onDropTpl) this.onDropTpl(d.tpl, ox, oy); else this.onDropBox(ox, oy); }   // a copy of what sits in its top box falls out of the bottom (a crate by default)
+        if (d.type === 'spring') { d.fireT = 0.3; this.springLaunch(d, F, D); }   // (the power impulse)
         if (d.type === 'fishgen') this.spawnCreature(d.x - F.vx * D * 1.6, d.y - F.vy * D * 1.6, (Math.random() * 3) | 0);   // releases one fish
-        if (d.type === 'feeder') for (let k = 0; k < 10; k++) this.food.push({ x: d.x - F.vx * D * 1.3 + (Math.random() - 0.5) * 6 * U, y: d.y - F.vy * D * 1.3 + (Math.random() - 0.5) * 6 * U, vx: (Math.random() - 0.5) * 30 * U, vy: 0, amt: 1 });
+        if (d.type === 'feeder') for (let k = 0; k < 10; k++) this.food.push({ x: d.x - F.vx * D * 1.3 + (Math.random() - 0.5) * 6 * U, y: d.y - F.vy * D * 1.3 + (Math.random() - 0.5) * 6 * U, vx: (Math.random() - 0.5) * 30 * U, vy: 0, amt: 1, ft: d.food || 0 });   // ft: 0 fish food (sinks) · 1 turtle & octopus (drifts in the water) · 2 duck (floats on top)
       }
       d.elecPrev = pw;
     }
@@ -5237,24 +5330,31 @@ class World {
       const wu = portWired(p, 0), wd = portWired(p, 1), u = portLive(p, 0), d = portLive(p, 1);
       if (!wu && !wd) { p.cyc = 0; p.pu = p.pd = false; continue; }
       const ru = u && !p.pu, rd = d && !p.pd;          // a new power impulse (power has to go off before the next one counts)
+      const stp = p.lim ?? 1;
+      if (stp < 0.999) {                              // travel handle set: each impulse moves the plate this far (one cable: out step by step, then back to the start · two cables: up / down a step)
+        p.cyc = 0;
+        if (wu !== wd) { if (ru || rd) pistonPing(p, stp); }
+        else { if (ru && !rd) p.target = Math.min(1, pistonStep(p, p.target, stp)); else if (rd && !ru) p.target = Math.max(0, pistonStep(p, p.target, -stp)); }
+        p.pu = u; p.pd = d; continue;
+      }
       if (wu !== wd) { if ((ru || rd) && !p.cyc) p.cyc = 1; }                       // one cable: each impulse = one full push out and back
       else { p.cyc = 0; if (ru && !rd) p.target = 1; else if (rd && !ru) p.target = 0; }   // two cables: power on the first = goes all the way up, on the second = all the way down (it keeps going when the power stops)
       p.pu = u; p.pd = d;
-      if (p.cyc === 1) { p.target = 1; if (p.e >= 1) p.cyc = 2; }
+      if (p.cyc === 1) { p.target = 1; if (p.e >= 1 - 1e-6) p.cyc = 2; }
       if (p.cyc === 2) { p.target = 0; if (p.e <= 0) p.cyc = 0; }
     }
   }
   /* ---- gates: a straight metal bar that slides into its box (side gate) or into two boxes (centre gate) ---- */
   gateGeom(g) {
     const dx = g.bx - g.ax, dy = g.by - g.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, K = g.K, U = this.U;
-    const bh = 11.25 * U * K, T = 3.2 * U * K * (g.th || 1);
-    return { ux, uy, L, bh, T, bw: 9.4 * U * K };   // (box 25 % bigger)
+    const B = su(15), T = 3.2 * U * K * (g.th || 1); void K;
+    return { ux, uy, L, bh: B, T, bw: B, B };   // the base: a 30 x 30 px box that never turns (only the gate itself turns)
   }
   gateAt(x, y) {
     for (const g of this.gates) {
       const G = this.gateGeom(g);
       const ends = g.type === 1 ? [[g.ax, g.ay], [g.bx, g.by]] : [[g.ax, g.ay]];
-      for (const [ex, ey] of ends) if (Math.hypot(x - ex, y - ey) < G.bh * 1.6) return g;
+      for (const [ex, ey] of ends) if (Math.abs(x - ex) < G.B * 1.3 && Math.abs(y - ey) < G.B * 1.3) return g;
     }
     return null;
   }
@@ -5277,9 +5377,7 @@ class World {
     g.pix = [];
     const segs = [], o = g.o, ux = G.ux, uy = G.uy;
     const P = t => [g.ax + ux * t, g.ay + uy * t];
-    segs.push([...P(-G.bh), ...P(G.bh), G.bw]);                         // box at the start
-    if (g.type === 1) {
-      segs.push([...P(G.L - G.bh), ...P(G.L + G.bh), G.bw]);           // box at the end
+    if (g.type === 1) {                           // (the grey boxes are not solid: only the gate itself is)
       const half = (G.L - 2 * G.bh) / 2, sh = half * (1 - o);
       if (sh > 0.5) { segs.push([...P(G.bh), ...P(G.bh + sh), G.T]); segs.push([...P(G.L - G.bh - sh), ...P(G.L - G.bh), G.T]); }
     } else if (g.type >= 2) {                     // door / swing: the bar turns around the box
@@ -5564,7 +5662,10 @@ class World {
 
   updateAttachments() {         // things riding on belts, hanging on chains, stuck on objects follow them
     for (const pm of this.pumps) if (pm.att) { const b = pm.att.b; if (!this.belts.includes(b)) { pm.att = null; continue; } pm.ax = b.ax + (b.bx - b.ax) * pm.att.tt; pm.ay = b.ay + (b.by - b.ay) * pm.att.tt; pm.bx = pm.ax + pm.att.dx; pm.by = pm.ay + pm.att.dy; }
-    for (const d of this.devs) if (d.att && d.att.t === 'chain') { const ch = d.att.ch; if (!this.chains.includes(ch) || (ch.alive && !ch.alive[d.att.i])) { d.att = null; continue; } const x = ch.p[2 * d.att.i], y = ch.p[2 * d.att.i + 1]; if (x !== d.x || y !== d.y) this.moveDev(d, x, y); }   // a device hanging on a chain
+    for (const d of this.devs) if (d.att && d.att.t === 'chain') { const ch = d.att.ch; if (!this.chains.includes(ch) || (ch.alive && !ch.alive[d.att.i])) { d.att = null; continue; } let x = ch.p[2 * d.att.i], y = ch.p[2 * d.att.i + 1];
+      if (ch.n > 1) { const j = d.att.i === 0 ? 1 : d.att.i - 1, dx = ch.p[2 * j] - x, dy = ch.p[2 * j + 1] - y, l = Math.hypot(dx, dy);   // it turns with the chain's end (like a tap): its top towards the chain
+        if (l > 0.01) { const ux = dx / l, uy = dy / l, R = this.devR(), base = Math.atan2(uy, ux) - Math.atan2(this.upY, this.upX); if (d.att.r0 === undefined) d.att.r0 = (ROTATABLE.has(d.type) ? d.rot || 0 : 0) - base; d.rot = base + d.att.r0; x -= ux * R; y -= uy * R; } }   // (it keeps the way it was turned before: a laser facing down still faces down, then swings with the chain)
+      if (x !== d.x || y !== d.y) this.moveDev(d, x, y); }   // a device hanging on a chain
     for (const d of this.devs) if (d.att && d.att.t === 'belt') { const b = d.att.b; if (!this.belts.includes(b)) { d.att = null; continue; } const x = b.ax + (b.bx - b.ax) * d.att.tt, y = b.ay + (b.by - b.ay) * d.att.tt; if (x !== d.x || y !== d.y) this.moveDev(d, x, y); }
     for (const L of [this.pipes, this.sewers, this.mills]) for (const o of L) { const A = o.att; if (!A) continue;   // taps, drains & mills stuck on objects / hanging on chains
       if (A.t === 'body') { const b = A.b; if (!this.bodies.includes(b)) { o.att = null; continue; } o.x = b.x + A.lx * b.c - A.ly * b.s; o.y = b.y + A.lx * b.s + A.ly * b.c; if (o.a !== undefined && L === this.pipes) o.a = (b.th || 0) + A.la; }
@@ -6805,11 +6906,11 @@ const tool = { objDraw: 3, elecPick: 0, wallPick: 'stone', eraseLiq: 0, erase: 1
 const ELEC_TYPES = ['cable', 'battery', 'switch', 'heat', 'water', 'press', 'burner', 'not', 'laser', 'bulb', 'pump', 'hand', 'delete',
                     'and', 'or', 'timer', 'blinker', 'light', 'alarm', 'freezer', 'heater', 'belt', 'piston', 'boxmaker', 'feeder', 'radar', 'fishgen', 'memory', 'pulser', 'oneshot',
                     'heat', 'water', 'press', 'light', 'radar',   // 30-34: Sensors I/O (same sensors with power in & out)
-                    'xor', 'lag'];                                // 35 XOR · 36 Delay (the signal comes out the set time later)
+                    'xor', 'lag', 'spring', 'button', 'pressure'];   // 39 Water pressure (power in & out)   // 38 Button: power passes only while you hold it   // 37 Spring: shoots out what lies on it                                // 35 XOR · 36 Delay (the signal comes out the set time later)
 const ELEC_IO = 30;
 const LOGIC_OUT = { not: 1, timer: 1, and: 2, or: 2, xor: 2, memory: 2, pulser: 1, oneshot: 1, lag: 1 };                 // which socket is the output
 const SOURCES = new Set(['battery', 'heat', 'water', 'press', 'blinker', 'light', 'radar']);
-const ROTATABLE = new Set(['press', 'laser', 'burner', 'radar', 'boxmaker', 'feeder']);   // (heat, water, eye, siren, fish maker: they work the same any way round)
+const ROTATABLE = new Set(['press', 'laser', 'burner', 'radar', 'boxmaker', 'feeder', 'spring']);   // (heat, water, eye, siren, fish maker: they work the same any way round)
 function sewerR(o) { return su(CFG.sewerRadius) / 2 * [0.5, 1, 1.5][o.sz ?? 1]; }   // grid: S / M / L drains are 15 / 30 / 45 px across
 const SEWER_SIZES = [{ r: 0.65, p: 0.3, c: 1.0 }, { r: 1, p: 0.55, c: 1.5 }, { r: 1.5, p: 1, c: 2.2 }];   // c: how many pipes' worth of water it swallows   // small / medium / large drain: size & suction
 let tiltOn = false;
@@ -6872,6 +6973,7 @@ function rebuildWorld(cap, mask, keep, from) {   // keep: 'all' | 'creatures' | 
   nw.onBurn = onWorldBurn;
   nw.onBg = box => queueBG(box[0], box[1], box[2], box[3]);   // (done once per frame, merged - see flushBG)
   nw.onDropBox = (x, y) => { tool.objSize = tool.objSize ?? 1; dropBox({ x, y }, false); };
+  nw.onDropTpl = replicate;
   nw.onDots = st => { const L = userStrokes[userStrokes.length - 1]; if (L && L.mode === 'dots' && (L.dm || 'stone') === (st.dm || 'stone') && L.rN === st.rN && L.pts.length < 4000) L.pts.push(...st.pts); else userStrokes.push({ ...st, pts: st.pts.slice() }); };
   nw.onHole = (x, y, a, b, nx, ny, box) => { userStrokes.push({ mode: 'oval', a: a / nw.MW, b: b / nw.MW, n: [nx, ny], pts: [x / nw.MW, y / nw.MH] }); renderBG(box[0], box[1], box[2], box[3]); };
   if (old) { nw.upAng = old.upAng; nw.upX = old.upX; nw.upY = old.upY; }
@@ -6884,7 +6986,8 @@ function rebuildWorld(cap, mask, keep, from) {   // keep: 'all' | 'creatures' | 
       const sc = o => ({ ...o, x: o.x * sx, y: o.y * sy });
       nw.pipes = old.pipes.map(sc); nw.sewers = old.sewers.map(sc); nw.mills = old.mills.map(sc);
       nw.devs = old.devs.map(d => ({ ...sc(d), pix: [] })); for (const d of nw.devs) nw.stampDev(d);
-      const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
+      nw.joints = (old.joints || []).map(sc);
+      const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers', joint: 'joints' };
       const remap = h => !h ? null : (h.t === 'cable' ? { t: 'cable', ci: old.cables.indexOf(h.o), i: h.i } : { t: 'port', kind: h.kind, k: h.k, oi: old[LST[h.kind]].indexOf(h.o) });
       nw._pendCables = old.cables.map(c => ({ pts: Array.from(c.p).map((v, i) => v * (i & 1 ? sy : sx)), hook: c.hook.map(remap) }));
       nw.bombs = old.bombs.filter(b => !b.dead).map(sc);
@@ -6894,7 +6997,7 @@ function rebuildWorld(cap, mask, keep, from) {   // keep: 'all' | 'creatures' | 
       for (const p of old.pistons) { const q = nw.addPiston(p.ax * sx, p.ay * sy, p.bx * sx, p.by * sy); q.e = q.target = p.target; nw.stampPiston(q); }
       for (const g of old.gates) { const ng = nw.addGate(g.ax * sx, g.ay * sy, g.bx * sx, g.by * sy, g.type); if (ng) { ng.o = ng.target = g.target; nw.stampGate(ng); } }
       if (nw._pendCables) {
-        const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
+        const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers', joint: 'joints' };
         nw.cables = nw._pendCables.map(c => nw.makeCable(c.pts, [null, null]));
         nw._pendCables.forEach((c, j) => { nw.cables[j].L = 4 * nw.U; nw.cables[j].hook = c.hook.map(h => !h ? null : (h.t === 'cable' ? (nw.cables[h.ci] ? { t: 'cable', o: nw.cables[h.ci], i: h.i } : null) : (nw[LST[h.kind]][h.oi] ? { t: 'port', kind: h.kind, k: h.k, o: nw[LST[h.kind]][h.oi] } : null))); });
         nw._pendCables = null;   // (never 'delete' on the world: see the constructor)
@@ -6996,7 +7099,8 @@ function drawOverlayScene(time) {
       if (best) chainGlow.set(best[0].p, best[1]);
     }
   }
-  for (const ch of world.chains) drawChain(ch, time);
+  const onBelt = ch => (ch.hook[0] && ch.hook[0].t === 'belt') || (ch.hook[1] && ch.hook[1].t === 'belt');
+  for (const ch of world.chains) if (!onBelt(ch)) drawChain(ch, time);   // (chains hooked to a belt: drawn over it, below)
   for (const st of pointers.values()) if (st.beltHold && !st.beltHold.slid && performance.now() - st.tDown > 400) {   // held on a belt: red, ready to be dragged off
     const b = st.beltHold.b, q = riderXY(st.beltHold); octx.save(); octx.strokeStyle = 'rgba(255,60,60,.5)'; octx.lineWidth = 18 * world.U * OBJK(); octx.lineCap = 'round'; octx.beginPath(); octx.moveTo(b.ax, b.ay); octx.lineTo(b.bx, b.by); octx.stroke();
     octx.beginPath(); octx.arc(q.x, q.y, 26 * world.U * OBJK(), 0, 7); octx.fillStyle = 'rgba(255,60,60,.2)'; octx.fill(); octx.strokeStyle = 'rgba(230,40,40,.85)'; octx.lineWidth = 2 * world.U; octx.stroke(); octx.restore(); }
@@ -7015,11 +7119,14 @@ function drawOverlayScene(time) {
   for (const pm of world.pumps) drawPump(pm, time);
   for (const l of drawingPumps) { if (l.kind === 21 || l.kind === 22) drawStraightPreview(l); else drawPump({ ...l, pow: 0 }, time); }
   for (const b of world.belts) drawBelt(b, time);
+  for (const ch of world.chains) if (onBelt(ch)) drawChain(ch, time);
   for (const s2 of world.sewers) if (s2.att && s2.att.t === 'belt') drawSewer(s2);   // riding on a belt: in front of it
   for (const m of world.mills) if (m.att && m.att.t === 'belt') drawMill(m);
   for (const p2 of world.pipes) if (p2.att && p2.att.t === 'belt') drawPipe(p2);
   for (const pi of world.pistons) drawPiston(pi);
   for (const c of world.cables) drawCable(c.p, c, time, c.n * 2);
+  for (const J of world.joints) { const live = world.cables.some(c => c.live && c.hook.some(h => h && h.o === J)), r = 4.2 * world.U * OBJK();   // cable joints: a fixed knot
+    octx.beginPath(); octx.arc(J.x, J.y, r, 0, 7); octx.fillStyle = live ? '#ffd23f' : '#c0392b'; octx.fill(); octx.strokeStyle = '#1f2430'; octx.lineWidth = 1.6 * world.U; octx.stroke(); }
   drawPorts();
   if (drawingCables.size) { const live = new Set(); for (const st of pointers.values()) if (st && st.cable) live.add(st.cable); for (const c of [...drawingCables]) if (!live.has(c)) drawingCables.delete(c); }   // (a cable whose finger is gone - e.g. a lost touch - never stays on screen)
   for (const c of drawingCables) drawCable(c, null, time, c.length);
@@ -7033,13 +7140,13 @@ function drawOverlayScene(time) {
     octx.restore();
   }
   for (const d of world.devs) if (d.type === 'radar') {                       // radar: its field of view
-    const R = d.range || 80 * world.U, base = Math.atan2(world.upY, world.upX) + (d.rot || 0);
-    octx.save(); octx.beginPath(); octx.moveTo(d.x, d.y); octx.arc(d.x, d.y, R, base - Math.PI / 4, base + Math.PI / 4); octx.closePath();
+    const R = d.range || 80 * world.U, F = world.devFrame(d), base = Math.atan2(F.vy, F.vx), sp = d.spread ?? Math.PI / 4;
+    octx.save(); octx.beginPath(); octx.moveTo(d.x, d.y); octx.arc(d.x, d.y, R, base - sp, base + sp); octx.closePath();
     octx.fillStyle = d.out ? 'rgba(91,227,125,.18)' : 'rgba(91,227,125,.07)'; octx.fill(); octx.strokeStyle = 'rgba(91,227,125,.45)'; octx.lineWidth = 1; octx.stroke();
-    const sw = base - Math.PI / 4 + ((time * 1.2) % 1) * Math.PI / 2; octx.beginPath(); octx.moveTo(d.x, d.y); octx.lineTo(d.x + Math.cos(sw) * R, d.y + Math.sin(sw) * R); octx.strokeStyle = 'rgba(91,227,125,.5)'; octx.stroke();
+    const sw = base - sp + ((time * 1.2) % 1) * sp * 2; octx.beginPath(); octx.moveTo(d.x, d.y); octx.lineTo(d.x + Math.cos(sw) * R, d.y + Math.sin(sw) * R); octx.strokeStyle = 'rgba(91,227,125,.5)'; octx.stroke();
     octx.restore();
   }
-  for (const f of world.food) { octx.beginPath(); octx.arc(f.x, f.y, (1.2 + 1.6 * f.amt) * world.U, 0, 7); octx.fillStyle = '#c99a3a'; octx.fill(); octx.strokeStyle = '#6b4520'; octx.lineWidth = 0.8; octx.stroke(); }
+  for (const f of world.food) { octx.beginPath(); octx.arc(f.x, f.y, (1.2 + 1.6 * f.amt) * world.U, 0, 7); octx.fillStyle = FOOD_COL[f.ft || 0]; octx.fill(); octx.strokeStyle = '#6b4520'; octx.lineWidth = 0.8; octx.stroke(); }
   if (CFG.pzShow && isDevTool()) {                  // Setup: the areas around devices - where a press does what
     const Rd = world.devR(); octx.save();
     for (const d of world.devs) for (const q of world.portsOf('dev', d)) { octx.beginPath(); octx.arc(q[0], q[1], CFG.pzCable * Rd, 0, 7); octx.fillStyle = 'rgba(63,169,255,.1)'; octx.fill(); octx.strokeStyle = 'rgba(63,169,255,.45)'; octx.lineWidth = 1; octx.stroke(); }   // new-cable area: around each socket
@@ -7047,6 +7154,7 @@ function drawOverlayScene(time) {
       for (const q of world.portsOf('dev', d)) { octx.beginPath(); octx.arc(q[0], q[1], CFG.pzSock * Rd, 0, 7); octx.fillStyle = 'rgba(255,210,63,.35)'; octx.fill(); } }
     octx.restore();
   }
+  drawBoxSlots();
   for (const d of world.devs) drawDev(d, time);
   for (const g of world.gates) drawGate(g);
   for (const l of drawingGates) drawGatePreview(l);
@@ -7069,6 +7177,7 @@ function drawOverlayScene(time) {
   for (const l of drawingChains) drawChainPreview(l);
   for (const c of world.cannons) drawCannon(c, time);
   for (const sh of world.shots) drawShot(sh, time);
+  drawDevHandles(); drawHoldMenus(); drawBeltHolds();
   { const E = eraseRects(); if (E) { octx.save(); if (E !== 'all') { octx.beginPath(); for (const z of E) octx.rect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); octx.clip(); }   // split screen: only the parts of players who use Erase
     octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = 'rgba(255,60,50,.2)'; octx.fillRect(0, 0, octx.canvas.width, octx.canvas.height); octx.restore(); } }   // Erase tool: a light red layer on what can be erased (devices, cables, taps, cannons …)
   if (limitFlash) {
@@ -7142,6 +7251,7 @@ function drawSewer(s) {
   }
   c.restore();
 }
+const KNOB_COL = '#3fa9ff';   // every turning handle is blue
 function drawPipe(p) {
   const c = octx, U = world.U, G = pipeGeo(p), W = G.W, L = G.body, rim = Math.min(6.5 * U * OBJK(), L * 0.27);
   c.save(); c.translate(p.x, p.y); c.rotate(p.a);
@@ -7157,9 +7267,9 @@ function drawPipe(p) {
   c.strokeRect(-L, -W / 2, L - rim, W); c.strokeRect(-rim, -W / 2 - 3, rim, W + 6);
   const closed = p.wired ? !p.powered : p.off, KL = G.knob;
   c.strokeStyle = '#1f2430'; c.lineWidth = 2 * U; c.beginPath(); c.moveTo(-L, 0); c.lineTo(-KL, 0); c.stroke();   // rotation handle behind the tap: drag it to turn the tap
-  c.beginPath(); c.arc(-KL, 0, 3.5 * U * OBJK(), 0, 7); c.fillStyle = '#c99a3a'; c.fill(); c.lineWidth = 1.2; c.stroke();
+  c.beginPath(); c.arc(-KL, 0, 3.5 * U * OBJK(), 0, 7); c.fillStyle = KNOB_COL; c.fill(); c.lineWidth = 1.2; c.stroke();
   if (closed) {
-    c.fillStyle = '#5d6673'; c.fillRect(-1, -W / 2 - 4, 4, W + 8); c.strokeStyle = '#28304a'; c.lineWidth = 1; c.strokeRect(-1, -W / 2 - 4, 4, W + 8);   // a lid on the spout
+    const lw = Math.max(6, 3.2 * U * OBJK()); c.fillStyle = '#e5484d'; c.fillRect(-1, -W / 2 - 5, lw, W + 10); c.strokeStyle = '#7a1f22'; c.lineWidth = 1.5; c.strokeRect(-1, -W / 2 - 5, lw, W + 10);   // closed: a thick red lid on the spout
   }
   c.restore();
 }
@@ -7242,16 +7352,18 @@ function drawGate(g) {
     x.fillStyle = '#4d545e'; x.beginPath(); x.arc(L0, 0, T * 0.9, 0, 7); x.fill();   // hinge
     x.restore(); }
   else bar(bh, bh + (L - bh) * (1 - g.o));
-  const box = (cx, btn) => {
+  x.restore();
+  const box = (cx, btn) => {                       // the base: square, never turned
+    x.save(); x.translate(g.ax + ux * cx, g.ay + uy * cx); x.rotate(world.upAng); void a;
     x.fillStyle = '#3a3f4c'; x.strokeStyle = '#1f2430'; x.lineWidth = 1.5;
-    x.beginPath(); x.roundRect(cx - bh, -bw, 2 * bh, 2 * bw, 3 * U); x.fill(); x.stroke();
+    x.beginPath(); x.roundRect(-bh, -bw, 2 * bh, 2 * bw, 3 * U); x.fill(); x.stroke(); const cxx = cx; cx = 0;   // (button in its middle)
     if (btn) {
       x.beginPath(); x.arc(cx, 0, bw * 0.72, 0, 7); x.fillStyle = g.target ? '#5be37d' : '#ff5a4a'; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.stroke();
       x.beginPath(); x.arc(cx - bw * 0.2, -bw * 0.25, bw * 0.22, 0, 7); x.fillStyle = 'rgba(255,255,255,.55)'; x.fill();
     }
+    x.restore(); void cxx;
   };
   box(0, true); if (g.type === 1) box(L, false);
-  x.restore();
 }
 function drawCable(p, c, time, n) {
   const x = octx, U = world.U, K = OBJK(); if (n < 4) return;
@@ -7297,7 +7409,12 @@ function drawPiston(p) {
   x.fillStyle = '#c4cbd4'; x.strokeStyle = '#28304a'; x.lineWidth = 1; x.fillRect(0, -1.6 * U * K, reach, 3.2 * U * K); x.strokeRect(0, -1.6 * U * K, reach, 3.2 * U * K);
   x.fillStyle = '#3a3f4c'; x.beginPath(); x.roundRect(-G.back, -G.hh, G.back + G.hf, 2 * G.hh, 2 * U); x.fill(); x.stroke();
   x.fillStyle = '#ffd23f'; x.fillRect(reach - G.T, -G.half, 2 * G.T, 2 * G.half); x.strokeRect(reach - G.T, -G.half, 2 * G.T, 2 * G.half);
-  x.beginPath(); x.arc(G.len, 0, 3.5 * U * K, 0, 7); x.fillStyle = '#ffd23f'; x.fill(); x.strokeStyle = '#28304a'; x.lineWidth = 1.2; x.stroke();   // far-end handle: drag = longer / shorter & turn
+  if (p === selPiston) {                            // handles only on the selected piston
+    x.beginPath(); x.arc(G.len, 0, 3.5 * U * K, 0, 7); x.fillStyle = KNOB_COL; x.fill(); x.strokeStyle = '#28304a'; x.lineWidth = 1.2; x.stroke();   // far-end handle: drag = longer / shorter & turn
+    const rl = G.base + (G.L - G.base) * (p.lim ?? 1) + G.T, hw = 2 * gridAuto(), s = 3.2 * U * K;   // travel handle: how far one step goes (line at the plate's top, 4 grid cells long)
+    x.strokeStyle = '#ff9f43'; x.lineWidth = 1.5; x.setLineDash([2 * U, 2 * U]); x.beginPath(); x.moveTo(rl, -hw); x.lineTo(rl, hw); x.stroke(); x.setLineDash([]);
+    x.fillStyle = '#ff9f43'; x.strokeStyle = '#28304a'; x.beginPath(); x.moveTo(rl, -hw - s); x.lineTo(rl + s, -hw); x.lineTo(rl, -hw + s); x.lineTo(rl - s, -hw); x.closePath(); x.fill(); x.stroke();
+  }
   x.restore();
 }
 function drawPump(pm, time) {
@@ -7341,14 +7458,14 @@ function drawPorts() {                                   // the small sockets on
 function drawDev(d, time) {
   const x = octx, U = world.U, R = world.devR(), up = Math.atan2(world.upY, world.upX) + Math.PI / 2 + (ROTATABLE.has(d.type) ? d.rot || 0 : 0);
   x.save(); x.translate(d.x, d.y); x.rotate(up);
-  x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.roundRect(-R + 1.5, -R * 0.8 + 2, 2 * R, 1.6 * R, 3 * U); x.fill();
+  x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.roundRect(-R + 1.5, -R + 2, 2 * R, 2 * R, 3 * U); x.fill();
   const wire = (sx) => { x.strokeStyle = '#1f2430'; x.lineWidth = 1.6 * U; x.beginPath(); x.moveTo(sx * R, 0); x.lineTo(sx * R * 1.25, 0); x.stroke(); };
   const two = d.type === 'and' || d.type === 'or' || d.type === 'xor' || d.type === 'memory';
   if (two) { const P = world.portsOf('dev', d), up = Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) / 2, off = up * 2; x.strokeStyle = '#1f2430'; x.lineWidth = 1.6 * U; x.beginPath(); const pr = 2.6 * U * OBJK() + 0.6 * U; for (const sy of [-1, 1]) { const dx = -off + R, dy = sy * (up - R * 0.6), l = Math.hypot(dx, dy) || 1; x.moveTo(-R, sy * R * 0.6); x.lineTo(-off - dx / l * pr, sy * up - dy / l * pr); } x.stroke(); wire(1); }   // (straight to the socket's edge: no line over the socket)   // two inputs: wires out to their grid sockets
-  else if (d.io || d.type === 'switch' || LOGIC_OUT[d.type] !== undefined) { wire(-1); wire(1); } else wire(SOURCES.has(d.type) ? 1 : (d.type === 'laser' ? -(d.face || 1) : -1));
+  else if (d.io || d.type === 'switch' || d.type === 'button' || LOGIC_OUT[d.type] !== undefined) { wire(-1); wire(1); } else wire(SOURCES.has(d.type) ? 1 : (d.type === 'laser' ? -(d.face || 1) : -1));
   x.fillStyle = '#3a3f4c'; x.strokeStyle = '#1f2430'; x.lineWidth = 1.4;
-  x.beginPath(); x.roundRect(-R, -R * 0.8, 2 * R, 1.6 * R, 3 * U); x.fill(); x.stroke();
-  const bigNum = (txt, col) => { x.save(); x.font = `bold ${R * 0.6}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = R * 0.16; x.strokeStyle = '#1f2430'; x.strokeText(txt, 0, R * 0.45); x.fillStyle = col; x.fillText(txt, 0, R * 0.45); x.restore(); };   // the time you can change (tap): on the device, in its lower part
+  x.beginPath(); x.roundRect(-R, -R, 2 * R, 2 * R, 3 * U); x.fill(); x.stroke();
+  const SEC_COL = '#7fd3ff', bigNum = (txt, col) => { x.save(); x.font = `bold ${R * 0.7}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = R * 0.16; x.strokeStyle = '#1f2430'; x.strokeText(txt, 0, R * 0.58); x.fillStyle = SEC_COL; x.fillText(txt, 0, R * 0.58); void col; x.restore(); };   // the time you can change (tap): on the device, in its lower part
   const live = d.io ? d.out && d.pow : d.type === 'battery' || d.type === 'heat' || d.type === 'water' || d.type === 'press' ? d.out : d.pow;
   const t = d.type;
   if (t === 'battery') {                            // a battery cell: + cap, charge bars light up when on
@@ -7363,6 +7480,15 @@ function drawDev(d, time) {
     x.beginPath(); x.arc(0, -R * 0.4, R * 0.55, 0, 7); x.fillStyle = d.pow ? '#fff3a0' : 'rgba(220,230,240,.55)'; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = 1.2; x.stroke();
     x.strokeStyle = d.pow ? '#ff9a1a' : '#6b7280'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-R * 0.18, 0); x.lineTo(-R * 0.1, -R * 0.45); x.lineTo(R * 0.1, -R * 0.45); x.lineTo(R * 0.18, 0); x.stroke();
   }
+  else if (t === 'pressure') { const thr = d.thr || 50, f = clamp((d.pr || 0) / (2 * thr), 0, 1), cy = R * 0.05;   // a gauge: the needle at the top = the threshold
+    x.beginPath(); x.arc(0, cy, R * 0.62, Math.PI, 0); x.closePath(); x.fillStyle = '#fff'; x.fill();
+    x.strokeStyle = '#ff5a4a'; x.lineWidth = R * 0.1; x.beginPath(); x.arc(0, cy, R * 0.5, -Math.PI / 2, 0); x.stroke();
+    const a = Math.PI + f * Math.PI; x.strokeStyle = d.out ? '#ff2a2a' : '#3fa9ff'; x.lineWidth = R * 0.12; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, cy); x.lineTo(Math.cos(a) * R * 0.52, cy + Math.sin(a) * R * 0.52); x.stroke();
+    x.fillStyle = '#7fd3ff'; x.font = `bold ${R * (thr >= 1000 ? 0.34 : 0.42)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(thr), 0, R * 0.6); }
+  else if (t === 'button') { const dn = d.on ? R * 0.12 : 0;   // a push button: pressed down (& green) while held
+    x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.6, R * 0.15, R * 1.2, R * 0.3);
+    x.beginPath(); x.ellipse(0, -R * 0.05 + dn, R * 0.5, R * 0.32, 0, 0, 7); x.fillStyle = d.on ? '#5be37d' : '#ff5a4a'; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = R * 0.08; x.stroke();
+    if (!d.on) { x.beginPath(); x.ellipse(-R * 0.15, -R * 0.15, R * 0.15, R * 0.08, 0, 0, 7); x.fillStyle = 'rgba(255,255,255,.5)'; x.fill(); } }
   else if (t === 'switch') {                         // a lever that flips over
     x.fillStyle = '#8b95a5'; x.beginPath(); x.arc(0, R * 0.35, R * 0.28, 0, 7); x.fill();
     const a = d.on ? 0.6 : -0.6; x.strokeStyle = '#c4cbd4'; x.lineWidth = R * 0.18; x.lineCap = 'round';
@@ -7371,14 +7497,14 @@ function drawDev(d, time) {
   }
   else if (t === 'heat') { x.strokeStyle = '#ff5a4a'; x.lineWidth = R * 0.22; x.beginPath(); x.moveTo(0, -R * 0.5); x.lineTo(0, R * 0.2); x.stroke(); x.beginPath(); x.arc(0, R * 0.3, R * 0.25, 0, 7); x.fillStyle = '#ff5a4a'; x.fill(); }
   else if (t === 'water') { x.fillStyle = '#3fa9ff'; x.beginPath(); x.moveTo(0, -R * 0.55); x.quadraticCurveTo(R * 0.45, 0, 0, R * 0.45); x.quadraticCurveTo(-R * 0.45, 0, 0, -R * 0.55); x.fill(); }
-  else if (t === 'press') { const G1 = gridAuto(), ph = Math.max(3 * U, R * 0.28), yy = -G1 + (d.out ? 1.5 * U : 0); x.fillStyle = d.out ? '#ffd23f' : '#c99a3a'; x.fillRect(-G1, yy, 2 * G1, ph); x.strokeRect(-G1, yy, 2 * G1, ph); }
-  else if (t === 'memory') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.4}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MEM', 0, -R * 0.12);
-    x.beginPath(); x.arc(0, R * 0.32, R * 0.14, 0, 7); x.fillStyle = d.out ? '#5be37d' : '#1f2430'; x.fill(); x.strokeStyle = '#5be37d'; x.lineWidth = R * 0.06; x.stroke();
-    x.font = `bold ${R * 0.26}px sans-serif`; x.fillStyle = '#5be37d'; x.fillText('ON', -R * 0.62, -R * 0.5); x.fillStyle = '#ff7a6a'; x.fillText('OFF', -R * 0.58, R * 0.62); }
+  else if (t === 'press') { const G1 = d.pw || gridAuto(), ph = Math.max(3 * U, R * 0.28), yy = -R + (d.out ? 1.5 * U : 0); if (d.ph > 0) { x.fillStyle = d.out ? 'rgba(255,210,63,.45)' : 'rgba(255,210,63,.22)'; x.fillRect(-G1, -R - d.ph, 2 * G1, d.ph); x.strokeStyle = 'rgba(201,154,58,.8)'; x.setLineDash([3 * U, 2 * U]); x.strokeRect(-G1, -R - d.ph, 2 * G1, d.ph); x.setLineDash([]); x.strokeStyle = '#1f2430'; }   // the touch area above the plate
+    x.fillStyle = d.out ? '#ffd23f' : '#c99a3a'; x.fillRect(-G1, yy, 2 * G1, ph); x.strokeRect(-G1, yy, 2 * G1, ph); }
+  else if (t === 'memory') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.5}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MEM', R * 0.1, R * 0.05);   // (one light only: the status light, top right)
+    x.font = `bold ${R * 0.34}px sans-serif`; x.textAlign = 'left'; x.fillStyle = '#5be37d'; x.fillText('ON', -R * 0.66, -R * 0.62); x.fillStyle = '#ff7a6a'; x.fillText('OFF', -R * 0.66, R * 0.66); }
   else if (t === 'lag') { x.save(); x.translate(0, -R * 0.24); x.scale(0.66, 0.66); x.strokeStyle = '#fff'; x.lineWidth = R * 0.12; x.lineCap = 'round'; x.beginPath(); x.moveTo(-R * 0.55, 0); x.lineTo(R * 0.45, 0); x.moveTo(R * 0.2, -R * 0.25); x.lineTo(R * 0.48, 0); x.lineTo(R * 0.2, R * 0.25); x.stroke();
     x.fillStyle = d.out ? '#ffd23f' : '#4a505c'; x.beginPath(); x.arc(-R * 0.55, 0, R * 0.14, 0, 7); x.fill(); x.restore(); bigNum((d.lag || 1) + 's', '#7fd3ff'); }
-  else if (t === 'xor') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.45}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('XOR', 0, 0); }
-  else if (t === 'and' || t === 'or') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.55}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t.toUpperCase(), 0, 0); }
+  else if (t === 'xor') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.56}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('XOR', 0, 0); }
+  else if (t === 'and' || t === 'or') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.68}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t.toUpperCase(), 0, 0); }
   else if (t === 'timer') { x.save(); x.translate(0, -R * 0.24); x.scale(0.66, 0.66); x.beginPath(); x.arc(0, 0, R * 0.5, 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = R * 0.1; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R * 0.35); x.moveTo(0, 0); const a = (d.tt || 0) / 2 * 6.283; x.lineTo(Math.sin(a) * R * 0.3, -Math.cos(a) * R * 0.3); x.stroke();
     x.restore(); bigNum((d.delay || 2) + 's', '#ffd23f'); }
   else if (t === 'oneshot') { x.save(); x.translate(0, -R * 0.24); x.scale(0.66, 0.66); const f = d.left !== undefined && d.left < (d.dur || 2) ? d.left / (d.dur || 2) : (d.lo ? 1 : 0);   // (bigger & stronger: the time left is easy to see)   // (a started count stays shown while the power is off)   // a sand-glass style ring that empties while it runs
@@ -7396,21 +7522,25 @@ function drawDev(d, time) {
   else if (t === 'freezer') { x.strokeStyle = '#bfe6ff'; x.lineWidth = R * 0.12; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; x.beginPath(); x.moveTo(Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5); x.lineTo(-Math.cos(a) * R * 0.5, -Math.sin(a) * R * 0.5); x.stroke(); } }
   else if (t === 'heater') { x.strokeStyle = d.pow ? '#ff8a1a' : '#8b6a50'; x.lineWidth = R * 0.12; for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(k * R * 0.35, R * 0.4); x.quadraticCurveTo(k * R * 0.35 + R * 0.2, 0, k * R * 0.35, -R * 0.4); x.stroke(); } }
   else if (t === 'boxmaker') { x.fillStyle = '#c99a3a'; x.strokeStyle = '#6b4520'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(-R * 0.6, -R * 0.4); x.lineTo(R * 0.6, -R * 0.4); x.lineTo(R * 0.35, R * 0.4); x.lineTo(-R * 0.35, R * 0.4); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#1f2430'; x.fillRect(-R * 0.35, R * 0.62, R * 0.7, R * 0.18); }
-  else if (t === 'feeder') { x.fillStyle = '#8b95a5'; x.beginPath(); x.moveTo(-R * 0.6, -R * 0.45); x.lineTo(R * 0.6, -R * 0.45); x.lineTo(R * 0.2, R * 0.4); x.lineTo(-R * 0.2, R * 0.4); x.closePath(); x.fill(); for (const [a, b] of [[-0.25, -0.15], [0.1, -0.2], [0, 0.1]]) { x.beginPath(); x.arc(R * a, R * b, R * 0.12, 0, 7); x.fillStyle = '#c99a3a'; x.fill(); } }
+  else if (t === 'spring') { const f = (d.fireT || 0) / 0.3, top = -R * 0.55 - R * 0.5 * f;   // a coil under a yellow plate: the plate jumps up when it fires
+    x.strokeStyle = '#c4cbd4'; x.lineWidth = R * 0.12; x.lineJoin = 'round'; x.beginPath(); x.moveTo(-R * 0.35, R * 0.6); const n = 4, h = (R * 0.6 - top) / (n * 2);
+    for (let k = 0; k < n * 2; k++) x.lineTo(k % 2 ? -R * 0.35 : R * 0.35, R * 0.6 - h * (k + 1)); x.stroke();
+    x.fillStyle = '#ffd23f'; x.strokeStyle = '#1f2430'; x.lineWidth = 1; x.beginPath(); x.roundRect(-R * 0.7, top - R * 0.18, R * 1.4, R * 0.24, R * 0.08); x.fill(); x.stroke(); }
+  else if (t === 'feeder') { if (d.food) { x.fillStyle = FOOD_COL[d.food]; x.beginPath(); x.arc(-R * 0.62, R * 0.62, R * 0.16, 0, 7); x.fill(); } x.fillStyle = '#8b95a5'; x.beginPath(); x.moveTo(-R * 0.6, -R * 0.45); x.lineTo(R * 0.6, -R * 0.45); x.lineTo(R * 0.2, R * 0.4); x.lineTo(-R * 0.2, R * 0.4); x.closePath(); x.fill(); for (const [a, b] of [[-0.25, -0.15], [0.1, -0.2], [0, 0.1]]) { x.beginPath(); x.arc(R * a, R * b, R * 0.12, 0, 7); x.fillStyle = FOOD_COL[d.food || 0]; x.fill(); } }
   else if (t === 'fishgen') { x.fillStyle = '#3fa9ff'; x.beginPath(); x.roundRect(-R * 0.6, -R * 0.45, R * 1.2, R * 0.9, R * 0.2); x.fill(); x.fillStyle = '#ff9a3a'; x.beginPath(); x.ellipse(-R * 0.05, 0, R * 0.32, R * 0.18, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(R * 0.25, 0); x.lineTo(R * 0.45, -R * 0.15); x.lineTo(R * 0.45, R * 0.15); x.fill(); }
   else if (t === 'radar') { x.fillStyle = d.out ? '#5be37d' : '#2e6a3c'; x.beginPath(); x.moveTo(0, R * 0.3); x.arc(0, R * 0.3, R * 0.7, -Math.PI * 0.75, -Math.PI * 0.25); x.closePath(); x.fill(); }
   else if (t === 'not') { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-R * 0.45, -R * 0.45); x.lineTo(-R * 0.45, R * 0.45); x.lineTo(R * 0.25, 0); x.closePath(); x.fill(); x.beginPath(); x.arc(R * 0.42, 0, R * 0.15, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = R * 0.1; x.stroke(); }
   else if (t === 'laser') { const f = d.face || 1; x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.6, -R * 0.3, R * 1.2, R * 0.6); x.fillStyle = d.pow ? '#ff2a2a' : '#5a1a1a'; x.beginPath(); x.arc(f * R * 0.85, 0, R * 0.22, 0, 7); x.fill(); }
   else if (t === 'burner') { x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.25, -R * 1.25, R * 0.5, R * 0.5); x.fillStyle = d.pow ? '#ff8a1a' : '#555'; x.beginPath(); x.arc(0, 0, R * 0.35, 0, 7); x.fill(); }
-  if (ROTATABLE.has(t)) {                           // holder knob underneath: drag it to turn the device
-    x.strokeStyle = '#1f2430'; x.lineWidth = 2 * U; x.beginPath(); x.moveTo(0, R * 0.8); x.lineTo(0, devKnobD()); x.stroke();
-    x.beginPath(); x.arc(0, devKnobD(), 3.5 * U * OBJK(), 0, 7); x.fillStyle = '#c99a3a'; x.fill(); x.lineWidth = 1.2; x.stroke();
+  if (ROTATABLE.has(t) && d === selDev) {           // holder knob underneath (only when the device is selected): drag it to turn the device
+    x.strokeStyle = '#1f2430'; x.lineWidth = 2 * U; x.beginPath(); x.moveTo(0, R); x.lineTo(0, devKnobD()); x.stroke();
+    x.beginPath(); x.arc(0, devKnobD(), 3.5 * U * OBJK(), 0, 7); x.fillStyle = KNOB_COL; x.fill(); x.lineWidth = 1.2; x.stroke();
   }
-  const onLight = t === 'switch' ? d.on : (LOGIC_OUT[t] !== undefined ? d.out : live);   // logic parts: the light = power on the output
-  x.beginPath(); x.arc(R * 0.72, -R * 0.5, R * 0.16, 0, 7); x.fillStyle = onLight ? '#5be37d' : (t === 'switch' ? '#ff4a3a' : '#2a2e36'); x.fill();   // status light (switch: green on / red off)
-  if (d.io) { x.fillStyle = '#ffd23f'; x.font = `bold ${R * 0.34}px sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('I/O', -R * 0.92, -R * 0.52); }   // Sensor I/O: needs power in to give power out
+  const onLight = t === 'switch' || t === 'button' ? d.on : t === 'spring' ? d.fireT > 0 : (LOGIC_OUT[t] !== undefined ? d.out : live);   // (spring: flashes when it fires)   // logic parts: the light = power on the output
+  x.beginPath(); x.arc(R * 0.72, -R * 0.72, R * 0.16, 0, 7); x.fillStyle = onLight ? '#5be37d' : (t === 'switch' ? '#ff4a3a' : '#2a2e36'); x.fill();   // status light (switch: green on / red off)
+  if (d.io && t !== 'press' && t !== 'pressure') { x.fillStyle = '#ffd23f'; x.font = `bold ${R * 0.34}px sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('I/O', -R * 0.92, -R * 0.52); }   // Sensor I/O: needs power in to give power out
   if (!SOURCES.has(t) || d.io) {                            // small white arrows on the box: power goes in here
-    const s = R * 0.2, ex = t === 'laser' && (d.face || 1) < 0 ? 1 : -1, ys = t === 'and' || t === 'or' || t === 'xor' || t === 'memory' ? [-R * 0.6, R * 0.6] : [0];
+    const s = R * 0.27, ex = t === 'laser' && (d.face || 1) < 0 ? 1 : -1, ys = t === 'and' || t === 'or' || t === 'xor' || t === 'memory' ? [-R * 0.6, R * 0.6] : [0];
     x.fillStyle = '#fff'; x.strokeStyle = '#1f2430'; x.lineWidth = 0.8;
     for (const y of ys) { const bx = ex * R * 0.97; x.beginPath(); x.moveTo(bx - ex * s * 1.3, y); x.lineTo(bx, y - s); x.lineTo(bx, y + s); x.closePath(); x.fill(); x.stroke(); }
   }
@@ -7639,9 +7769,6 @@ function drawBomb(b, time) {
     const g = c.createRadialGradient(tip[0], tip[1], 0, tip[0], tip[1], rb * 1.3 * f);
     g.addColorStop(0, '#fff'); g.addColorStop(0.3, '#ffe066'); g.addColorStop(1, 'rgba(255,120,0,0)');
     c.fillStyle = g; c.beginPath(); c.arc(tip[0], tip[1], rb * 1.3 * f, 0, 7); c.fill();
-  } else {
-    c.beginPath(); c.arc(tip[0], tip[1], rb * 0.36, 0, 7); c.fillStyle = '#6b4a22'; c.fill();
-    c.strokeStyle = '#d9b87a'; c.lineWidth = 1; c.stroke();
   }
   // cap + body
   c.save(); c.rotate(Math.PI / 4); c.fillStyle = '#6d7480'; c.fillRect(-rb * 0.38, -rb * 1.2, rb * 0.76, rb * 0.35); c.restore();
@@ -7746,13 +7873,15 @@ const ELEC_CHIPS = [
   [SI('<path d="M4 26c6-14 18 4 24-14" fill="none" stroke="#1f2430" stroke-width="5" stroke-linecap="round"/><path d="M4 26c6-14 18 4 24-14" fill="none" stroke="#ffb020" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="26" r="3.5" fill="#ffd23f" stroke="#1f2430" stroke-width="1.5"/><circle cx="28" cy="12" r="3.5" fill="#ffd23f" stroke="#1f2430" stroke-width="1.5"/>'), 'Cable', 0],
   [EB('<rect x="9" y="11" width="14" height="10" rx="2" fill="#5be37d"/><path d="M13 16h6M16 13v6" stroke="#1f2430" stroke-width="2"/>'), 'Battery', 1],
   [EB('<rect x="10" y="13" width="12" height="6" rx="3" fill="#8b95a5"/><circle cx="19" cy="16" r="3.6" fill="#fff" stroke="#1f2430" stroke-width="1.4"/>'), 'Switch', 2],
+  [EB('<path d="M8 20a8 8 0 0 1 16 0z" fill="#fff" stroke="#1f2430" stroke-width="1.2"/><path d="M16 20l5-5" stroke="#3fa9ff" stroke-width="2" stroke-linecap="round"/><path d="M10 24h12" stroke="#3fa9ff" stroke-width="2"/>'), 'Pressure', 39],
+  [EB('<rect x="9" y="17" width="14" height="5" rx="1.5" fill="#8b95a5"/><ellipse cx="16" cy="16" rx="5.5" ry="3.6" fill="#ff5a4a" stroke="#1f2430" stroke-width="1.2"/>'), 'Button', 38],
   [EB('<circle cx="12" cy="16" r="3.5" fill="#ffd23f"/><circle cx="21" cy="16" r="3.5" fill="#4a505c"/>'), 'Blinker', 16],
   [EB('<circle cx="16" cy="16" r="6.5" fill="#fff"/><path d="M16 12v4l3 2" stroke="#1f2430" stroke-width="1.8" fill="none"/>'), 'Flip timer', 15],
   [EB('<path d="M8 19v-6h4v6h4v-6h4v6h4" stroke="#ffd23f" stroke-width="2" fill="none"/>'), 'Pulser', 28],
   [EB('<path d="M16 10v9" stroke="#ff5a4a" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="20" r="3.4" fill="#ff5a4a"/>'), 'Heat', 3],
   [EB('<path d="M16 9c-3 4-5 6-5 9a5 5 0 0 0 10 0c0-3-2-5-5-9z" fill="#3fa9ff"/>'), 'Water', 4],
   [EB('<rect x="7" y="4" width="18" height="4" rx="1" fill="#ffd23f" stroke="#1f2430" stroke-width="1.4"/><path d="M16 13v6M13 16l3 3 3-3" stroke="#fff" stroke-width="2" fill="none"/>'), 'Press', 5],
-  [EB('<circle cx="16" cy="16" r="5" fill="#1f2430" stroke="#ff5a4a" stroke-width="2"/><path d="M3 16h7" stroke="#ff2a2a" stroke-width="2"/>'), 'Eye', 17],
+  [EB('<circle cx="16" cy="16" r="5.2" fill="#1f2430" stroke="#ff5a4a" stroke-width="2.2"/>'), 'Eye', 17],
   [EB('<path d="M16 3c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z" fill="#ff8a1a"/><rect x="13" y="13" width="6" height="8" fill="#8b95a5"/>'), 'Burner', 6],
   [SI('<circle cx="16" cy="13" r="8" fill="#ffe680" stroke="#28304a" stroke-width="2"/><rect x="12" y="20" width="8" height="7" rx="1" fill="#8b95a5" stroke="#28304a" stroke-width="1.6"/><path d="M13 14l3 3 3-3" stroke="#c99a3a" stroke-width="1.4" fill="none"/>'), 'Light', 9],
   [SI('<path d="M8 24h16v-8a8 8 0 0 0-16 0z" fill="#ff4a3a" stroke="#28304a" stroke-width="2"/><rect x="6" y="24" width="20" height="4" rx="1" fill="#3a3f4c"/><path d="M3 10l3 2M29 10l-3 2M16 3v3" stroke="#ffd23f" stroke-width="2"/>'), 'Alarm', 18],
@@ -7764,7 +7893,7 @@ const ELEC_CHIPS = [
   [EB('<path d="M9 10q4 6 0 12q9 0 13-6q-4-6-13-6z" fill="#fff"/>'), 'OR', 14],
   [EB('<rect x="9" y="10" width="14" height="12" rx="2" fill="#fff"/><circle cx="16" cy="16" r="3" fill="#5be37d"/>'), 'Memory', 27],
   [SI('<circle cx="7" cy="22" r="5" fill="#1f2430" stroke="#8b95a5" stroke-width="2"/><path d="M10 19L22 9" stroke="#28304a" stroke-width="4" opacity=".35" stroke-linecap="round"/><path d="M22 5v8h6" fill="none" stroke="#3fa9ff" stroke-width="2.6"/><rect x="2" y="25" width="10" height="5" rx="1" fill="#3a3f4c"/>'), 'Pump', 10],
-  [EB('<path d="M10 12h12l-2 8h-8z" fill="#c99a3a" stroke="#6b4520" stroke-width="1.4"/><path d="M16 22v5" stroke="#9a6a3a" stroke-width="2"/>'), 'Boxes', 23],
+  [EB('<path d="M10 12h12l-2 8h-8z" fill="#c99a3a" stroke="#6b4520" stroke-width="1.4"/><path d="M16 22v5" stroke="#9a6a3a" stroke-width="2"/>'), 'Replicator', 23],
   [EB('<circle cx="12" cy="20" r="2" fill="#c99a3a"/><circle cx="17" cy="23" r="2" fill="#c99a3a"/><circle cx="21" cy="19" r="2" fill="#c99a3a"/><path d="M11 10h10l-3 5h-4z" fill="#8b95a5"/>'), 'Food', 24],
   [EB('<path d="M16 22L9 11a10 10 0 0 1 14 0z" fill="rgba(91,227,125,.6)" stroke="#5be37d" stroke-width="1.4"/><circle cx="16" cy="22" r="2" fill="#fff"/>'), 'Radar', 25],
   [SI('<rect x="2" y="13" width="28" height="8" rx="4" fill="#3a3f4c" stroke="#28304a" stroke-width="1.6"/><circle cx="7" cy="17" r="2.4" fill="#8b95a5"/><circle cx="25" cy="17" r="2.4" fill="#8b95a5"/><path d="M12 10l4-3v6zM20 10l4-3v6z" fill="#ffd23f"/>'), 'Belt', 21],
@@ -7775,14 +7904,15 @@ const ELEC_CHIPS = [
 ELEC_CHIPS.push([EB('<rect x="9" y="11" width="14" height="10" rx="2" fill="#3fa9ff"/><ellipse cx="15" cy="16" rx="4" ry="2.4" fill="#ff9a3a"/><path d="M19 16l3-2v4z" fill="#ff9a3a"/>'), 'Fish', 26]);
 ELEC_CHIPS.push([EB('<circle cx="16" cy="16" r="6.5" fill="#fff"/><path d="M16 16V9.5A6.5 6.5 0 0 1 22.5 16z" fill="#ffd23f"/><circle cx="16" cy="16" r="6.5" fill="none" stroke="#1f2430" stroke-width="1.4"/>'), 'Timer', 29]);
 for (const [a, b] of [[3, 30], [4, 31], [5, 32], [17, 33], [25, 34]]) { const c = ELEC_CHIPS.find(q => q[2] === a); if (c) ELEC_CHIPS.push([c[0], c[1], b]); }   // inputs: the sensors with power in & out
+ELEC_CHIPS.push([EB('<rect x="9" y="8" width="14" height="3" rx="1" fill="#ffd23f"/><path d="M11 13h10M11 13l10 3-10 3 10 3" stroke="#c4cbd4" stroke-width="1.6" fill="none" stroke-linejoin="round"/>'), 'Spring', 37]);
 ELEC_CHIPS.push([EB('<path d="M8 10q4 6 0 12M11 10q4 6 0 12q9 0 13-6q-4-6-13-6z" fill="none" stroke="#fff" stroke-width="1.8"/>'), 'XOR', 35]);
 ELEC_CHIPS.push([EB('<path d="M8 16h13M17 12l4 4-4 4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="9" cy="16" r="2" fill="#ffd23f"/>'), 'Delay', 36]);
 const ELEC_GROUPS = [
-  ['Wires', [0, 1, 16]],                    // wires & hands: cable, move, delete
+  ['Wires', [0, 1, 16, 2, 38]],         // cable, battery, blinker, switch, button                    // wires & hands: cable, move, delete
   ['Logic', [13, 14, 35, 7, 36, 29, 15, 28, 27]],      // logic: AND, OR, XOR, NOT, delay, timer, flip timer, pulser, memory
-  ['Inputs', [2, 30, 31, 32, 33, 34]],          // inputs: switch, heat, water, press, eye, radar - all with power in & out (they pass it on only while they sense something)
+  ['Inputs', [30, 31, 32, 33, 34, 39]],          // inputs: switch, heat, water, press, eye, radar - all with power in & out (they pass it on only while they sense something)
   ['Outputs', [9, 18, 6, 8, 19, 20]],          // outputs: light, alarm, burner, laser, freezer, heater
-  ['Machines', [10, 21, 22, 23, 24, 26]],       // machines: pump, belt, piston, boxes, food, fish
+  ['Machines', [10, 21, 22, 23, 24, 37]],       // machines: pump, belt, piston, replicator, food, spring
 ];
 const GATE_CHIPS = [
   [SI('<rect x="2" y="12" width="8" height="9" rx="1.5" fill="#3a3f4c" stroke="#28304a" stroke-width="1.6"/><circle cx="6" cy="16.5" r="2.2" fill="#ffd23f"/><rect x="10" y="14.5" width="20" height="4" fill="#9aa3ad" stroke="#28304a" stroke-width="1.4"/><path d="M14 9l-4 0m0 0l2-2m-2 2l2 2" stroke="#28304a" stroke-width="1.6" fill="none"/>'), 'Side', 0],
@@ -7852,7 +7982,7 @@ function buildFlyout() {
     flyout.appendChild(group(BOMB_CHIPS.map(([ic, l, k, hn]) => chip(`${BOMB_ICONS[k]}<small>${l}</small>`, tool.bomb === k, () => { tool.bomb = k; hint(hn); }))));
   }
   else if (mode === 'object') {
-    flyout.appendChild(group(OBJ_CHIPS.map(([ic, l, k, hn]) => chip(`${ic === 'crate' ? SV(ICONS.object) : ic === 'chainS' ? CHAIN_IC('#a3abb8') : ic === 'chainW' ? CHAIN_IC('#c98a4a') : IC2[ic]}<small>${l}</small>`, tool.obj === k, () => { tool.obj = k; applyMode(); hint(hn); }))));
+    flyout.appendChild(group(OBJ_CHIPS.map(([ic, l, k, hn]) => chip(`${ic === 'crate' ? SV(ICONS.crate) : ic === 'chainS' ? CHAIN_IC('#a3abb8') : ic === 'chainW' ? CHAIN_IC('#c98a4a') : IC2[ic]}<small>${l}</small>`, tool.obj === k, () => { tool.obj = k; applyMode(); hint(hn); }))));
   }
   else if (mode === 'elec') for (const [gt, g] of ELEC_GROUPS) flyout.appendChild(group(g.map(k => ELEC_CHIPS.find(c => c[2] === k)).filter(Boolean).map(([ic, l, k]) => chip(`${ic}<small>${l}</small>`, tool.elec === k, () => { tool.elecPick = k; applyMode(); buildFlyout(); })), gt));
   else if (mode === 'gate') flyout.appendChild(group(GATE_CHIPS.map(([ic, l, k]) => chip(`${ic}<small>${l}</small>`, tool.gate === k, () => { tool.gate = k; }))));
@@ -7881,7 +8011,7 @@ function mineCable(c) {                          // multiplayer: a friend's cabl
   return !(NET.role === 'host' && NET.players.length > 1) || (c.owner || 0) === (hintSink ? hintSink.n : 0);
 }
 /* ---- grid: building snaps to it (Setup: Grid) ---- */
-function gridAuto() { const h = world.h, R = world.devR(); return Math.max(h, Math.round(R * 0.875 / h) * h); }   // fits the devices: sockets 2 cells from the centre
+function gridAuto() { const h = world.h, R = 13 * world.U * OBJK(); return Math.max(h, Math.round(R * 0.875 / h) * h); }   // fits the devices: sockets 2 cells from the centre
 function gridStep() { return CFG.gridSize ? world.h * [1, 1, 2, 4][CFG.gridSize] : gridAuto(); }
 function gridOn(kind) { return !!(world && CFG.grid && (!kind || CFG['grid' + kind])); }
 function devKnobD() { return 2 * gridAuto(); }        // a device's turning knob: 2 grid cells under its centre (on a grid point, like its sockets)
@@ -7912,6 +8042,7 @@ function gridDelta(st, dx, dy, kind) {                // a group / shape moves b
 }
 function beltOff(o) {                                 // a lying belt: its top surface on the grid line (its centre a half thickness lower)
   const dx = o.bx - o.ax, dy = o.by - o.ay, L = Math.hypot(dx, dy) || 1, T = beltT();
+  if (CFG.beltLen) return { x: -world.upX * T - world.upY * T, y: -world.upY * T + world.upX * T };   // turning points (centres of the round ends) in the middle of grid cells, edges on grid lines - lying & standing alike
   return Math.abs((dx * world.upX + dy * world.upY) / L) < 0.3 ? { x: -world.upX * T, y: -world.upY * T } : { x: 0, y: 0 };
 }
 function gridAnchorDelta(st, ax, ay, dx, dy, kind, off) {   // moving something by its anchor point: the anchor lands on the grid
@@ -7957,7 +8088,7 @@ function drawGrid() {                                 // cached: dots or lines, 
   if (!CFG.grid || !CFG.gridShow || (CFG.gridOnlyTool && !gridToolActive())) return;
   const W = world.MW, H = world.MH, g = gridStep(), f = world.frame, key = W + 'x' + H + ':' + g + ':' + CFG.gridShow;
   if (!gridCv || gridCv.key !== key) {
-    gridCv = document.createElement('canvas'); gridCv.width = W; gridCv.height = H; gridCv.key = key; const x = gridCv.getContext('2d');
+    gridCv = document.createElement('canvas'); gridCv.width = W; gridCv.height = H; gridCv.key = key; const x = gridCv.getContext('2d'); x.translate(-0.5, -0.5);   // (half a pixel up-left: a 1 px line sits crisp on the pixel row just before the grid point, like the walls' edges)
     for (let i = 0, X = f; X <= W - f + 0.01; X += g, i++) for (let j = 0, Y = f; Y <= H - f + 0.01; Y += g, j++) {
       const major = i % 4 === 0 && j % 4 === 0;
       if (CFG.gridShow === 1) { x.fillStyle = major ? 'rgba(25,32,60,.7)' : 'rgba(25,32,60,.45)'; const r = major ? 2.6 : 1.8; x.beginPath(); x.arc(X, Y, r / 2, 0, 7); x.fill(); }
@@ -7968,7 +8099,7 @@ function drawGrid() {                                 // cached: dots or lines, 
   }
   octx.drawImage(gridCv, 0, 0);
 }
-const TIMES = [0.25, 0.5, 1, 2, 3, 4, 5, 10];
+const TIMES = [0.25, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 function nextTime(v) { const i = TIMES.findIndex(t => t > v + 1e-6); return TIMES[i < 0 ? 0 : i]; }   // tap a timing device: 0.25 → 0.5 → 1 → 2 → 3 → 4 → 5 → 10 → 0.25 s
 function pistonGrab(o, p) {                     // is p on the piston's grab areas? A: the grey base · B: where the yellow plate sits when it is all the way down
   const G = world.pistonGeom(o), dx = p.x - o.ax, dy = p.y - o.ay, a = dx * G.ux + dy * G.uy, b = Math.abs(-dx * G.uy + dy * G.ux), m = 3 * world.U;
@@ -8034,9 +8165,32 @@ function beltRiderAt(p) {                          // a tap / drain / mill / dev
   return null;
 }
 function riderXY(H) { return H.k === 'thing' ? thingCentre(H.o) : H.k === 'pump' ? { x: H.o.ax, y: H.o.ay } : H.k === 'chain' ? (q => ({ x: q[0], y: q[1] }))(world.hookPoint(H.att)) : { x: H.o.x, y: H.o.y }; }
+let beltHoldOK = false;                             // the finger held the dragged thing on a belt for a second (it turned green): it rides on the belt when let go
+function beltHoldPt(st) {                            // where the dragged thing that could ride on a belt is
+  if (st.devDrag) return { x: st.devDrag.x, y: st.devDrag.y };
+  if (st.lineDrag && st.lineDrag.kind === 'pump' && st.lineDrag.part === 'all') return { x: st.lineDrag.o.ax, y: st.lineDrag.o.ay };
+  if (st.chainEnd && st.chainEnd.ch.drag && st.chainEnd.ch.drag[st.chainEnd.e]) { const d = st.chainEnd.ch.drag[st.chainEnd.e]; return { x: d.x, y: d.y }; }
+  const t = st.target; if (t && world && (world.pipes.includes(t) || world.sewers.includes(t) || world.mills.includes(t))) return thingCentre(t);
+  return null;
+}
+function beltHolds() {                               // per frame: how long each dragged thing has been held still on a belt
+  if (!world) return; const now = performance.now(), U = world.U;
+  for (const st of pointers.values()) { const q = beltHoldPt(st), bt = q && world.belts.length ? beltAt(q.x, q.y) : null;
+    if (!bt) { st.bh = null; st.beltOK = false; continue; }
+    if (!st.bh || st.bh.b !== bt.b || Math.hypot(q.x - st.bh.x, q.y - st.bh.y) > 12 * U) st.bh = { b: bt.b, x: q.x, y: q.y, t: now };   // moved: counts again
+    st.bh.q = q; st.beltOK = now - st.bh.t >= 1000; }
+}
+function drawBeltHolds() {                           // a green ring fills up while held on a belt · full = it will ride on the belt
+  const x = octx, U = world.U, now = performance.now();
+  for (const st of pointers.values()) { const h = st.bh; if (!h || !h.q) continue; const f = Math.min(1, (now - h.t) / 1000), r = 16 * U * OBJK();
+    x.save(); x.lineWidth = 3.5 * U; x.lineCap = 'round';
+    if (st.beltOK) { const b = h.b; x.strokeStyle = 'rgba(91,227,125,.55)'; x.lineWidth = beltT() * 2 + 6 * U; x.beginPath(); x.moveTo(b.ax, b.ay); x.lineTo(b.bx, b.by); x.stroke(); x.lineWidth = 3.5 * U;
+      x.fillStyle = 'rgba(91,227,125,.35)'; x.beginPath(); x.arc(h.q.x, h.q.y, r, 0, 7); x.fill(); }
+    x.strokeStyle = '#5be37d'; x.beginPath(); x.arc(h.q.x, h.q.y, r, -Math.PI / 2, -Math.PI / 2 + f * 6.283); x.stroke(); x.restore(); }
+}
 function attachThing(o) {                         // a dropped tap / drain / mill: sticks to an object or hangs on a chain under it
   const W = world, U = W.U; o.att = null;
-  const cp = thingCentre(o), bt = beltAt(cp.x, cp.y); if (bt) { o.att = { t: 'belt', b: bt.b, tt: bt.tt }; return; }   // on a belt: sits in its middle, carried left / right
+  const cp = thingCentre(o), bt = beltHoldOK ? beltAt(cp.x, cp.y) : null; if (bt) { o.att = { t: 'belt', b: bt.b, tt: bt.tt }; return; }   // on a belt: sits in its middle, carried left / right
   const b = W.bodyAt(o.x, o.y);
   if (b) { const dx = o.x - b.x, dy = o.y - b.y; o.att = { t: 'body', b, lx: dx * b.c + dy * b.s, ly: -dx * b.s + dy * b.c, la: (o.a ?? 0) - (b.th || 0) }; return; }
   let best = null, bd = 10 * U;
@@ -8066,6 +8220,13 @@ function joinAligned(d) {                          // released with sockets righ
     mine.forEach((a, i) => theirs.forEach((b, j) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.6) return;
       if (world.cables.some(c => isP(c.hook[0], d, i) || isP(c.hook[1], d, i) || isP(c.hook[0], o, j) || isP(c.hook[1], o, j))) return;   // only two free sockets join (neither may be wired yet)
       const c = world.makeCable([a[0], a[1], a[0] + 0.01, a[1]], [{ t: 'port', kind: 'dev', o: d, k: i }, { t: 'port', kind: 'dev', o, k: j }]); c.L = 0.2 * world.U; c.owner = hintSink ? hintSink.n : 0; world.cables.push(c); })); }
+}
+function joinThing(kind, o) {                     // a tap, drain, mill, belt, piston, pump or gate let go with its socket on a device's socket: joined
+  if (!o || !world) return; const tol = gridOn('Power') || gridOn('Mach') || gridOn('Things') ? 0.6 : 3 * world.U;
+  const used = (k, oo, kk) => world.cables.some(c => c.hook.some(h => h && h.t === 'port' && h.kind === k && h.o === oo && h.k === kk));
+  world.portsOf(kind, o).forEach((a, i) => { if (used(kind, o, i)) return;
+    for (const d of world.devs) world.portsOf('dev', d).forEach((b, j) => { if (used(kind, o, i) || used('dev', d, j) || Math.hypot(a[0] - b[0], a[1] - b[1]) > tol) return;
+      const c = world.makeCable([b[0], b[1], b[0] + 0.01, b[1]], [{ t: 'port', kind: 'dev', o: d, k: j }, { t: 'port', kind, o, k: i }]); c.L = 0.2 * world.U; c.owner = hintSink ? hintSink.n : 0; world.cables.push(c); }); });
 }
 function autoConnect(d) {                        // a device whose socket touches a neighbour's socket (placed or dragged there): slid so the two sockets meet, then joined
   const R = world.devR(); let best = null, bd = gridOn('Power') ? 1 : 1.3 * R;   // (grid: only sockets that already meet on the grid)
@@ -8390,9 +8551,10 @@ function tapPart(kind, o) {                         // a tap on an electric part
   if (kind === 'gate') { if (o.type === 3) { o.gcyc = ((o.gcyc ?? -1) + 1) % 4; o.target = [1, 0, -1, 0][o.gcyc]; } else o.target = o.target ? 0 : 1; return; }   // swing: right, back, left, back
   if (kind === 'dev') {
     if (o.type === 'battery' || o.type === 'switch' || o.type === 'blinker') { o.on = o.on ? 0 : 1; return; }
+    if (o.type === 'button') return;                // (a button works while it is held)
     if (o.type === 'memory') { o.lo = o.lo ? 0 : 1; return; }       // tap: set / clear the memory by hand
     if (o.type === 'light') { o.dark = !o.dark; hint(o.dark ? 'Light eye: power when it is dark (light blocked)' : 'Light eye: power when it sees light', 1400); return; }
-    if (o.type === 'lag') { o.lag = nextTime(o.lag || 1); o.lagQ = [[-1e9, o.lo || 0]]; o.lt = 0; hint('Delay: ' + o.lag + ' s', 900); return; }   // tap: 0.25 -> 0.5 -> 1 -> 2 -> 4 -> 8 s
+    if (TIME_DEV[o.type]) { hint('Hold it, then slide to a time ⏱️', 1200); return; }   // the time is set by holding (a bar above the device)   // tap: 0.25 -> 0.5 -> 1 -> 2 -> 4 -> 8 s
     if (o.type === 'oneshot') { o.dur = nextTime(o.dur || 2); o.left = o.dur; o.done = false; hint('Timer: ' + o.dur + ' s', 900); return; }   // tap: 1 -> 2 -> 4 -> 8 s
     if (o.type === 'pulser') { o.pp = nextTime(o.pp || 0.5); hint('Pulser: ' + o.pp + ' s', 900); return; }   // tap: 0.25 -> 0.5 -> 1 -> 2 -> 4 s
     if (o.type === 'timer') { o.delay = nextTime(o.delay || 2); hint('Flip timer: ' + o.delay + ' s', 900); return; }   // tap: 1 -> 2 -> 4 -> 8 s
@@ -8404,11 +8566,12 @@ function tapPart(kind, o) {                         // a tap on an electric part
   if (kind === 'pipe') { if (wired) o.hs = !o.hs; else o.off = !o.off; return; }
   if (kind === 'pump') { if (wired) o.hs = !o.hs; else o.off = !o.off; return; }
   if (kind === 'belt') { if (!wired) { o.mcyc = ((o.mcyc ?? -1) + 1) % 4; o.mdir = [1, 0, -1, 0][o.mcyc]; } return; }   // right, stop, left, stop
-  if (kind === 'piston') { if (wired) o.cyc = 1; else o.target = o.target ? 0 : 1; }
+  if (kind === 'piston') { const stp = o.lim ?? 1; if (stp < 0.999 && !wired) { pistonPing(o, stp); return; } if (wired) o.cyc = 1; else o.target = o.target ? 0 : 1; }   // (travel handle set: a tap moves it one step too)
 }function eraseElecAt(p) {
   // only the top one goes: checked in the reverse of the drawing order (gates, devices, cables, pistons, belts, pumps), the last drawn of each kind first
   { const g = world.gates.findLast(g => distToPath([g.ax, g.ay, g.bx, g.by], p) < 10 * world.U); if (g) { world.removeGate(g); return true; } }   // gates go only with Delete (not with Erase)
   { const R = world.devR() * 1.85, d = world.devs.findLast(q => Math.hypot(q.x - p.x, q.y - p.y) < R); if (d) { world.joinCablesAt(d); world.removeDev(d); return true; } }
+  { const J = jointAt(p); if (J) { world.joinCablesAt(J); world.joints.splice(world.joints.indexOf(J), 1); return true; } }
   const ca = world.cableAt(p.x, p.y, 7 * world.U * OBJK()); if (ca) { world.cables.splice(world.cables.indexOf(ca.c), 1); return true; }
   { const L = world.pistons, k = L.findLastIndex(o => { const G = world.pistonGeom(o), r = G.base + (G.L - G.base) * o.e; return distToPath([o.ax - G.ux * G.base, o.ay - G.uy * G.base, o.ax + G.ux * (r + G.T), o.ay + G.uy * (r + G.T)], p) < Math.max(9 * world.U, G.half * (Math.hypot(p.x - o.ax - G.ux * r, p.y - o.ay - G.uy * r) < G.half * 1.2 ? 1 : 0)); });   // (the visible piston: base, rod & plate)
     if (k >= 0) { world.unstampSegs(L[k]); L.splice(k, 1); return true; } }
@@ -8463,6 +8626,54 @@ function dropRect(R, stone) {
   const x0 = Math.round(R[0]), y0 = Math.round(R[1]), W = Math.max(4, Math.round(R[2] - R[0])), H = Math.max(4, Math.round(R[3] - R[1]));
   const m = new Uint8Array(W * H).fill(stone ? 1 : 2);
   if (!world.createBody(x0, y0, W, H, m, texBox(W, H))) hint('Too many objects!');
+}
+/* ---- replicator (box maker): a top box holds the object to copy - a crate unless you drag another object into it ---- */
+function boxSlot(d) { const F = world.devFrame(d), D = world.devR(); const s = su(60), o = D + su(15) + s / 2; return { x: d.x + F.vx * o, y: d.y + F.vy * o, s }; }   // 60x60 area, 15 px above the device
+function slotCatch(b, p) {                             // an object let go inside a replicator's top box: it becomes what the replicator makes
+  for (const d of world.devs) { if (d.type !== 'boxmaker') continue; const S = boxSlot(d);
+    if (inSlot(d, S, b.x, b.y, b.R) || (p && inSlot(d, S, p.x, p.y, 0))) {
+      d.tpl = { W: b.W, H: b.H, m: b.m.slice(), tex: b.tex.slice(), TW: b.TW, TH: b.TH, coal: !!b.coal }; d.tplCv = null;
+      const i = world.bodies.indexOf(b); if (i >= 0) world.bodies.splice(i, 1); hint('The replicator copies this now ✨', 1400); return true; } }
+  return false;
+}
+function inSlot(d, S, x, y, r) {                    // let go over a replicator's top box (a bit generous) or over the device itself
+  const h = S.s / 2 + Math.min(r || 0, S.s / 2) * 0.5 + 6 * world.U, R = world.devR();
+  return (Math.abs(x - S.x) < h && Math.abs(y - S.y) < h) || Math.hypot(x - d.x, y - d.y) < R * 1.3;
+}
+function slotCatchBomb(b) {                         // a bomb let go inside a replicator's top box: it makes bombs like this one
+  for (const d of world.devs) { if (d.type !== 'boxmaker') continue; const S = boxSlot(d);
+    if (inSlot(d, S, b.x, b.y, 0)) { d.tpl = { bomb: b.kind, szMul: b.szMul || 1 }; d.tplCv = null;
+      const i = world.bombs.indexOf(b); if (i >= 0) world.bombs.splice(i, 1); if (b.body) { const j = world.bodies.indexOf(b.body); if (j >= 0) world.bodies.splice(j, 1); b.body = null; }
+      hint('The replicator makes this bomb now ✨', 1400); return true; } }
+  return false;
+}
+function slotCatchAnimal(c) {                      // an animal let go inside a replicator's top box: it makes that animal now
+  for (const d of world.devs) { if (d.type !== 'boxmaker') continue; const S = boxSlot(d);
+    if (inSlot(d, S, c.x, c.y, 0)) { d.tpl = { animal: c.kind, sz: c.sz || 1 }; d.tplCv = null; const i = world.creatures.indexOf(c); if (i >= 0) world.creatures.splice(i, 1); hint('The replicator makes this animal now ✨', 1400); return true; } }
+  return false;
+}
+let ATLAS_CV = null;
+function replicate(T, x, y) {                       // one copy of the template, at (x, y)
+  const x0 = Math.round(x - T.W / 2), y0 = Math.round(y - T.H / 2);
+  const b = world.createBody(x0, y0, T.W, T.H, T.m.slice(), (X, Y, t, i, j, out) => { const ti = Math.min(T.TW - 1, (i * T.TW / T.W) | 0), tj = Math.min(T.TH - 1, (j * T.TH / T.H) | 0), k = (tj * T.TW + ti) * 4; out[0] = T.tex[k]; out[1] = T.tex[k + 1]; out[2] = T.tex[k + 2]; });
+  if (b) { if (T.coal) b.coal = true; } else hint('Too many objects!');
+}
+function drawBoxSlots() {                           // the top boxes, with what they copy floating inside
+  const x = octx, U = world.U, t = performance.now() / 1000;
+  for (const d of world.devs) { if (d.type !== 'boxmaker') continue; const S = boxSlot(d), h = S.s / 2;
+    x.save(); x.fillStyle = 'rgba(255,255,255,.22)'; x.strokeStyle = '#3fa9ff'; x.lineWidth = 1.6 * U; x.setLineDash([3 * U, 2 * U]);
+    x.beginPath(); x.roundRect(S.x - h, S.y - h, S.s, S.s, S.s * 0.22); x.fill(); x.stroke(); x.setLineDash([]);
+    const bob = Math.sin(t * 1.6 + d.x * 0.01) * S.s * 0.04;   // floats (no gravity in there)
+    if (d.tpl && d.tpl.animal !== undefined) { const C = CREATURES[d.tpl.animal] || CREATURES[0], A = ATLAS_CV || (ATLAS_CV = makeAtlas()), w = S.s * 0.8;   // an animal floating in the box
+      x.drawImage(A, (C.cell % 4) * 128, ((C.cell / 4) | 0) * 128, 128, 128, S.x - w / 2, S.y - w / 2 + bob, w, w);
+    } else if (d.tpl && d.tpl.bomb !== undefined) { drawBomb({ x: S.x, y: S.y + bob, vx: 0, vy: 0, kind: d.tpl.bomb, lit: false, left: CFG.fuseTime, held: false, szMul: d.tpl.szMul || 1 }, t);   // a bomb floating in the box
+    } else if (d.tpl) { const T = d.tpl;
+      if (!d.tplCv) { const c = document.createElement('canvas'); c.width = T.TW; c.height = T.TH; const id = c.getContext('2d').createImageData(T.TW, T.TH); id.data.set(T.tex); c.getContext('2d').putImageData(id, 0, 0); d.tplCv = c; }
+      const k = Math.min(S.s * 0.8 / T.W, S.s * 0.8 / T.H), w = T.W * k, hh = T.H * k; x.drawImage(d.tplCv, S.x - w / 2, S.y - hh / 2 + bob, w, hh);
+    } else {                                        // default: a crate
+      const w = S.s * 0.5; x.fillStyle = '#c99a3a'; x.strokeStyle = '#6b4520'; x.lineWidth = 1.2 * U; x.fillRect(S.x - w / 2, S.y - w / 2 + bob, w, w); x.strokeRect(S.x - w / 2, S.y - w / 2 + bob, w, w);
+      x.beginPath(); x.moveTo(S.x - w / 2, S.y - w / 2 + bob); x.lineTo(S.x + w / 2, S.y + w / 2 + bob); x.moveTo(S.x + w / 2, S.y - w / 2 + bob); x.lineTo(S.x - w / 2, S.y + w / 2 + bob); x.stroke(); }
+    x.restore(); }
 }
 function dropBox(p, stone, coal) {
   let S = Math.round(su([15, 30, 45][tool.objSize])), x0 = Math.round(p.x - S / 2), y0 = Math.round(p.y - S / 2);   // S / M / L: 15 / 30 / 45 px
@@ -8616,7 +8827,9 @@ glc.addEventListener('pointerdown', e => {
 function hitKind(p) {                             // what movable thing is under the finger (for 'any tool can move things')
   const U = world.U, K = OBJK();
   if (pipeKnobAt(p) || pipeAt(p)) return 'pipe';
-  for (const d of world.devs) { if (!ROTATABLE.has(d.type)) continue; const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * devKnobD(), ky = d.y - F.vy * devKnobD(); if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * K) return 'dev'; }
+  if (jointAt(p)) return 'joint';
+  if (selDev && devHandleHit(selDev, p)) return 'dev';
+  for (const d of world.devs) { if (!ROTATABLE.has(d.type) || d !== selDev) continue; const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * devKnobD(), ky = d.y - F.vy * devKnobD(); if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * K) return 'dev'; }
   if (world.devAt(p.x, p.y)) return 'dev';
   if (findNear(world.bombs, p, world.bombR() * 2.2) >= 0) return 'bomb';
   if (findNear(world.sewers, p, 22 * U) >= 0) return 'sewer';
@@ -8626,10 +8839,170 @@ function hitKind(p) {                             // what movable thing is under
   for (const ch of world.chains) for (let i = 0; i < ch.n; i++) if (ch.alive[i] && Math.hypot(ch.p[2 * i] - p.x, ch.p[2 * i + 1] - p.y) < 9 * U * K) return 'chain';
   return null;
 }
-const TOOL_OWNS = { pipe: ['pipe'], sewer: ['sewer'], mill: ['mill'], bomb: ['bomb'], fish: ['animal'], object: ['body', 'chain'], gate: ['gate'], wind: ['wind'], elec: ['dev'] };
-function ptrDown(pid, p) {                         // any building tool: grabbing something else that is already there moves / turns it (like Move)
+const TOOL_OWNS = { pipe: ['pipe'], sewer: ['sewer'], mill: ['mill'], bomb: ['bomb'], fish: [], object: ['chain'], fire: ['body'], gate: ['gate'], wind: ['wind'], elec: ['dev'] };   // (a crate / animal under the finger is picked, not a new one made on top)
+let selDev = null;                                  // the selected power device: its turning knob & size handles are shown (tap it to select · tap elsewhere to let go)
+function jointAt(p) { if (!world || !world.joints.length) return null; const r = 8 * world.U * OBJK(); let best = null, bd = r; for (const J of world.joints) { const d = Math.hypot(J.x - p.x, J.y - p.y); if (d < bd) { bd = d; best = J; } } return best; }
+function devHandlePt(d) {                           // radar: a handle at the edge of its quarter circle (distance & width) · pressure plate: a handle at the yellow area's corner
+  const W = world, F = W.devFrame(d), R = W.devR();
+  if (d.type === 'radar') { const Rr = d.range || 80 * W.U, sp = d.spread ?? Math.PI / 4, base = Math.atan2(F.vy, F.vx) + sp; return { x: d.x + Math.cos(base) * Rr, y: d.y + Math.sin(base) * Rr }; }
+  if (d.type === 'press') { const pw = d.pw || R, ph = d.ph || 0; return { x: d.x + F.ax * pw + F.vx * (R + ph), y: d.y + F.ay * pw + F.vy * (R + ph) }; }
+  return null;
+}
+function devHandleHit(d, p) { const q = devHandlePt(d); return !!q && Math.hypot(q.x - p.x, q.y - p.y) < 10 * world.U * OBJK(); }
+function devHandleDrag(d, p) {
+  const W = world, F = W.devFrame(d), R = W.devR(), dx = p.x - d.x, dy = p.y - d.y, g = gridOn('Power') ? gridStep() / 2 : 0, sn = v => g ? Math.round(v / g) * g : v;
+  if (d.type === 'radar') { const L = Math.hypot(dx, dy), a = Math.atan2(dy, dx) - Math.atan2(F.vy, F.vx), da = Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+    d.range = clamp(sn(L), R * 2, 600 * W.U); d.spread = clamp(da, 0.12, Math.PI / 2); }
+  else if (d.type === 'press') { const a = Math.abs(dx * F.ax + dy * F.ay), b = dx * F.vx + dy * F.vy;
+    d.pw = clamp(sn(a), R * 0.5, 150 * W.U); d.ph = clamp(sn(b - R), 0, 200 * W.U); }
+}
+function drawDevHandles() {                         // the selected device's handles (blue knobs, like turning knobs)
+  const d = selDev; if (!d || !world.devs.includes(d)) { selDev = null; return; } const q = devHandlePt(d); if (!q) return;
+  const x = octx, U = world.U, K = OBJK(); x.save(); x.beginPath(); x.arc(q.x, q.y, 5 * U * K, 0, 7); x.fillStyle = KNOB_COL; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = 1.4; x.stroke(); x.restore();
+}
+let selPiston = null;                               // the piston whose handles are shown (tap it to select · tap elsewhere to let go)
+function pistonStep(o, t, d) { const G = world.pistonGeom(o), sp = G.L - G.base; let v = t + d; if (gridOn('Mach')) v = Math.round(v * sp / gridStep()) * gridStep() / sp; return Math.abs(1 - v) * sp < 2 ? 1 : (Math.abs(v) * sp < 2 ? 0 : v); }   // (a step lands on the grid; nearly at the end = the end)
+function pistonPing(p, stp) {   // one step: out step by step to the end, then back in step by step (and again)
+  if (p.sdir !== -1 && p.target >= 0.999) p.sdir = -1; else if (p.sdir === -1 && p.target <= 0.001) p.sdir = 1;
+  const P = [0]; for (let k = 0; k < 200 && P[P.length - 1] < 0.999; k++) P.push(Math.min(1, pistonStep(p, P[P.length - 1], stp)));   // the stops: 0, a step, 2 steps … the end - the same going back in
+  if (p.sdir === -1) { let t = 0; for (const v of P) if (v < p.target - 1e-3) t = v; p.target = t; }
+  else { let t = 1; for (let k = P.length - 1; k >= 0; k--) if (P[k] > p.target + 1e-3) t = P[k]; p.target = t; }
+}
+function pistonLimPt(o) { const G = world.pistonGeom(o), r = G.base + (G.L - G.base) * (o.lim ?? 1) + G.T, hw = 2 * gridAuto(); return { x: o.ax + G.ux * r + G.uy * hw, y: o.ay + G.uy * r - G.ux * hw }; }   // (one step from the bottom, at the plate's top surface, the end of a 4-cell line: a grid corner)   // (beside the axis, at the furthest the plate goes)
+function ptrDown(pid, p) {
+  if (selPiston && world) { const o = selPiston, R = 11 * world.U * OBJK(), lp = pistonLimPt(o);
+    if (!world.pistons.includes(o) || !(pistonGrab(o, p) || Math.hypot(o.bx - p.x, o.by - p.y) < R || Math.hypot(lp.x - p.x, lp.y - p.y) < R || distToPath([o.ax, o.ay, o.bx, o.by], p) < 8 * world.U)) selPiston = null; }
+  if (selDev && world) { const d = selDev, F = world.devFrame(d), kx = d.x - F.vx * devKnobD(), ky = d.y - F.vy * devKnobD();
+    if (!world.devs.includes(d) || !(Math.hypot(d.x - p.x, d.y - p.y) < world.devR() * 1.6 || devHandleHit(d, p) || Math.hypot(kx - p.x, ky - p.y) < 8 * world.U * OBJK())) selDev = null; }   // tap elsewhere: the device is let go
+  const n0 = countThings();
+  ptrDown1(pid, p);
+  const st = pointers.get(pid); if (st) { st.nThings = n0; st.made = countThings() > n0; st.rawP = p; const d = st.tapDev || st.devDrag; if (d) selDev = d; if (st.tapDev && st.tapDev.type === 'button') { st.btn = st.tapDev; st.btn.on = 1; } }   // a button: on while held
+}
+/* ---- hold an object that is already there: a menu above it - Erase (and a time bar on timing devices); slide onto it and let go ---- */
+const PRESS_OPTS = [10, 25, 50, 100, 150, 250, 400, 600, 1000, 1500, 2000, 3000];   // water pressure thresholds (px of water above)
+const FOOD_OPTS = [{ l: 'fish', k: 0, ft: 0 }, { l: 'turtles', k: 6, ft: 1 }, { l: 'octopus', k: 5, ft: 3 }, { l: 'ducks', k: 7, ft: 2 }];   // ft = the food kind   // the feeder's food: who it is for (icon)
+const FOOD_COL = ['#c99a3a', '#6fbf4a', '#ffd23f', '#ff7ab8'];   // fish (brown, sinks) · turtle & octopus (green, drifts) · duck (yellow, floats)
+const TIME_DEV = { lag: 'lag', oneshot: 'dur', pulser: 'pp', timer: 'delay' }, TIME_DEF = { lag: 1, oneshot: 2, pulser: 0.5, timer: 2 };
+function countThings() { const w = world; return w ? w.pipes.length + w.sewers.length + w.mills.length + w.devs.length + w.pumps.length + w.belts.length + w.pistons.length + w.gates.length + w.joints.length + w.bodies.length + w.creatures.length + w.winds.length : 0; }
+function heldThing(st) {                            // what this finger holds: { k, o } (only things that were already there)
+  if (st.jointDrag) return { k: 'joint', o: st.jointDrag };
+  if (st.devNew || st.cannon || st.throwBomb || st.beltHold || st.chainHold || st.cable || st.cEnd || st.cMid || st.devRot || st.knobPipe) return null;
+  const d = st.tapDev || st.devDrag; if (d) return { k: 'dev', o: d };
+  if (st.lineHit) return { k: st.lineHit.kind, o: st.lineHit.o };
+  if (st.moveObj) return { k: st.moveObj.k, o: st.moveObj.o };
+  if (st.grab && st.grab.b) return { k: 'body', o: st.grab.b };
+  if (st.tapSewer) return { k: 'sewer', o: st.tapSewer };
+  if (st.tapPipe) return { k: 'pipe', o: st.tapPipe };
+  const t = st.target; if (t) { const w = world; if (w.pipes.includes(t)) return { k: 'pipe', o: t }; if (w.sewers.includes(t)) return { k: 'sewer', o: t }; if (w.mills.includes(t)) return { k: 'mill', o: t }; }
+  return null;
+}
+function holdMenus() {                              // a finger held still on a thing for a moment: the menu opens
+  if (!world) return; const now = performance.now(), U = world.U;
+  for (const st of pointers.values()) {
+    if (st.holdMenu || st.holdUsed || mode === 'erase' || now - st.tDown < CFG.holdErase * 1000) continue;
+    const q = st.rawP || st.start; if (!q || Math.hypot(q.x - st.start.x, q.y - st.start.y) > 14 * U) { st.holdUsed = true; continue; }   // (a finger is never quite still)
+    if (st.cMid) { const ca = st.cMid; ca.c.mid = null; st.cMid = null; st.holdUsed = true;   // held still on a cable: a joint there (fixed; more cables can be plugged into it)
+      if (world.cables.includes(ca.c)) { const J = world.jointOnCable(ca.c, ca.i); if (J) { st.jointDrag = J; hint('A joint ✨ – plug more cables into it', 1200); } } continue; }
+    if (st.cable && !st.cEnd) { const ca = world.cableAt(st.start.x, st.start.y, 9 * U * OBJK()); if (ca && ca.i >= 2 && ca.i <= ca.c.n - 3) { drawingCables.delete(st.cable); st.cable = null; st.holdUsed = true;   // Cable tool held still on a cable: a joint there too
+      const J = world.jointOnCable(ca.c, ca.i); if (J) { st.jointDrag = J; hint('A joint ✨ – plug more cables into it', 1200); } continue; } }
+    if (st.made) { st.holdUsed = true; continue; }   // (just made by this finger: not a held old thing)
+    const h = heldThing(st); if (!h || (h.k === 'dev' && h.o.type === 'button')) { st.holdUsed = true; continue; }   // (holding a button presses it: no Erase menu)
+    const B = thingBox(h), K = OBJK(), timed = h.k === 'dev' && (TIME_DEV[h.o.type] || h.o.type === 'feeder' || h.o.type === 'pressure');   // (the feeder: a ring of foods instead of times)
+    const c = timed ? { x: h.o.x, y: h.o.y } : { x: (B[0] + B[2]) / 2, y: (B[1] + B[3]) / 2 };
+    const wide = timed && h.o.type === 'pressure', r0 = 36 * U, r1 = (wide ? 118 : 104) * U;   // (pressure: longer numbers - a bigger ring)                 // time ring: the finger picks by direction; the numbers sit far out (a finger does not hide them)
+    const ey = (timed ? c.y - r1 - 22 * U : B[1] - 20 * U * Math.max(0.8, K)) - (h.k === 'dev' ? su(10) : 0);   // (power devices: 10 px higher)   // Erase X: top centre of the thing
+    st.holdMenu = { h, c, timed, n: timed ? (h.o.type === 'feeder' ? FOOD_OPTS.length : h.o.type === 'pressure' ? PRESS_OPTS.length : TIMES.length) : 0, er: { x: c.x, y: ey, w: 16 * U, hh: 14 * U }, r0, r1, rl: (wide ? 98 : 84) * U, pick: -1, onEr: false };
+  }
+}
+function thingBox(h) {                              // a held thing's box on screen: [x0, y0, x1, y1]
+  const o = h.o, W = world, U = W.U, K = OBJK(), bx = (x, y, r) => [x - r, y - r, x + r, y + r];
+  if (h.k === 'dev') return bx(o.x, o.y, W.devR());
+  if (h.k === 'body') { const B = [1e9, 1e9, -1e9, -1e9], bnd = o.bnd || []; for (let k = 0; k < bnd.length; k += 2) { const x = o.x + bnd[k] * o.c - bnd[k + 1] * o.s, y = o.y + bnd[k] * o.s + bnd[k + 1] * o.c; if (x < B[0]) B[0] = x; if (y < B[1]) B[1] = y; if (x > B[2]) B[2] = x; if (y > B[3]) B[3] = y; } return B[0] < 1e9 ? B : bx(o.x, o.y, o.R || 10 * U); }
+  if (h.k === 'sewer') return bx(o.x, o.y, sewerR(o));
+  if (h.k === 'joint') return bx(o.x, o.y, 6 * U);
+  if (h.k === 'mill') return bx(o.x, o.y, CFG.millSize * U * (o.mul || 1) * K);
+  if (h.k === 'animal') return bx(o.x, o.y, W.creatureSize(o) * 0.45);
+  if (h.k === 'pipe') { const m = pipeGeo(o).mid, ex = o.x - Math.cos(o.a) * 2 * m, ey = o.y - Math.sin(o.a) * 2 * m, r = 8 * U * K; return [Math.min(o.x, ex) - r, Math.min(o.y, ey) - r, Math.max(o.x, ex) + r, Math.max(o.y, ey) + r]; }
+  if (h.k === 'piston') return bx(o.ax, o.ay, su(15));   // (pistons, pumps & gates: the menu sits just above the base)
+  if (h.k === 'pump') return bx(o.ax, o.ay, pumpR());
+  if (h.k === 'gate') return bx(o.ax, o.ay, su(15));
+  if (o.ax !== undefined && o.bx !== undefined) { const r = 8 * U * K; return [Math.min(o.ax, o.bx) - r, Math.min(o.ay, o.by) - r, Math.max(o.ax, o.bx) + r, Math.max(o.ay, o.by) + r]; }
+  return bx(o.x ?? 0, o.y ?? 0, 15 * U * K);
+}
+function holdPick(M, p) {                           // which menu part is under the finger
+  const E = M.er; M.onEr = Math.abs(p.x - E.x) < E.w && Math.abs(p.y - E.y) < E.hh * 1.6; M.pick = -1;
+  if (M.timed && !M.onEr) { const dx = p.x - M.c.x, dy = p.y - M.c.y, r = Math.hypot(dx, dy);
+    if (r > M.r0 * 0.6 && dy < M.r0 * 0.4) { const a = Math.atan2(-dy, dx), f = clamp(1 - a / Math.PI, 0, 1); M.pick = Math.round(f * (M.n - 1)); } }
+}
+function eraseHeld(h) {                             // remove the held thing (like Erase / Delete would)
+  const w = world, o = h.o, rm = L => { const i = L.indexOf(o); if (i >= 0) L.splice(i, 1); };
+  if (h.k === 'dev') { w.joinCablesAt(o); w.removeDev(o); if (o === selDev) selDev = null; }
+  else if (h.k === 'joint') { w.joinCablesAt(o); rm(w.joints); }
+  else if (h.k === 'belt' || h.k === 'piston') { w.unstampSegs(o); rm(h.k === 'belt' ? w.belts : w.pistons); if (o === selPiston) selPiston = null; }
+  else if (h.k === 'gate') w.removeGate(o);
+  else if (h.k === 'pump') rm(w.pumps); else if (h.k === 'pipe') rm(w.pipes); else if (h.k === 'sewer') rm(w.sewers); else if (h.k === 'mill') rm(w.mills);
+  else if (h.k === 'body') rm(w.bodies); else if (h.k === 'animal') rm(w.creatures); else if (h.k === 'wind') { rm(w.winds); w.rebuildWind(); }
+  const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers', joint: 'joints' };
+  for (const c of w.cables) c.hook = c.hook.map(k => k && k.t === 'port' && LST[k.kind] && !w[LST[k.kind]].includes(k.o) ? null : k);
+}
+function ptrMove(pid, p) {
+  const st = pointers.get(pid); if (st) st.rawP = p;
+  if (st && st.holdMenu) { const M = st.holdMenu; holdPick(M, p);
+    if (M.timed || M.onEr || M.pick >= 0 || p.y < M.c.y - 8 * world.U || Math.hypot(p.x - st.start.x, p.y - st.start.y) < 30 * world.U) return;   // menu open: the finger chooses, nothing moves
+    st.holdMenu = null; st.holdUsed = true; }        // dragged away sideways / down: the menu closes, the thing moves as usual
+  ptrMove1(pid, p);
+}
+function ptrEnd(pid) {
+  const st = pointers.get(pid);
+  if (st && st.btn) { st.btn.on = 0; st.btn = null; }
+  if (st && st.holdMenu && world) { const M = st.holdMenu, h = M.h;
+    if (M.onEr) { eraseHeld(h); hint('Erased', 700); }
+    else if (M.pick >= 0 && M.timed && h.o.type === 'pressure') { h.o.thr = PRESS_OPTS[M.pick]; hint('Pressure: on above ' + h.o.thr, 900); }
+    else if (M.pick >= 0 && M.timed && h.o.type === 'feeder') { h.o.food = FOOD_OPTS[M.pick].ft; hint('Food for ' + FOOD_OPTS[M.pick].l, 900); }
+    else if (M.pick >= 0 && M.timed) { const d = h.o, k = TIME_DEV[d.type], v = TIMES[M.pick]; d[k] = v;
+      if (d.type === 'lag') { d.lagQ = [[-1e9, d.lo || 0]]; d.lt = 0; } if (d.type === 'oneshot') { d.left = d.dur; d.done = false; } hint({ lag: 'Delay', oneshot: 'Timer', pulser: 'Pulser', timer: 'Flip timer' }[d.type] + ': ' + v + ' s', 900); }
+    for (const k of ['tapDev', 'devDrag', 'lineHit', 'lineDrag', 'moveObj', 'tapSewer', 'tapPipe', 'target']) st[k] = null;   // nothing else happens on this let-go
+  }
+  let jt = null;                                     // a thing with a socket that was moved / placed: joined to a device socket it was let go on
+  if (st && world && !st.holdMenu) { const W = world;
+    if (st.lineDrag && st.lineMoved) jt = [st.lineDrag.kind, st.lineDrag.o];
+    else if (st.moveObj && ['belt', 'piston', 'pump', 'gate'].includes(st.moveObj.k)) jt = [st.moveObj.k, st.moveObj.o];
+    else if (st.target) jt = W.pipes.includes(st.target) ? ['pipe', st.target] : W.sewers.includes(st.target) ? ['sewer', st.target] : W.mills.includes(st.target) ? ['mill', st.target] : null;
+    else if (st.knobPipe) jt = ['pipe', st.knobPipe]; }
+  if (st && world && !st.holdMenu && st.moveObj && st.moveObj.k === 'animal' && world.creatures.includes(st.moveObj.o) && world.devs.some(d => d.type === 'boxmaker') && slotCatchAnimal(st.moveObj.o)) st.moveObj = null;
+  if (st && world && st.grab && st.grab.b && world.bodies.includes(st.grab.b) && world.devs.some(d => d.type === 'boxmaker')) { const g = st.grab; if (slotCatch(g.b, { x: g.tx, y: g.ty })) { g.b.grab = false; world.grabs = world.grabs.filter(q => q !== g); st.grab = null; } }
+  if (st && world && !st.holdMenu && st.throwBomb && st.target && world.bombs.includes(st.target) && world.devs.some(d => d.type === 'boxmaker') && slotCatchBomb(st.target)) { st.throwBomb = false; st.target = null; }
+  const nb0 = world ? world.bodies.length : 0, nbox = st && st.newBox;
+  beltHoldOK = !!(st && st.beltOK); try { ptrEnd1(pid); } finally { beltHoldOK = false; }
+  if (nbox && world && world.bodies.length > nb0 && world.devs.some(d => d.type === 'boxmaker')) slotCatch(world.bodies[world.bodies.length - 1]);   // a crate / coal just made inside a replicator's top box
+  if (jt && world[{ pipe: 'pipes', sewer: 'sewers', mill: 'mills', belt: 'belts', piston: 'pistons', pump: 'pumps', gate: 'gates' }[jt[0]]].includes(jt[1])) joinThing(jt[0], jt[1]);
+}
+function drawHoldMenus() {
+  const x = octx, U = world.U;
+  for (const st of pointers.values()) { const M = st.holdMenu; if (!M) continue; x.save();
+    if (M.timed) {                                  // the time bar: a half ring of the times, the chosen one lit
+      const d = M.h.o, feed = d.type === 'feeder', prs = d.type === 'pressure', VALS = prs ? PRESS_OPTS : TIMES, cur = feed ? d.food || 0 : prs ? d.thr || 50 : d[TIME_DEV[d.type]] || TIME_DEF[d.type], n = M.n, rm = (M.r0 + M.r1) / 2, da = Math.PI / (n - 1);
+      x.lineWidth = M.r1 - M.r0; x.strokeStyle = 'rgba(30,36,52,.8)'; const ex = feed ? 0.12 : da / 2; x.beginPath(); x.arc(M.c.x, M.c.y, rm, Math.PI - ex, 2 * Math.PI + ex); x.stroke();
+      if (M.pick >= 0) { const a = Math.PI + da * M.pick; x.strokeStyle = 'rgba(255,210,63,.35)'; x.beginPath(); x.arc(M.c.x, M.c.y, rm, Math.max(Math.PI - ex, a - da / 2), Math.min(2 * Math.PI + ex, a + da / 2)); x.stroke();   // the slice the finger points at
+        x.strokeStyle = '#ffd23f'; x.lineWidth = 3 * U; x.lineCap = 'round'; x.beginPath(); x.moveTo(M.c.x + Math.cos(a) * M.r0, M.c.y + Math.sin(a) * M.r0); x.lineTo(M.c.x + Math.cos(a) * (M.rl - 15 * U), M.c.y + Math.sin(a) * (M.rl - 15 * U)); x.stroke(); }
+      x.font = `800 ${Math.round((prs ? 11 : 13) * U)}px -apple-system, system-ui, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (let i = 0; i < n; i++) { const a = Math.PI + da * i, px = M.c.x + Math.cos(a) * M.rl, py = M.c.y + Math.sin(a) * M.rl, on = M.pick === i || (M.pick < 0 && (feed ? FOOD_OPTS[i].ft === cur : Math.abs(VALS[i] - cur) < 1e-6));
+        if (on) { x.fillStyle = M.pick === i ? '#ffd23f' : 'rgba(255,210,63,.45)'; x.beginPath(); x.arc(px, py, (feed ? 22 : M.pick === i ? 15 : 12) * U, 0, 7); x.fill(); }
+        if (feed) { const C = CREATURES[FOOD_OPTS[i].k], A = ATLAS_CV || (ATLAS_CV = makeAtlas()), w = 30 * U; x.drawImage(A, (C.cell % 4) * 128, ((C.cell / 4) | 0) * 128, 128, 128, px - w / 2, py - w / 2 - 3 * U, w, w);   // the animal it feeds
+          x.fillStyle = FOOD_COL[FOOD_OPTS[i].ft]; x.strokeStyle = '#1f2430'; x.lineWidth = 1; for (let q = -1; q <= 1; q++) { x.beginPath(); x.arc(px + q * 5 * U, py + 13 * U, 2.6 * U, 0, 7); x.fill(); x.stroke(); } }
+        else { x.fillStyle = on ? '#1f2430' : '#fff'; x.fillText(String(VALS[i]), px, py); } }
+      if (!feed) { x.font = `800 ${Math.round(10 * U)}px -apple-system, system-ui, sans-serif`; x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText(prs ? 'water px' : 's', M.c.x, M.c.y - M.r0 - 8 * U); }
+    }
+    const E = M.er, r = E.hh * (M.onEr ? 1.25 : 1.1); x.fillStyle = M.onEr ? '#e5484d' : 'rgba(229,72,77,.85)'; x.strokeStyle = '#fff'; x.lineWidth = 2 * U;   // Erase: a round button with an X
+    x.beginPath(); x.arc(E.x, E.y, r, 0, 7); x.fill(); x.stroke();
+    const q = r * 0.42; x.lineWidth = 2.4 * U; x.lineCap = 'round'; x.beginPath(); x.moveTo(E.x - q, E.y - q); x.lineTo(E.x + q, E.y + q); x.moveTo(E.x + q, E.y - q); x.lineTo(E.x - q, E.y + q); x.stroke();
+    x.restore(); }
+}
+function ptrDown1(pid, p) {                         // any building tool: grabbing something else that is already there moves / turns it (like Move)
   const m0 = mode;
-  if (world && mode !== 'hand' && mode !== 'erase' && mode !== 'pour' && mode !== 'fire' && mode !== 'elec' && mode !== 'cannon') {
+  if (world && mode === 'elec' && tool.elec !== 0 && tool.elec !== 11 && tool.elec !== 12) {   // a Power part chosen: on a crate, tap, belt… that thing is picked (devices: Power's own rules)
+    const k = hitKind(p); if (k && k !== 'dev') mode = 'hand';
+  } else if (world && mode !== 'hand' && mode !== 'erase' && mode !== 'elec' && mode !== 'cannon') {
     const k = hitKind(p); if (k && !(TOOL_OWNS[mode] || []).includes(k)) mode = 'hand';
   } else if (world && mode === 'cannon') {          // Vehicle tool: taps, drains, devices, bombs, objects … work like with any other tool (only vehicles are its own)
     const k = hitKind(p), b = k === 'body' ? world.bodyAt(p.x, p.y) : null;
@@ -8646,6 +9019,10 @@ function ptrDown0(pid, p) {
   for (const c of world.cannons) { let d = Math.hypot(c.x - p.x, c.y - p.y); if (c.mount && !c.dead && world.bodyAt(p.x, p.y) === c.mount) d = 0; if (d < cd) { cd = d; cn = c; } }   // (wooden ship: anywhere on it)
   if (zone && !inZone(zone, p) && !(cn && cn.owner === pn)) { hint('That’s not your part – play in your own part ✂️', 1400); return; }
   const st = { start: p, last: p, vx: 0, vy: 0, moved: false, zone, tDown: performance.now() };
+  if (world && mode !== 'erase' && !(mode === 'elec' && tool.elec === 12)) {
+    if (selDev && world.devs.includes(selDev) && devHandleHit(selDev, p)) { st.devHandle = selDev; pointers.set(pid, st); return; }   // the selected radar's / pressure plate's size handle
+    if (!(mode === 'elec' && tool.elec === 0)) { const J = jointAt(p); if (J) { st.jointDrag = J; pointers.set(pid, st); return; } }   // a cable joint: drag = move it · hold = Erase (Cable tool: a new cable starts from it)
+  }
   const onCableEnd = world && world.cables.some(c => c.hook.some((h, e) => h && h.t === 'port' && Math.hypot(c.p[e ? 2 * c.n - 2 : 0] - p.x, c.p[e ? 2 * c.n - 1 : 1] - p.y) < 7 * U * OBJK()));   // a plugged cable end: pull it out (also on a belt)
   if (world && mode !== 'erase' && !pipeKnobAt(p) && !onCableEnd) { const r = beltRiderAt(p); if (r) { st.beltHold = r; pointers.set(pid, st); return; } }   // something riding a belt: slide it / hold = red, then drag it off
   if (world && (mode === 'hand' || mode === 'pipe' || mode === 'sewer' || mode === 'mill' || mode === 'chain' || mode === 'elec') && !pipeKnobAt(p)) {   // a tap / drain / mill hanging on a chain: you hold the chain's end
@@ -8665,12 +9042,12 @@ function ptrDown0(pid, p) {
       const look = (kind, o, part, x, y) => { const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = { kind, o, part }; } };
       for (const o of world.pumps) { look('pump', o, 'all', o.ax, o.ay); look('pump', o, 'b', o.bx, o.by); }
       for (const o of world.belts) { look('belt', o, 'a', o.ax, o.ay); look('belt', o, 'b', o.bx, o.by); }
-      for (const o of world.pistons) { look('piston', o, 'all', o.ax, o.ay); if (pistonGrab(o, p) && Math.hypot(o.ax - p.x, o.ay - p.y) >= bd) { bd = Math.max(0, bd - 0.01); best = { kind: 'piston', o, part: 'all' }; } const G = world.pistonGeom(o), rr = G.base + (G.L - G.base) * o.e;  const kd = G.knob; look('piston', o, 'b', o.bx, o.by); }   // grab the head: turn it around its base
+      for (const o of world.pistons) { look('piston', o, 'all', o.ax, o.ay); if (pistonGrab(o, p) && Math.hypot(o.ax - p.x, o.ay - p.y) >= bd) { bd = Math.max(0, bd - 0.01); best = { kind: 'piston', o, part: 'all' }; } const G = world.pistonGeom(o), rr = G.base + (G.L - G.base) * o.e;  const kd = G.knob; if (o === selPiston) { look('piston', o, 'b', o.bx, o.by); const lp = pistonLimPt(o); look('piston', o, 'lim', lp.x, lp.y); } }   // selected piston only: its head (turn / length) and its travel handle
       for (const o of world.gates) { look('gate', o, 'all', o.ax, o.ay); look('gate', o, 'b', o.bx, o.by); }
       if (!best && mode !== 'pipe' && mode !== 'hand') for (const o of world.pipes) if (Math.hypot(o.x - p.x, o.y - p.y) < 12 * U * K) { best = { kind: 'pipe', o, part: 'tap' }; break; }
       if (!best) for (const o of world.belts) if (distToPath([o.ax, o.ay, o.bx, o.by], p) < 7 * U * K) { best = { kind: 'belt', o, part: 'all' }; break; }   // anywhere along the belt: all of it
       const dragOK = k => k !== 'pipe' && (inPower || mode === 'hand' || (mode === 'gate' && k === 'gate'));   // Power & Move move them · in Create only the selected tool's own things
-      if (best) { st.lineHit = best; if (dragOK(best.kind)) st.lineDrag = { ...best, last: { x: p.x, y: p.y } }; pointers.set(pid, st); return; }
+      if (best) { if (best.kind === 'piston') selPiston = best.o; st.lineHit = best; if (dragOK(best.kind) || best.part === 'lim' || (best.kind === 'piston' && best.part === 'b')) st.lineDrag = { ...best, last: { x: p.x, y: p.y } }; pointers.set(pid, st); return; }
     }
     const g = world.gateAt(p.x, p.y);
     if (g && canTap) { st.lineHit = { kind: 'gate', o: g, part: Math.hypot(g.ax - p.x, g.ay - p.y) <= Math.hypot(g.bx - p.x, g.by - p.y) ? 'all' : 'b' }; if (inPower || mode === 'hand' || mode === 'gate') st.lineDrag = { ...st.lineHit, last: { x: p.x, y: p.y } }; pointers.set(pid, st); return; }
@@ -8678,8 +9055,8 @@ function ptrDown0(pid, p) {
     let dv = world.devAt(p.x, p.y);
     if (dv && placing && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * (isDevTool() ? CFG.pzDev : 0.9)) dv = null;   // placing: only in the device's own area it is picked up (Setup: power device areas)   // placing: only right on a device picks it up, next to it a new one is made
     if (dv && mode === 'elec' && (tool.elec === 11 || tool.elec === 0) && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * 0.75) dv = null;   // near a socket: the cable end / a new cable there   // Move near a socket: the cable end there is picked up
-    if (inPower || mode === 'hand') for (const d of world.devs) {     // the knob under a device: drag it around to turn the device
-      if (!ROTATABLE.has(d.type)) continue;
+    if (inPower || mode === 'hand') for (const d of world.devs) {     // the knob under a device: drag it around to turn the device (only on the selected device)
+      if (!ROTATABLE.has(d.type) || d !== selDev) continue;
       const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * devKnobD(), ky = d.y - F.vy * devKnobD();
       if (Math.hypot(p.x - kx, p.y - ky) < 6 * U * OBJK()) { st.devRot = d; pointers.set(pid, st); return; }
     }
@@ -8855,9 +9232,10 @@ function ptrDown0(pid, p) {
       {                                                                   // anywhere (also on or inside walls)
         let ca = world.cableAt(p.x, p.y, 9 * U * K), fp = ca ? { x: ca.c.p[2 * ca.i], y: ca.c.p[2 * ca.i + 1] } : null;
         if (fp) { fp = snapG(fp, 'Power'); const f2 = freeDevSpot(fp.x, fp.y); if (f2.x !== fp.x || f2.y !== fp.y) { ca = null; fp = snapG(f2, 'Power'); } } else { const g0 = snapG(p, 'Power'); fp = freeDevSpot(g0.x, g0.y); if (fp.x !== g0.x || fp.y !== g0.y) fp = snapG(fp, 'Power'); }   // never on top of another device (grid: on a grid point)
-        const d = world.addDev(ELEC_TYPES[tool.elec], fp.x, fp.y, tool.elec >= ELEC_IO && tool.elec < ELEC_IO + 5);
+        const d = world.addDev(ELEC_TYPES[tool.elec], fp.x, fp.y, (tool.elec >= ELEC_IO && tool.elec < ELEC_IO + 5) || tool.elec === 39);
         if (d && ca) world.splitCableAt(ca.c, ca.i, d);                       // dropped on a cable: it is cut and plugged in
         if (d && !ca) autoConnect(d);                                         // right next to another device, sockets touching: wired together
+        if (d) selDev = d;                                                    // a new device is selected (its knob & handles show)
         if (d && d.type === 'radar') { d.range = 80 * U; st.radarSet = d; }   // drag now: how far (and where) it looks
         else if (d) { st.devDrag = d; st.devNew = true; st.devOff = { x: d.x - p.x, y: d.y - p.y }; }   // a new device: drag it where you want it, it stays where you let go
       }
@@ -8909,6 +9287,7 @@ function ptrDown0(pid, p) {
       if (world.creatures.length >= CFG.maxCreatures) hint('The pond is full! (see Setup)');
       else if (tool.fishSz === 3) { st.lasso = [p.x, p.y]; st.lassoKind = 'fish'; drawingLasso.add(st.lasso); }
       else if (!world.spawnCreature(p.x, p.y, tool.fish, [0.65, 1, 1.5][tool.fishSz])) hint('Not inside a wall 🙂');
+      else st.moveObj = { k: 'animal', o: world.creatures[world.creatures.length - 1], lx: p.x, ly: p.y };   // a new animal: keep dragging = move it (e.g. into a replicator)
       break;
   }
   pointers.set(pid, st);
@@ -8920,7 +9299,7 @@ glc.addEventListener('pointermove', e => {
   if (world) { if (e.pointerType === 'mouse') eraseHover = toDomain(e); ptrMove(e.pointerId, toDomain(e)); }
 });
 let eraseHover = null, limitFlash = null;   // limitFlash: the object that could not be made (object limit) - shown as a red outline for a moment   // mouse over the picture: the eraser shows its circle before you press
-function ptrMove(pid, p) {
+function ptrMove1(pid, p) {
   const st = pointers.get(pid); if (!st || !world) return;
   if (st.gridPaint && gridOn(st.gridPaint) && !st.shaped) { p = snapGo(p, st.gridPaint, st.gpOff); if (st.gpLast && st.gpLast.x === p.x && st.gpLast.y === p.y) return; st.gpLast = p; }   // grid painting: only grid points
   if (st.zone && !(st.cannon && st.aimMode)) p = clampZone(st.zone, p);
@@ -9030,27 +9409,34 @@ function ptrMove(pid, p) {
     if (st.lineDrag.o.att) { st.fromBelt = st.lineDrag.o.att.b; st.lineDrag.o.att = null; }
     const L = st.lineDrag, o = L.o, dx = p.x - L.last.x, dy = p.y - L.last.y; L.last = { x: p.x, y: p.y };
     if (Math.hypot(p.x - st.start.x, p.y - st.start.y) > 6 * world.U) st.lineMoved = true;
-    if (st.lineMoved && L.part === 'rot') {   // (a gate's far end: swing it around its box)          // turn a piston around its base, same length
+    if (L.part === 'lim') {                          // piston travel: how far the plate goes out (0.1 - 1 of its length)
+      const G = world.pistonGeom(o), t = (p.x - o.ax) * G.ux + (p.y - o.ay) * G.uy - G.T, sp = G.L - G.base;
+      let lim = clamp((t - G.base) / sp, 0.08, 1); if (gridOn('Mach')) lim = clamp(Math.round(lim * sp / gridStep()) * gridStep() / sp, Math.min(1, gridStep() / sp), 1);
+      o.lim = lim;
+    } else if (st.lineMoved && L.part === 'rot') {   // (a gate's far end: swing it around its box)          // turn a piston around its base, same length
       const pp = L.kind === 'piston' ? { x: 2 * o.ax - p.x, y: 2 * o.ay - p.y } : p;   // (piston: turned by the knob under its base - the head points away from it)
       const len = Math.hypot(o.bx - o.ax, o.by - o.ay), qL = axisLock({ x: o.ax, y: o.ay }, pp), a = gridMoveOn('Mach') && CFG.gridAngle ? snapAng(Math.atan2(pp.y - o.ay, pp.x - o.ax), 'Mach') : Math.atan2(qL.y - o.ay, qL.x - o.ax); o.bx = o.ax + Math.cos(a) * len; o.by = o.ay + Math.sin(a) * len; if (L.kind === 'gate') world.stampGate(o); else world.stampPiston(o);   // (snaps near horizontal / vertical)
     } else if (st.lineMoved) {
       if (L.part === 'b' || L.part === 'a') {        // one end: follows the finger (unsnapped), then snaps near horizontal / vertical - so a locked line turns away again easily
-        if (!L.raw) L.raw = L.part === 'b' ? { x: o.bx, y: o.by } : { x: o.ax, y: o.ay };
+        if (!L.raw) { L.raw = L.part === 'b' ? { x: o.bx, y: o.by } : { x: o.ax, y: o.ay }; if (L.kind === 'piston') { const G = world.pistonGeom(o), sp = G.L - G.base; if ((o.lim ?? 1) < 0.999) L.limAbs = o.lim * sp; L.eAbs = o.e * sp; L.tAbs = o.target * sp; } }   // (piston: the travel handle keeps its place)
         L.raw.x += dx; L.raw.y += dy;
         const bo = L.kind === 'belt' && gridMoveOn('Mach') ? beltOff(o) : { x: 0, y: 0 }, fx0 = L.part === 'b' ? o.ax : o.bx, fy0 = L.part === 'b' ? o.ay : o.by;   // (belt: measured on its top surface)
         const q = gridMoveOn('Mach') ? (r => ({ x: r.x + bo.x, y: r.y + bo.y }))(lineEnd({ x: fx0 - bo.x, y: fy0 - bo.y }, { x: L.raw.x - bo.x, y: L.raw.y - bo.y }, 'Mach')) : axisLock(L.part === 'b' ? { x: o.ax, y: o.ay } : { x: o.bx, y: o.by }, L.raw); if (L.part === 'b') { o.bx = q.x; o.by = q.y; } else { o.ax = q.x; o.ay = q.y; }
-        if (L.kind === 'piston') { const mn = gridOn('Mach') ? 3 * gridStep() : 30 * world.U * OBJK(), l = Math.hypot(o.bx - o.ax, o.by - o.ay); if (l < mn) { const k = mn / (l || 1); o.bx = o.ax + (o.bx - o.ax) * k; o.by = o.ay + (o.by - o.ay) * k; } }   // (a piston keeps a sensible length)
+        if (L.kind === 'piston') { const mn = gridOn('Mach') ? 3 * gridStep() : 30 * world.U * OBJK(), l = Math.hypot(o.bx - o.ax, o.by - o.ay); if (l < mn) { const k = mn / (l || 1); o.bx = o.ax + (o.bx - o.ax) * k; o.by = o.ay + (o.by - o.ay) * k; }
+          if (L.eAbs !== undefined) { const G = world.pistonGeom(o), sp = Math.max(1, G.L - G.base); if (L.limAbs) o.lim = clamp(L.limAbs / sp, 0.08, 1); o.e = clamp(L.eAbs / sp, 0, 1); o.target = clamp(L.tAbs / sp, 0, 1); } }   // (the plate & the travel handle keep their places)   // (a piston keeps a sensible length)
       } else { const [mx, my] = gridAnchorDelta(st, o.ax, o.ay, dx, dy, 'Mach', L.kind === 'belt' ? beltOff(o) : null); o.ax += mx; o.ay += my; o.bx += mx; o.by += my; }   // (grid: by its start point)   // one end moved: snaps near horizontal / vertical
       if (L.kind === 'belt') world.stampSegs(o, beltSeg(o));
       else if (L.kind === 'piston') world.stampPiston(o);
       else if (L.kind === 'gate') world.stampGate(o);
     }
+  } else if (st.devHandle) { devHandleDrag(st.devHandle, p);
+  } else if (st.jointDrag) { const J = st.jointDrag; if (world.joints.includes(J)) { const q = gridOn('Power') ? snapG(p, 'Power') : p; J.x = q.x; J.y = q.y; }
   } else if (st.radarSet) { const d = st.radarSet, L = Math.hypot(p.x - d.x, p.y - d.y);
     if (L > world.devR() * 1.5) { d.range = gridOn('Power') ? Math.max(gridStep(), Math.round(L / gridStep()) * gridStep()) : L; d.rot = snapAng(Math.atan2(p.y - d.y, p.x - d.x) - Math.atan2(world.upY, world.upX), 'Power'); world.moveDev(d, d.x, d.y); }
   } else if (st.devRot) { const d = st.devRot, base = Math.atan2(world.upY, world.upX), fa = Math.atan2(p.y - d.y, p.x - d.x) + Math.PI;
     d.rot = snapAng(fa - base, 'Power'); world.moveDev(d, d.x, d.y);
   } else if (st.devDrag) { if (st.devDrag.att) st.fromBelt = st.devDrag.att.b; st.devDrag.att = null; const tq = (st.devNew ? gridOn('Power') : gridMoveOn('Power')) ? snapG({ x: p.x + st.devOff.x, y: p.y + st.devOff.y }, 'Power') : { x: p.x + st.devOff.x, y: p.y + st.devOff.y };   // grid: the device jumps from grid point to grid point
-    if (Math.hypot(tq.x - st.devDrag.x, tq.y - st.devDrag.y) > (gridOn('Power') ? 0.01 : 1.5)) { world.moveDev(st.devDrag, tq.x, tq.y); autoConnect(st.devDrag); }
+    if (Math.hypot(tq.x - st.devDrag.x, tq.y - st.devDrag.y) > (gridOn('Power') ? 0.01 : 1.5)) { world.moveDev(st.devDrag, tq.x, tq.y); }   // (sockets are joined only when the device is let go - see the release)
   } else if (st.cable) {
     const r = st.cable, n = r.length;
     if (Math.hypot(p.x - r[n - 2], p.y - r[n - 1]) > 3) r.push(p.x, p.y);
@@ -9107,7 +9493,7 @@ function endPointer(e) {
   if (NET.role === 'guest') { guestPointer(e, 'u'); return; }
   ptrEnd(e.pointerId);
 }
-function ptrEnd(pid) {
+function ptrEnd1(pid) {
   const st = pointers.get(pid); if (!st) return;
   if (world && st.stir) { const i = world.stirs.indexOf(st.stir); if (i >= 0) world.stirs.splice(i, 1); }
   if (world && st.shapeWall) {                     // the moved clean wall shape is drawn where it was let go
@@ -9124,8 +9510,10 @@ function ptrEnd(pid) {
     if (st.target && st.target.held) st.target.held = false;
     if (st.throwBomb && st.moved && performance.now() - (st.lastMoveT || 0) < 120) {   // flick: the bomb flies the way the finger went
       const v = Math.hypot(st.vx, st.vy), mx = 900 * world.U, k = v > mx ? mx / v : 1;
-      st.target.vx = st.vx * k * 0.7; st.target.vy = st.vy * k * 0.7; st.target.stuck = false;
+      st.target.vx = st.vx * k * 0.7; st.target.vy = st.vy * k * 0.7; st.target.stuck = false; st.target.noStick = 0.2;
+      const B = st.target.body; if (B) { world.wakeBody(B); B.vx = st.target.vx; B.vy = st.target.vy; }   // (a bomb lying on the floor has a body: it has to fly too)
     }
+    if (st.grab) { const gb = st.grab.b, gs = Math.hypot(gb.vx, gb.vy), gmx = CFG.vmax * world.U; if (gs > gmx) { gb.vx *= gmx / gs; gb.vy *= gmx / gs; } }   // (let go: thrown no faster than before)
     if (st.grab) { st.grab.b.grab = false; const i = world.grabs.indexOf(st.grab); if (i >= 0) world.grabs.splice(i, 1); hookChainEnd(st.last, st.grab.b, null); }
     if (st.newBox) { drawingBoxes.delete(st.newBox); const n0 = world.bodies.length; if (st.newBox.rect) dropRect(st.newBox.rect, st.newBox.stone); else dropBox(st.newBox, st.newBox.stone, st.newBox.coal); if (world.bodies.length > n0) hookChainEnd(st.newBox, world.bodies[world.bodies.length - 1], null); }
     if (st.throwBomb && st.target && !st.target.dead) hookChainEnd(st.target, null, st.target);
@@ -9167,11 +9555,11 @@ function ptrEnd(pid) {
     if (st.gateLine) { drawingGates.delete(st.gateLine); const L = st.gateLine; if (Math.hypot(L.bx - L.ax, L.by - L.ay) < 6 * world.U) { defaultLen(L, true); if (gridOn('Mach')) { const q = lineEnd({ x: L.ax, y: L.ay }, { x: L.bx, y: L.by }, 'Mach'); L.bx = q.x; L.by = q.y; } } const ng = world.addGate(L.ax, L.ay, L.bx, L.by, tool.gate); if (ng) { ng.th = [0.6, 1.3, 1.6][tool.gateSz]; world.stampGate(ng); } }
     const still = Math.hypot(st.last.x - st.start.x, st.last.y - st.start.y) < 6 * world.U, tapped = st.tapDev && still;
     if (tapped) tapPart('dev', st.tapDev);
-    if (st.devDrag && !still) { if (!gridOn('Power')) snapDev(st.devDrag); joinAligned(st.devDrag); }   // (grid: sockets already meet on grid points)
+    if (st.devDrag && !still) { autoConnect(st.devDrag); if (!gridOn('Power')) snapDev(st.devDrag); joinAligned(st.devDrag); }   // let go with a socket on another one: joined   // (grid: sockets already meet on grid points)
     if (st.devDrag && !still) { const d = st.devDrag; let f = freeDevSpot(d.x, d.y, d); if (f.x !== d.x || f.y !== d.y) f = snapG(f, 'Power'); if (f.x !== d.x || f.y !== d.y) world.moveDev(d, f.x, f.y);
       else if (!world.isWired(d)) { const ca = world.cableAt(d.x, d.y, 9 * world.U * OBJK()); if (ca) world.splitCableAt(ca.c, ca.i, d); }
-      { const bt = beltAt(d.x, d.y); d.att = bt ? { t: 'belt', b: bt.b, tt: bt.tt } : null; } }   // dropped on a belt: rides on it   // dropped on a cable, not wired yet: plugged in   // dropped on another device: slides next to it
-    if (st.lineDrag && st.lineMoved && st.lineDrag.kind === 'pump' && st.lineDrag.part === 'all') { const o = st.lineDrag.o, bt = beltAt(o.ax, o.ay); o.att = bt ? { t: 'belt', b: bt.b, tt: bt.tt, dx: o.bx - o.ax, dy: o.by - o.ay } : null; }   // a pump dropped on a belt rides on it
+      { const bt = beltHoldOK ? beltAt(d.x, d.y) : null; d.att = bt ? { t: 'belt', b: bt.b, tt: bt.tt } : null; } }   // dropped on a belt: rides on it   // dropped on a cable, not wired yet: plugged in   // dropped on another device: slides next to it
+    if (st.lineDrag && st.lineMoved && st.lineDrag.kind === 'pump' && st.lineDrag.part === 'all') { const o = st.lineDrag.o, bt = beltHoldOK ? beltAt(o.ax, o.ay) : null; o.att = bt ? { t: 'belt', b: bt.b, tt: bt.tt, dx: o.bx - o.ax, dy: o.by - o.ay } : null; }   // a pump dropped on a belt rides on it
     if (st.lineHit && still && !st.lineMoved && !(st.lineHit.kind === 'gate' && st.lineHit.part === 'b')) tapPart(st.lineHit.kind, st.lineHit.o);   // a gate opens only from its first end (the socket side)
     if (st.tapPipe && still && !st.moved) tapPart('pipe', st.tapPipe);
     if (st.beltHold && !st.beltHold.slid && still) { const H = st.beltHold;   // a short tap on something on a belt: switch it
@@ -9195,7 +9583,7 @@ function ptrEnd(pid) {
     if (st.chainEnd) { const { ch, e } = st.chainEnd, d = ch.drag[e]; ch.drag[e] = null;
       const th = d && (thingNear(d.x, d.y) || pipeAt(d) || world.devAt(d.x, d.y));
       if (th) { th.att = { t: 'chain', ch, i: e ? ch.n - 1 : 0 }; ch.hook[e] = null; }   // the tap / drain / mill now hangs on the chain end (free of the background)
-      else if (d) { const bt = beltAt(d.x, d.y); ch.hook[e] = bt ? { t: 'belt', o: bt.b, tt: bt.tt } : world.chainHook(d.x, d.y, ch); } }
+      else if (d) { const bt = beltHoldOK ? beltAt(d.x, d.y) : null; ch.hook[e] = bt ? { t: 'belt', o: bt.b, tt: bt.tt } : world.chainHook(d.x, d.y, ch); } }
     if (st.chainMid) { st.chainMid.ch.pin = null; }
     if (st.rope) { drawingRopes.delete(st.rope); if (!world.addRope(st.rope)) hint('Draw a longer rope 🪢'); }
     if (st.cannon) {
@@ -9224,6 +9612,7 @@ document.addEventListener('touchmove', e => {      // block page scroll/bounce, 
 /* ---- hand-drawn toolbar icons (consistent, readable at 28 px) ---- */
 const IC_O = 'stroke="#28304a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
 const ICONS = {
+  object: `<path d="M10 3l7 9H3z" fill="#ffd23f" ${IC_O}/><circle cx="10" cy="22" r="6.5" fill="#ff8a3a" ${IC_O}/><rect x="16" y="13" width="12" height="15" rx="1.5" fill="#8b95a5" ${IC_O}/><path d="M16 20h12" stroke="#28304a" stroke-width="1.4"/>`,   // a ball, a block & a cone: things that fall (not bricks)
   bPhoto: `<rect x="3" y="9" width="26" height="18" rx="4" fill="#5aa9ff" ${IC_O}/><path d="M11 9l2-4h6l2 4" fill="#9fc9ff" ${IC_O}/><circle cx="16" cy="18" r="6" fill="#fff" ${IC_O}/><circle cx="16" cy="18" r="2.6" fill="#28304a"/><rect x="22" y="12" width="4" height="2.5" rx="1" fill="#ffd23f"/>`,
   bEdit: `<rect x="6" y="6" width="20" height="20" rx="2" fill="#fff" ${IC_O}/><path d="M7 24l6-8 4 5 3-3 5 6z" fill="#5be37d"/><circle cx="20" cy="12" r="2.5" fill="#ffd23f"/><path d="M2 8h6V2M30 24h-6v6" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round"/>`,
   bClear: `<path d="M20 3l-5 14" stroke="#9a6a3a" stroke-width="3.5" stroke-linecap="round"/><path d="M8 17h14l3 12H5z" fill="#ffd23f" ${IC_O}/><path d="M10 21l-1 7M15 21v7M20 21l1 7" stroke="#c99a1a" stroke-width="1.6"/>`,
@@ -9241,7 +9630,7 @@ const ICONS = {
   gate: `<rect x="2" y="11" width="9" height="11" rx="2" fill="#3a3f4c" stroke="#28304a" stroke-width="2"/><circle cx="6.5" cy="16.5" r="2.6" fill="#ff5a4a"/><rect x="11" y="14" width="19" height="5" fill="#9aa3ad" stroke="#28304a" stroke-width="1.8"/><path d="M14 19l3-5M20 19l3-5M26 19l3-5" stroke="#ffd23f" stroke-width="1.8"/>`,
   chain: `<g fill="none" stroke-linecap="round"><ellipse cx="8.5" cy="9.5" rx="6.5" ry="4" transform="rotate(-42 8.5 9.5)" stroke="#28304a" stroke-width="5"/><ellipse cx="8.5" cy="9.5" rx="6.5" ry="4" transform="rotate(-42 8.5 9.5)" stroke="#9aa3ad" stroke-width="2.6"/><ellipse cx="16" cy="16" rx="6.5" ry="1.6" transform="rotate(-42 16 16)" stroke="#28304a" stroke-width="5"/><ellipse cx="16" cy="16" rx="6.5" ry="1.6" transform="rotate(-42 16 16)" stroke="#c4cbd4" stroke-width="2.6"/><ellipse cx="23.5" cy="22.5" rx="6.5" ry="4" transform="rotate(-42 23.5 22.5)" stroke="#28304a" stroke-width="5"/><ellipse cx="23.5" cy="22.5" rx="6.5" ry="4" transform="rotate(-42 23.5 22.5)" stroke="#9aa3ad" stroke-width="2.6"/></g>`,
   cannon: `<path d="M4 25h22" stroke="#7a4a1e" stroke-width="3.5" stroke-linecap="round"/><path d="M9 25l6-12 6 12" fill="none" stroke="#9a6a3a" stroke-width="3" stroke-linejoin="round"/><path d="M15 13L5 6" stroke="#b07a40" stroke-width="3" stroke-linecap="round"/><path d="M2 3q0 6 6 6q-1-6-6-6z" fill="#7a4a1e"/><circle cx="5" cy="6" r="2.6" fill="#2a2d36"/><circle cx="9" cy="27" r="3" fill="#5a3a1a" stroke="#2a1a0a"/><circle cx="21" cy="27" r="3" fill="#5a3a1a" stroke="#2a1a0a"/><circle cx="13.3" cy="19" r="1.6" fill="#fff"/><circle cx="16.7" cy="19" r="1.6" fill="#fff"/><circle cx="13.6" cy="19.2" r=".7" fill="#000"/><circle cx="17" cy="19.2" r=".7" fill="#000"/>`,
-  object: `<rect x="4" y="6" width="24" height="22" rx="2" fill="#c98a4a" ${IC_O}/><path d="M4 12h24M4 22h24M8 22L24 12" stroke="#28304a" stroke-width="1.8"/><path d="M8 7v4M24 23v4" stroke="#8a5a2a" stroke-width="1.6"/>`,
+  crate: `<rect x="4" y="6" width="24" height="22" rx="2" fill="#c98a4a" ${IC_O}/><path d="M4 12h24M4 22h24M8 22L24 12" stroke="#28304a" stroke-width="1.8"/><path d="M8 7v4M24 23v4" stroke="#8a5a2a" stroke-width="1.6"/>`,
   erase: `<path d="M5 20L17 8l10 10-8 8H11z" fill="#ff8fb8" ${IC_O}/><path d="M5 20l6 6h8l-4-4-4-6z" fill="#fff" ${IC_O}/><path d="M14 29h14" stroke="#28304a" stroke-width="2" stroke-linecap="round"/>`,
   bTilt: `<rect x="9" y="5" width="14" height="22" rx="3" fill="#cfd6ea" transform="rotate(-18 16 16)" ${IC_O}/><circle cx="18.5" cy="23" r="1.3" fill="#28304a" transform="rotate(-18 16 16)"/><path d="M3 12a13 13 0 0 1 4-6M29 20a13 13 0 0 1-4 6" fill="none" stroke="#5be37d" stroke-width="2.6" stroke-linecap="round"/>`,
   bSettings: `<path d="M14 2h4l1 4 3 1.5 3.5-2 3 3-2 3.5L28 15l4 1v0l-4 1-1 3 2 3.5-3 3-3.5-2L19 26l-1 4h-4l-1-4-3-1.5-3.5 2-3-3 2-3.5L4 17l-4-1 4-1 1-3-2-3.5 3-3 3.5 2L13 6z" transform="translate(16 16) scale(.82) translate(-16 -16)" fill="#9aa3b5" ${IC_O}/><circle cx="16" cy="16" r="4.5" fill="#fff" ${IC_O}/>`,
@@ -9264,6 +9653,29 @@ document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest('#ui button, #startScr button, #clrScr button, #askScr button');
   fastBtn = b ? { b, id: e.pointerId } : null;
   if (b) { try { b.setPointerCapture(e.pointerId); } catch (_) {} }
+}, true);
+// drag a tool or an item from the menu onto the picture: it is chosen and placed where the finger lets go
+let dragTool = null;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('#ui .tb.mode, #flyout button'); dragTool = b ? { b, id: e.pointerId, x: e.clientX, y: e.clientY, on: false, g: null } : null;
+}, true);
+document.addEventListener('pointermove', e => {
+  const D = dragTool; if (!D || D.id !== e.pointerId) return;
+  const ur = $('ui').getBoundingClientRect(), outside = e.clientX > ur.right || e.clientY > ur.bottom || e.clientX < ur.left || e.clientY < ur.top;
+  if (!D.on && outside && Math.hypot(e.clientX - D.x, e.clientY - D.y) > 14) {
+    D.on = true; fastBtn = null; if (uiDrag) uiDrag = null;
+    D.g = document.createElement('div'); D.g.className = 'dragGhost'; const ic = D.b.querySelector('svg'); D.g.innerHTML = ic ? ic.outerHTML : D.b.innerHTML; document.body.appendChild(D.g);
+  }
+  if (D.on && D.g) { D.g.style.left = e.clientX + 'px'; D.g.style.top = e.clientY + 'px'; }
+}, true);
+document.addEventListener('pointerup', e => {
+  const D = dragTool; if (!D || D.id !== e.pointerId) return; dragTool = null;
+  if (D.g) D.g.remove(); if (!D.on) return;
+  const r = glc.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  e.stopImmediatePropagation(); fastBtn = null;
+  D.b.dataset.fastAt = performance.now(); D.b.click();                 // choose it (its own click from the lift is swallowed)
+  const ev = { clientX: e.clientX, clientY: e.clientY };
+  setTimeout(() => { if (!world || NET.role === 'guest') return; const p = toDomain(ev), id = 'drop' + performance.now(); ptrDown(id, p); ptrEnd(id); }, 0);   // ...and placed there, like a tap
 }, true);
 // the button bar scrolls with a finger when it does not fit on the screen
 let uiDrag = null;
@@ -9355,7 +9767,7 @@ function applyClear(w, z) {
   if (w.power) { W.devs = []; W.cables = []; if (!w.keepBelts) W.belts = []; W.pistons = []; W.pumps = []; }   // (keepBelts: a player's Clear when only the host builds belts)
   if (w.gates) { W.gates = []; W.chains = []; }
   if (w.taps) { W.pipes = []; W.sewers = []; W.mills = []; W.winds = []; }
-  const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
+  const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers', joint: 'joints' };
   for (const c of W.cables) c.hook = c.hook.map(h => h && h.t === 'port' && !W[LST[h.kind]].includes(h.o) ? null : h);   // cables let go of removed things
   if (w.walls || w.power || w.gates || w.taps) {   // things with solid pixels: rebuild the picture, everything else is kept
     if (w.walls) {
@@ -9381,7 +9793,7 @@ function clearPart(w, z) {                      // Clear in one rectangle (a pla
     if (!w.keepBelts) gone(W.belts); gone(W.pistons); keep(W.pumps, o => I(o.ax, o.ay)); }
   if (w.gates) { for (const g of W.gates.filter(g => g.pix && g.pix.length && I(g.pix[0] % W.MW, (g.pix[0] / W.MW) | 0))) W.removeGate(g); keep(W.chains, ch => I(ch.p[0], ch.p[1])); }
   if (w.taps) { keep(W.pipes, IO); keep(W.sewers, IO); keep(W.mills, IO); keep(W.winds, o => o.pts && I(o.pts[0], o.pts[1])); }
-  const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
+  const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers', joint: 'joints' };
   for (const c of W.cables) c.hook = c.hook.map(h => h && h.t === 'port' && !W[LST[h.kind]].includes(h.o) ? null : h);
   if (w.power) keep(W.cables, c => !c.hook[0] && !c.hook[1] && I(c.p[0], c.p[1]));   // loose cables in the part go too
   if (w.walls) { const st = { mode: 'fillPoly', fm: 'erase', pts: [z.x0, z.y0, z.x1, z.y0, z.x1, z.y1, z.x0, z.y1].map((v, i) => v / (i & 1 ? W.MH : W.MW)) }; userStrokes.push(st); applyStrokeAll(W, W.MW, W.MH, st, W.frame); }
@@ -9463,7 +9875,7 @@ unifyIcons(document);
 /* ---- restart for full speed: the scene is kept in storage, the page reloads, the scene comes back (Safari runs a fresh page fastest) ---- */
 const RESTART_KEY = 'paperSplash.restart';
 function sceneSnapshot() {
-  const w = world, LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
+  const w = world, LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers', joint: 'joints' };
   const plain = o => { const r = {}; for (const k in o) { const v = o[k]; if (v == null || typeof v === 'function') continue; if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') r[k] = v; else if (Array.isArray(v) && v.every(x => typeof x === 'number')) r[k] = v; } return r; };
   const hook = h => !h ? null : (h.t === 'cable' ? { t: 'cable', ci: w.cables.indexOf(h.o), i: h.i } : { t: 'port', kind: h.kind, k: h.k, oi: w[LST[h.kind]].indexOf(h.o) });
   let blank = true; for (let i = 0; i < curMask.length; i++) if (curMask[i]) { blank = false; break; }
@@ -9472,7 +9884,7 @@ function sceneSnapshot() {
     strokes: userStrokes,
     pipes: w.pipes.map(plain), sewers: w.sewers.map(plain), mills: w.mills.map(plain), devs: w.devs.map(d => ({ ...plain(d), pix: [] })),
     bombs: w.bombs.filter(b => !b.dead).map(plain), cannons: w.cannons.map(c => c.mount ? { ...plain(c), mountI: w.bodies.indexOf(c.mount) } : plain(c)), pumps: w.pumps.map(plain),
-    belts: w.belts.map(plain), pistons: w.pistons.map(plain), gates: w.gates.map(plain),
+    belts: w.belts.map(plain), pistons: w.pistons.map(plain), gates: w.gates.map(plain), joints: w.joints.map(plain),
     cables: w.cables.map(c => ({ pts: Array.from(c.p), hook: c.hook.map(hook) })),
     winds: w.winds.map(x => ({ ...plain(x), pts: x.pts.slice() })), ropes: w.ropes.map(r => ({ pts: r.pts.slice(), st: Array.from(r.st) })),
     chains: w.chains.map(ch => ({ ...plain(ch), p: Array.from(ch.p), q: Array.from(ch.q), alive: Array.from(ch.alive || []), hook: ch.hook.map(h => h && h.t === 'wall' ? { t: 'wall', x: h.x, y: h.y } : null) })),
@@ -9494,9 +9906,9 @@ function restoreAfterRestart() {
       curCap = prepareCapture(photo.edited);
       curMask = S.blank ? new Uint8Array(curCap.MW * curCap.MH) : computeWalls(curCap, photo.sens, photo.thick, photo.dots);
       userStrokes = S.strokes || [];
-      const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers' };
+      const LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers', joint: 'joints' };
       const fake = { MW: S.MW, MH: S.MH, N: 0, px: [], py: [], vx: [], vy: [], pt: [], pl: [], ps: [], upAng: world.upAng, upX: world.upX, upY: world.upY,
-        pipes: S.pipes, sewers: S.sewers, mills: S.mills, devs: S.devs, bombs: S.bombs, cannons: S.cannons, pumps: S.pumps, belts: S.belts, pistons: S.pistons, gates: S.gates,
+        pipes: S.pipes, sewers: S.sewers, mills: S.mills, devs: S.devs, bombs: S.bombs, cannons: S.cannons, pumps: S.pumps, belts: S.belts, pistons: S.pistons, gates: S.gates, joints: S.joints || [],
         winds: S.winds, ropes: S.ropes.map(r => ({ pts: r.pts, st: Float32Array.from(r.st) })),
         chains: S.chains.map(ch => ({ ...ch, p: Float32Array.from(ch.p), q: Float32Array.from(ch.q), alive: Uint8Array.from(ch.alive) })),
         creatures: S.creatures, bodies: [], plast: new Uint8Array(S.MW * S.MH), cables: [] };
@@ -10098,7 +10510,7 @@ function frame(t) {
   const base = 1 / 60, ts = CFG.timeScale, sub = Math.ceil(ts), sdt = base * ts / sub;
   let ticks = 0;
   const t0 = performance.now();
-  cannonHolds(); strokeHolds();
+  cannonHolds(); strokeHolds(); holdMenus(); beltHolds();
   while (acc >= base && ticks < 2) {
     { const DG = new Set(); for (const st of pointers.values()) { const add = o => { if (!o || typeof o !== 'object') return; const m = st._mv || (st._mv = new Map()), x = o.x ?? o.ax ?? 0, y = o.y ?? o.ay ?? 0; let r = m.get(o); if (!r) m.set(o, r = { x, y, on: false }); if (!r.on && Math.hypot(x - r.x, y - r.y) > 0.5) r.on = true; if (r.on) DG.add(o); };   // only once it has really moved: a tap or a hold leaves its cables alone
       if (st.devDrag) add(st.devDrag); if (st.lineDrag) add(st.lineDrag.o); if (st.moveObj && st.moveObj.o) add(st.moveObj.o); if (st.target) add(st.target); if (st.selDrag && moveSel) for (const it of moveSel.items || []) add(it[1] || it.o || it); } world.dragDevs = DG; }   // whatever is being moved (device, piston, belt, tap, drain…): its cables get tidied up, other cables stay as they are   // the device being moved: cables don't step around it
