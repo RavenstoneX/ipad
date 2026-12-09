@@ -274,6 +274,7 @@
   #askBox { width: min(440px, 90vw); background: #252b3d; border-radius: 20px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
   #askText { font-size: 18px; font-weight: 700; line-height: 1.4; }
   #nogl { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 40px; font-size: 20px; }
+#ui .tb.dim { opacity: .38; }
 </style>
 </head>
 <body>
@@ -299,6 +300,10 @@
     <button class="tb mode" data-mode="hand"><div class="in"><span>✋</span><small>Move</small></div></button>
     <button class="tb mode" data-mode="erase"><div class="in"><span>🧽</span><small>Erase</small></div></button>
     <button class="tb toggle" id="bPause"><div class="in"><span>⏸</span><small>Pause</small></div></button>
+
+    <button class="tb" id="bUndo"><div class="in"><svg class="ic" viewBox="0 0 32 32"><path d="M11 9L5 15l6 6" fill="none" stroke="#28304a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 15h12a7 7 0 0 1 0 14h-4" fill="none" stroke="#28304a" stroke-width="2.6" stroke-linecap="round"/></svg><small>Undo</small></div></button>
+    <button class="tb" id="bRedo"><div class="in"><svg class="ic" viewBox="0 0 32 32"><path d="M21 9l6 6-6 6" fill="none" stroke="#28304a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 15H14a7 7 0 0 0 0 14h4" fill="none" stroke="#28304a" stroke-width="2.6" stroke-linecap="round"/></svg><small>Redo</small></div></button>
+    <button class="tb" id="bGrid"><div class="in"><svg class="ic" viewBox="0 0 32 32"><g stroke="#28304a" stroke-width="1.6" fill="none"><rect x="5" y="5" width="22" height="22" rx="2"/><path d="M12.3 5v22M19.7 5v22M5 12.3h22M5 19.7h22"/></g></svg><small>Grid</small></div></button>
   </div>
   <div class="grp" id="grpTools" data-t="Nature">
     <button class="tb mode on" data-mode="pour"><div class="in"><span>💧</span><small>Pour</small></div></button>
@@ -319,7 +324,6 @@
     <button class="tb mode" data-mode="bomb"><div class="in"><span>💣</span><small>Bomb</small></div></button>
     <button class="tb mode" data-mode="fish"><div class="in"><span>🐠</span><small>Animal</small></div></button>
     <button class="tb mode" data-mode="elec"><div class="in"><span>⚡</span><small>Power</small></div></button>
-    <button class="tb" id="bGrid"><div class="in"><svg class="ic" viewBox="0 0 32 32"><g stroke="#28304a" stroke-width="1.6" fill="none"><rect x="5" y="5" width="22" height="22" rx="2"/><path d="M12.3 5v22M19.7 5v22M5 12.3h22M5 19.7h22"/></g></svg><small>Grid</small></div></button>
   </div>
   <div class="grp" id="grpSize" data-t="Size">
     <button class="tb szb" data-sz="0"><div class="in"><span class="dot" style="width:7px;height:7px"></span><small>S</small></div></button>
@@ -328,7 +332,7 @@
     <button class="tb szb" data-sz="3"><div class="in"><span class="lz"></span><small>Lasso</small></div></button>
   </div>
   <div id="flyout"></div>
-  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v42.5</div>
+  <div id="pauseBadge" style="position:fixed;left:14px;top:14px;z-index:30;width:62px;height:62px;opacity:.5;pointer-events:none;display:none"><svg viewBox="0 0 62 62" width="62" height="62"><rect x="6" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/><rect x="36" y="4" width="20" height="54" rx="5" fill="#fff" stroke="#28304a" stroke-width="3"/></svg></div><div id="ver">v43.2</div>
 </div>
 <div id="hint"></div>
 <div id="stats"></div>
@@ -2578,7 +2582,7 @@ class World {
   }
   crumbleFx(x, y, size) {                      // the same little fire sparks as a burning object
     const U = this.U;
-    for (let k = 0; k < 14; k++) { const a = Math.random() * 6.283, r = Math.random() * size * 0.4; this.riseEmber(x + Math.cos(a) * r, y + Math.sin(a) * r); }   // void U
+    for (let k = 0; k < 3; k++) { const a = Math.random() * 6.283, r = Math.random() * size * 0.4; this.riseEmber(x + Math.cos(a) * r, y + Math.sin(a) * r); }   // void U
   }
   poof(x, y, size) {
     for (let k = 0; k < 26; k++) {
@@ -4557,8 +4561,8 @@ class World {
 
   /* ---- rope fuses: burn along their length, light what is at the end ---- */
   /* ---- electricity: cables join sources (battery, sensors, mills) to users (gates, burners, water taps) ---- */
-  devR() { return gridAuto(); }   // a 30 x 30 px box (2 x 2 cells of the 15 px grid); sockets stick out 15 px left / right
-  devAt(x, y) { const R = this.devR() * 1.85; for (const d of this.devs) if (Math.hypot(d.x - x, d.y - y) < R) return d; return null; }
+  devR(d) { const g = gridAuto(); return d && BIG_DEV.has(d.type) ? 2 * g : g; }   // (switch & button: 60 x 60 px)   // a 30 x 30 px box (2 x 2 cells of the 15 px grid); sockets stick out 15 px left / right
+  devAt(x, y) { for (const d of this.devs) if (Math.hypot(d.x - x, d.y - y) < this.devR(d) * (BIG_DEV.has(d.type) ? 1.4 : 1.85)) return d; return null; }
   addDev(type, x, y, io) {
     if (this.devs.length >= 80) return null;
     const d = { type, x, y, io: io ? 1 : 0, on: type === 'battery' || type === 'blinker' ? 1 : 0, out: 0, pow: 0, pix: [], face: 1 };   // input on the left, the beam shoots to the right   // a laser points into the picture
@@ -4613,12 +4617,12 @@ class World {
   portsOf(kind, o) {
     const U = this.U, K = OBJK();
     if (kind === 'dev') {
-      const R = this.devR(), F = this.devFrame(o), ax = F.ax, ay = F.ay, off = 2 * gridAuto();   // sockets exactly 2 grid cells from the centre (auto grid)   // sockets a bit away from the box: easy to hit
+      const R = this.devR(o), F = this.devFrame(o), ax = F.ax, ay = F.ay, off = R + gridAuto();   // sockets exactly 2 grid cells from the centre (auto grid)   // sockets a bit away from the box: easy to hit
       if (o.type === 'laser') { const f = o.face || 1; return [[o.x - ax * off * f, o.y - ay * off * f]]; }
       if (o.type === 'and' || o.type === 'or' || o.type === 'xor' || o.type === 'memory') { const F = this.devFrame(o), up = off / 2; return [[o.x - ax * off + F.vx * up, o.y - ay * off + F.vy * up], [o.x - ax * off - F.vx * up, o.y - ay * off - F.vy * up], [o.x + ax * off, o.y + ay * off]]; }
       return o.io || o.type === 'switch' || o.type === 'button' || o.type === 'not' || o.type === 'timer' || o.type === 'pulser' || o.type === 'oneshot' || o.type === 'lag' ? [[o.x - ax * off, o.y - ay * off], [o.x + ax * off, o.y + ay * off]] : [SOURCES.has(o.type) ? [o.x + ax * off, o.y + ay * off] : [o.x - ax * off, o.y - ay * off]];   // one socket: a source gives power on the right, a user takes it on the left
     }
-    if (kind === 'gate') { const d = su(30), lx = this.upY, ly = -this.upX; void U; return [[o.ax + lx * d, o.ay + ly * d]]; }   // socket on the left of its base (15 px out)
+    if (kind === 'gate') { const G = this.gateGeom(o), d = su(30); void U; return [[o.ax - G.ux * d, o.ay - G.uy * d]]; }   // socket behind its base (15 px out), opposite the gate
     if (kind === 'pipe') { const G = pipeGeo(o), L = G.mid, s = G.sock, c = Math.cos(o.a), n = Math.sin(o.a); return [[o.x - c * L - n * s, o.y - n * L + c * s]]; }   // on the side of the pipe (left when it points down)
     if (kind === 'mill' || kind === 'joint') return [[o.x, o.y]];
     if (kind === 'cannon') { const t = o.tilt ?? 0, c = Math.cos(t), sn = Math.sin(t), back = Math.cos((o.a ?? 0) - t) >= 0 ? -1 : 1, lx = back * 25 * U * K, ly = (o.ship ? 4 : 8) * U * K; return [[o.x + lx * c - ly * sn, o.y + lx * sn + ly * c]]; }   // socket a bit away, at its back (opposite to where it aims)
@@ -5166,6 +5170,7 @@ class World {
         }
       }
     }
+    for (let k = this.joints.length - 1; k >= 0; k--) { const J = this.joints[k]; if (!this.cables.some(c => c.hook.some(h => h && h.o === J) || (c.drag[0] || c.drag[1]))) this.joints.splice(k, 1); }   // a joint without cables goes
     for (let k = this.cables.length - 1; k >= 0; k--) { const c = this.cables[k];   // a cable plugged in nowhere at one end is removed
       if (c.mid || c.drag[0] || c.drag[1]) continue;
       const same = c.hook[0] && c.hook[1] && c.hook[0].t === 'port' && c.hook[1].t === 'port' && c.hook[0].o === c.hook[1].o && c.hook[0].k === c.hook[1].k;   // both ends in one socket: not a real connection (it only showed a ring)
@@ -5348,7 +5353,7 @@ class World {
   gateGeom(g) {
     const dx = g.bx - g.ax, dy = g.by - g.ay, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, K = g.K, U = this.U;
     const B = su(15), T = 3.2 * U * K * (g.th || 1); void K;
-    return { ux, uy, L, bh: B, T, bw: B, B };   // the base: a 30 x 30 px box that never turns (only the gate itself turns)
+    return { ux, uy, L, bh: B, T, bw: B, B };   // the base: a 30 x 30 px box (turns with the gate)
   }
   gateAt(x, y) {
     for (const g of this.gates) {
@@ -5404,7 +5409,8 @@ class World {
   stepGates(dt) {
     for (const g of this.gates) {
       if (g.o === g.target) continue;
-      g.o = g.target > g.o ? Math.min(g.target, g.o + dt / 0.7) : Math.max(g.target, g.o - dt / 0.7);
+      const G = this.gateGeom(g), trav = g.type >= 2 ? G.L * Math.PI / 2 : g.type === 1 ? Math.max(1, (G.L - 2 * G.B) / 2) : Math.max(1, G.L - G.B), rate = su(200) * dt / trav;   // every gate moves at 200 px/s (a door: its tip)
+      g.o = g.target > g.o ? Math.min(g.target, g.o + rate) : Math.max(g.target, g.o - rate);
       g.stepAcc = (g.stepAcc || 0) + 1;
       if (g.stepAcc % 2 === 0 || g.o === g.target) this.stampGate(g);
     }
@@ -6909,7 +6915,8 @@ const ELEC_TYPES = ['cable', 'battery', 'switch', 'heat', 'water', 'press', 'bur
                     'xor', 'lag', 'spring', 'button', 'pressure'];   // 39 Water pressure (power in & out)   // 38 Button: power passes only while you hold it   // 37 Spring: shoots out what lies on it                                // 35 XOR · 36 Delay (the signal comes out the set time later)
 const ELEC_IO = 30;
 const LOGIC_OUT = { not: 1, timer: 1, and: 2, or: 2, xor: 2, memory: 2, pulser: 1, oneshot: 1, lag: 1 };                 // which socket is the output
-const SOURCES = new Set(['battery', 'heat', 'water', 'press', 'blinker', 'light', 'radar']);
+const SOURCES = new Set(['battery', 'heat', 'water', 'press', 'blinker', 'light', 'radar', 'pressure']);
+const BIG_DEV = new Set(['switch', 'button']);      // the big ones: 60 x 60 px (easy to hit with a finger)
 const ROTATABLE = new Set(['press', 'laser', 'burner', 'radar', 'boxmaker', 'feeder', 'spring']);   // (heat, water, eye, siren, fish maker: they work the same any way round)
 function sewerR(o) { return su(CFG.sewerRadius) / 2 * [0.5, 1, 1.5][o.sz ?? 1]; }   // grid: S / M / L drains are 15 / 30 / 45 px across
 const SEWER_SIZES = [{ r: 0.65, p: 0.3, c: 1.0 }, { r: 1, p: 0.55, c: 1.5 }, { r: 1.5, p: 1, c: 2.2 }];   // c: how many pipes' worth of water it swallows   // small / medium / large drain: size & suction
@@ -7024,7 +7031,7 @@ function rebuildWorld(cap, mask, keep, from) {   // keep: 'all' | 'creatures' | 
       nw.creatures.push(n);
     }
   }
-  world = nw;
+  world = nw; try { undoClear(); } catch (_) {}   // (the old undo steps belong to the old world)
   initBG(cap, mask);
   renderBG(0, 0, MW, MH);
   renderer.setBackgroundImage();
@@ -7354,7 +7361,7 @@ function drawGate(g) {
   else bar(bh, bh + (L - bh) * (1 - g.o));
   x.restore();
   const box = (cx, btn) => {                       // the base: square, never turned
-    x.save(); x.translate(g.ax + ux * cx, g.ay + uy * cx); x.rotate(world.upAng); void a;
+    x.save(); x.translate(g.ax + ux * cx, g.ay + uy * cx); x.rotate(a);   // the base turns with the gate
     x.fillStyle = '#3a3f4c'; x.strokeStyle = '#1f2430'; x.lineWidth = 1.5;
     x.beginPath(); x.roundRect(-bh, -bw, 2 * bh, 2 * bw, 3 * U); x.fill(); x.stroke(); const cxx = cx; cx = 0;   // (button in its middle)
     if (btn) {
@@ -7456,7 +7463,7 @@ function drawPorts() {                                   // the small sockets on
   x.restore();
 }
 function drawDev(d, time) {
-  const x = octx, U = world.U, R = world.devR(), up = Math.atan2(world.upY, world.upX) + Math.PI / 2 + (ROTATABLE.has(d.type) ? d.rot || 0 : 0);
+  const x = octx, U = world.U, R = world.devR(d), up = Math.atan2(world.upY, world.upX) + Math.PI / 2 + (ROTATABLE.has(d.type) ? d.rot || 0 : 0);
   x.save(); x.translate(d.x, d.y); x.rotate(up);
   x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.roundRect(-R + 1.5, -R + 2, 2 * R, 2 * R, 3 * U); x.fill();
   const wire = (sx) => { x.strokeStyle = '#1f2430'; x.lineWidth = 1.6 * U; x.beginPath(); x.moveTo(sx * R, 0); x.lineTo(sx * R * 1.25, 0); x.stroke(); };
@@ -7485,10 +7492,10 @@ function drawDev(d, time) {
     x.strokeStyle = '#ff5a4a'; x.lineWidth = R * 0.1; x.beginPath(); x.arc(0, cy, R * 0.5, -Math.PI / 2, 0); x.stroke();
     const a = Math.PI + f * Math.PI; x.strokeStyle = d.out ? '#ff2a2a' : '#3fa9ff'; x.lineWidth = R * 0.12; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, cy); x.lineTo(Math.cos(a) * R * 0.52, cy + Math.sin(a) * R * 0.52); x.stroke();
     x.fillStyle = '#7fd3ff'; x.font = `bold ${R * (thr >= 1000 ? 0.34 : 0.42)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(thr), 0, R * 0.6); }
-  else if (t === 'button') { const dn = d.on ? R * 0.12 : 0;   // a push button: pressed down (& green) while held
-    x.fillStyle = '#8b95a5'; x.fillRect(-R * 0.6, R * 0.15, R * 1.2, R * 0.3);
-    x.beginPath(); x.ellipse(0, -R * 0.05 + dn, R * 0.5, R * 0.32, 0, 0, 7); x.fillStyle = d.on ? '#5be37d' : '#ff5a4a'; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = R * 0.08; x.stroke();
-    if (!d.on) { x.beginPath(); x.ellipse(-R * 0.15, -R * 0.15, R * 0.15, R * 0.08, 0, 0, 7); x.fillStyle = 'rgba(255,255,255,.5)'; x.fill(); } }
+  else if (t === 'button') {                       // a round push button seen from above: pressed = smaller, darker & green
+    x.beginPath(); x.arc(0, 0, R * 0.72, 0, 7); x.fillStyle = '#8b95a5'; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = R * 0.05; x.stroke();
+    x.beginPath(); x.arc(0, 0, R * (d.on ? 0.5 : 0.56), 0, 7); x.fillStyle = d.on ? '#3fbf62' : '#ff5a4a'; x.fill(); x.stroke();
+    if (!d.on) { x.beginPath(); x.arc(-R * 0.17, -R * 0.17, R * 0.16, 0, 7); x.fillStyle = 'rgba(255,255,255,.45)'; x.fill(); } }
   else if (t === 'switch') {                         // a lever that flips over
     x.fillStyle = '#8b95a5'; x.beginPath(); x.arc(0, R * 0.35, R * 0.28, 0, 7); x.fill();
     const a = d.on ? 0.6 : -0.6; x.strokeStyle = '#c4cbd4'; x.lineWidth = R * 0.18; x.lineCap = 'round';
@@ -7497,9 +7504,9 @@ function drawDev(d, time) {
   }
   else if (t === 'heat') { x.strokeStyle = '#ff5a4a'; x.lineWidth = R * 0.22; x.beginPath(); x.moveTo(0, -R * 0.5); x.lineTo(0, R * 0.2); x.stroke(); x.beginPath(); x.arc(0, R * 0.3, R * 0.25, 0, 7); x.fillStyle = '#ff5a4a'; x.fill(); }
   else if (t === 'water') { x.fillStyle = '#3fa9ff'; x.beginPath(); x.moveTo(0, -R * 0.55); x.quadraticCurveTo(R * 0.45, 0, 0, R * 0.45); x.quadraticCurveTo(-R * 0.45, 0, 0, -R * 0.55); x.fill(); }
-  else if (t === 'press') { const G1 = d.pw || gridAuto(), ph = Math.max(3 * U, R * 0.28), yy = -R + (d.out ? 1.5 * U : 0); if (d.ph > 0) { x.fillStyle = d.out ? 'rgba(255,210,63,.45)' : 'rgba(255,210,63,.22)'; x.fillRect(-G1, -R - d.ph, 2 * G1, d.ph); x.strokeStyle = 'rgba(201,154,58,.8)'; x.setLineDash([3 * U, 2 * U]); x.strokeRect(-G1, -R - d.ph, 2 * G1, d.ph); x.setLineDash([]); x.strokeStyle = '#1f2430'; }   // the touch area above the plate
+  else if (t === 'press') { const PW = d.pw || R, G1 = R, ph = Math.max(3 * U, R * 0.28), yy = -R + (d.out ? 1.5 * U : 0); if (d.ph > 0) { x.fillStyle = d.out ? 'rgba(255,210,63,.45)' : 'rgba(255,210,63,.22)'; x.fillRect(-PW, -R - d.ph, 2 * PW, d.ph); x.strokeStyle = 'rgba(201,154,58,.8)'; x.setLineDash([3 * U, 2 * U]); x.strokeRect(-PW, -R - d.ph, 2 * PW, d.ph); x.setLineDash([]); x.strokeStyle = '#1f2430'; }   // the touch area above the plate
     x.fillStyle = d.out ? '#ffd23f' : '#c99a3a'; x.fillRect(-G1, yy, 2 * G1, ph); x.strokeRect(-G1, yy, 2 * G1, ph); }
-  else if (t === 'memory') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.5}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MEM', R * 0.1, R * 0.05);   // (one light only: the status light, top right)
+  else if (t === 'memory') { x.fillStyle = '#fff'; x.font = `bold ${R * 0.5}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MEM', 0, 0);   // (one light only: the status light, top right)
     x.font = `bold ${R * 0.34}px sans-serif`; x.textAlign = 'left'; x.fillStyle = '#5be37d'; x.fillText('ON', -R * 0.66, -R * 0.62); x.fillStyle = '#ff7a6a'; x.fillText('OFF', -R * 0.66, R * 0.66); }
   else if (t === 'lag') { x.save(); x.translate(0, -R * 0.24); x.scale(0.66, 0.66); x.strokeStyle = '#fff'; x.lineWidth = R * 0.12; x.lineCap = 'round'; x.beginPath(); x.moveTo(-R * 0.55, 0); x.lineTo(R * 0.45, 0); x.moveTo(R * 0.2, -R * 0.25); x.lineTo(R * 0.48, 0); x.lineTo(R * 0.2, R * 0.25); x.stroke();
     x.fillStyle = d.out ? '#ffd23f' : '#4a505c'; x.beginPath(); x.arc(-R * 0.55, 0, R * 0.14, 0, 7); x.fill(); x.restore(); bigNum((d.lag || 1) + 's', '#7fd3ff'); }
@@ -7536,11 +7543,14 @@ function drawDev(d, time) {
     x.strokeStyle = '#1f2430'; x.lineWidth = 2 * U; x.beginPath(); x.moveTo(0, R); x.lineTo(0, devKnobD()); x.stroke();
     x.beginPath(); x.arc(0, devKnobD(), 3.5 * U * OBJK(), 0, 7); x.fillStyle = KNOB_COL; x.fill(); x.lineWidth = 1.2; x.stroke();
   }
+  if (t === 'battery' || t === 'blinker') { const y0 = -R * 0.74, h = R * 0.22, w = R * 0.62, x0 = -w / 2;   // a small on/off switch on top: tap to switch it
+    x.fillStyle = d.on ? '#5be37d' : '#4a505c'; x.beginPath(); x.roundRect(x0, y0 - h / 2, w, h, h / 2); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(d.on ? x0 + w - h / 2 : x0 + h / 2, y0, h * 0.42, 0, 7); x.fill(); }
   const onLight = t === 'switch' || t === 'button' ? d.on : t === 'spring' ? d.fireT > 0 : (LOGIC_OUT[t] !== undefined ? d.out : live);   // (spring: flashes when it fires)   // logic parts: the light = power on the output
   x.beginPath(); x.arc(R * 0.72, -R * 0.72, R * 0.16, 0, 7); x.fillStyle = onLight ? '#5be37d' : (t === 'switch' ? '#ff4a3a' : '#2a2e36'); x.fill();   // status light (switch: green on / red off)
   if (d.io && t !== 'press' && t !== 'pressure') { x.fillStyle = '#ffd23f'; x.font = `bold ${R * 0.34}px sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('I/O', -R * 0.92, -R * 0.52); }   // Sensor I/O: needs power in to give power out
   if (!SOURCES.has(t) || d.io) {                            // small white arrows on the box: power goes in here
-    const s = R * 0.27, ex = t === 'laser' && (d.face || 1) < 0 ? 1 : -1, ys = t === 'and' || t === 'or' || t === 'xor' || t === 'memory' ? [-R * 0.6, R * 0.6] : [0];
+    const s = world.devR() * 0.27, ex = t === 'laser' && (d.face || 1) < 0 ? 1 : -1, ys = t === 'and' || t === 'or' || t === 'xor' || t === 'memory' ? [-R * 0.6, R * 0.6] : [0];
     x.fillStyle = '#fff'; x.strokeStyle = '#1f2430'; x.lineWidth = 0.8;
     for (const y of ys) { const bx = ex * R * 0.97; x.beginPath(); x.moveTo(bx - ex * s * 1.3, y); x.lineTo(bx, y - s); x.lineTo(bx, y + s); x.closePath(); x.fill(); x.stroke(); }
   }
@@ -7853,7 +7863,7 @@ const BOMB_ICONS = [
 ];
 BOMB_ICONS[8] = BI('#5fc22a', '<path d="M10 20q3-4 5 0t5 0" fill="none" stroke="#e8ffb0" stroke-width="1.8"/><circle cx="12" cy="15" r="1.6" fill="#e8ffb0"/><circle cx="18" cy="14" r="1.1" fill="#e8ffb0"/>');
 const BOMB_CHIPS = [
-  ['💣', 'Bomb', 0, 'Tap to place a bomb · tap a bomb to explode it'],
+  ['💣', 'Big Fat', 0, 'Tap to place a big fat bomb · tap a bomb to explode it'],
   ['🔥', 'Fire', 1, 'Fire bomb – sprays burning blobs'],
   ['🟢', 'Sticky', 2, 'Sticky bomb – falls and sticks where it lands'],
   ['🧪', 'Acid', 8, 'Acid bomb – splashes acid all around'],
@@ -8114,7 +8124,7 @@ function axisLock(s0, p) {                           // straight lines: snap to 
   return p;
 }
 function defaultLen(L, up) {                       // a tap without dragging: a gate / belt / pump goes 100 px to the right, a piston 100 px up
-  const d = 100 * world.U, ux = up ? world.upX : -world.upY, uy = up ? world.upY : world.upX;
+  const d = su(120), ux = up ? world.upX : -world.upY, uy = up ? world.upY : world.upX;
   L.bx = clamp(L.ax + ux * d, 4, world.MW - 4); L.by = clamp(L.ay + uy * d, 4, world.MH - 4);
 }
 function freeDevSpot(x, y, self) {                     // the nearest spot where a new device does not overlap another one
@@ -8548,6 +8558,7 @@ function hookChainEnd(p, body, bomb) {          // dropped onto a free chain end
 }
 function tapPart(kind, o) {                         // a tap on an electric part switches it by hand (also when it is wired: power changes switch it back)
   const w = world, wired = w.isWired(o);
+  if (wired && kind !== 'dev') { hint('Power controls it 🔌', 900); return; }   // wired (power comes in): no switching by hand · batteries & switches still can be
   if (kind === 'gate') { if (o.type === 3) { o.gcyc = ((o.gcyc ?? -1) + 1) % 4; o.target = [1, 0, -1, 0][o.gcyc]; } else o.target = o.target ? 0 : 1; return; }   // swing: right, back, left, back
   if (kind === 'dev') {
     if (o.type === 'battery' || o.type === 'switch' || o.type === 'blinker') { o.on = o.on ? 0 : 1; return; }
@@ -8560,7 +8571,7 @@ function tapPart(kind, o) {                         // a tap on an electric part
     if (o.type === 'timer') { o.delay = nextTime(o.delay || 2); hint('Flip timer: ' + o.delay + ' s', 900); return; }   // tap: 1 -> 2 -> 4 -> 8 s
     if (SOURCES.has(o.type) || LOGIC_OUT[o.type] !== undefined) return;
     if (o.type === 'boxmaker' || o.type === 'feeder' || o.type === 'fishgen') { o.pulse = true; return; }
-    if (wired) o.hs = !o.hs; else o.manual = !o.manual;
+    if (wired) { hint('Power controls it 🔌', 900); return; } o.manual = !o.manual;
     return;
   }
   if (kind === 'pipe') { if (wired) o.hs = !o.hs; else o.off = !o.off; return; }
@@ -8570,7 +8581,7 @@ function tapPart(kind, o) {                         // a tap on an electric part
 }function eraseElecAt(p) {
   // only the top one goes: checked in the reverse of the drawing order (gates, devices, cables, pistons, belts, pumps), the last drawn of each kind first
   { const g = world.gates.findLast(g => distToPath([g.ax, g.ay, g.bx, g.by], p) < 10 * world.U); if (g) { world.removeGate(g); return true; } }   // gates go only with Delete (not with Erase)
-  { const R = world.devR() * 1.85, d = world.devs.findLast(q => Math.hypot(q.x - p.x, q.y - p.y) < R); if (d) { world.joinCablesAt(d); world.removeDev(d); return true; } }
+  { const d = world.devs.findLast(q => Math.hypot(q.x - p.x, q.y - p.y) < world.devR(q) * (BIG_DEV.has(q.type) ? 1.4 : 1.85)); if (d) { world.joinCablesAt(d); world.removeDev(d); return true; } }
   { const J = jointAt(p); if (J) { world.joinCablesAt(J); world.joints.splice(world.joints.indexOf(J), 1); return true; } }
   const ca = world.cableAt(p.x, p.y, 7 * world.U * OBJK()); if (ca) { world.cables.splice(world.cables.indexOf(ca.c), 1); return true; }
   { const L = world.pistons, k = L.findLastIndex(o => { const G = world.pistonGeom(o), r = G.base + (G.L - G.base) * o.e; return distToPath([o.ax - G.ux * G.base, o.ay - G.uy * G.base, o.ax + G.ux * (r + G.T), o.ay + G.uy * (r + G.T)], p) < Math.max(9 * world.U, G.half * (Math.hypot(p.x - o.ax - G.ux * r, p.y - o.ay - G.uy * r) < G.half * 1.2 ? 1 : 0)); });   // (the visible piston: base, rod & plate)
@@ -8628,7 +8639,7 @@ function dropRect(R, stone) {
   if (!world.createBody(x0, y0, W, H, m, texBox(W, H))) hint('Too many objects!');
 }
 /* ---- replicator (box maker): a top box holds the object to copy - a crate unless you drag another object into it ---- */
-function boxSlot(d) { const F = world.devFrame(d), D = world.devR(); const s = su(60), o = D + su(15) + s / 2; return { x: d.x + F.vx * o, y: d.y + F.vy * o, s }; }   // 60x60 area, 15 px above the device
+function boxSlot(d) { const F = world.devFrame(d), D = world.devR(); const s = su(60), o = D + su(5) + s / 2; return { x: d.x + F.vx * o, y: d.y + F.vy * o, s }; }   // 60x60 area, 15 px above the device
 function slotCatch(b, p) {                             // an object let go inside a replicator's top box: it becomes what the replicator makes
   for (const d of world.devs) { if (d.type !== 'boxmaker') continue; const S = boxSlot(d);
     if (inSlot(d, S, b.x, b.y, b.R) || (p && inSlot(d, S, p.x, p.y, 0))) {
@@ -8818,7 +8829,8 @@ glc.addEventListener('pointerdown', e => {
   }
   e.preventDefault();
   try { glc.setPointerCapture(e.pointerId); } catch (_) {}
-  if (e.pointerType === 'touch') { pendDown = { e, p: world ? toDomain(e) : null, x: e.clientX, y: e.clientY }; pendDown.timer = setTimeout(commitDown, 90); return; }
+  if (e.pointerType === 'touch') { const p0 = world ? toDomain(e) : null, dv0 = p0 && NET.role !== 'guest' ? world.devAt(p0.x, p0.y) : null;   // (on a Button: pressed at once, no wait for a second finger)
+    if (!(dv0 && dv0.type === 'button')) { pendDown = { e, p: p0, x: e.clientX, y: e.clientY }; pendDown.timer = setTimeout(commitDown, 90); return; } }
   if (NET.role === 'guest') { guestPointer(e, 'd'); return; }
   if (!world) return;
   ptrDown(e.pointerId, toDomain(e));
@@ -8840,6 +8852,7 @@ function hitKind(p) {                             // what movable thing is under
   return null;
 }
 const TOOL_OWNS = { pipe: ['pipe'], sewer: ['sewer'], mill: ['mill'], bomb: ['bomb'], fish: [], object: ['chain'], fire: ['body'], gate: ['gate'], wind: ['wind'], elec: ['dev'] };   // (a crate / animal under the finger is picked, not a new one made on top)
+let selLine = null;                                 // the selected belt / gate: blue knobs at its ends (drag one to turn it)
 let selDev = null;                                  // the selected power device: its turning knob & size handles are shown (tap it to select · tap elsewhere to let go)
 function jointAt(p) { if (!world || !world.joints.length) return null; const r = 8 * world.U * OBJK(); let best = null, bd = r; for (const J of world.joints) { const d = Math.hypot(J.x - p.x, J.y - p.y); if (d < bd) { bd = d; best = J; } } return best; }
 function devHandlePt(d) {                           // radar: a handle at the edge of its quarter circle (distance & width) · pressure plate: a handle at the yellow area's corner
@@ -8857,8 +8870,10 @@ function devHandleDrag(d, p) {
     d.pw = clamp(sn(a), R * 0.5, 150 * W.U); d.ph = clamp(sn(b - R), 0, 200 * W.U); }
 }
 function drawDevHandles() {                         // the selected device's handles (blue knobs, like turning knobs)
+  if (selLine) { const o = selLine, W = world; if (!W.belts.includes(o) && !W.gates.includes(o)) selLine = null; else { const x = octx, r = 3.5 * W.U * OBJK(), pts = W.belts.includes(o) ? [[o.ax, o.ay], [o.bx, o.by]] : [[o.bx, o.by]];
+    x.save(); for (const [px, py] of pts) { x.beginPath(); x.arc(px, py, r, 0, 7); x.fillStyle = KNOB_COL; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = 1.4; x.stroke(); } x.restore(); } }
   const d = selDev; if (!d || !world.devs.includes(d)) { selDev = null; return; } const q = devHandlePt(d); if (!q) return;
-  const x = octx, U = world.U, K = OBJK(); x.save(); x.beginPath(); x.arc(q.x, q.y, 5 * U * K, 0, 7); x.fillStyle = KNOB_COL; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = 1.4; x.stroke(); x.restore();
+  const x = octx, U = world.U, K = OBJK(); x.save(); x.beginPath(); x.arc(q.x, q.y, 3.5 * U * K, 0, 7); x.fillStyle = KNOB_COL; x.fill(); x.strokeStyle = '#1f2430'; x.lineWidth = 1.4; x.stroke(); x.restore();
 }
 let selPiston = null;                               // the piston whose handles are shown (tap it to select · tap elsewhere to let go)
 function pistonStep(o, t, d) { const G = world.pistonGeom(o), sp = G.L - G.base; let v = t + d; if (gridOn('Mach')) v = Math.round(v * sp / gridStep()) * gridStep() / sp; return Math.abs(1 - v) * sp < 2 ? 1 : (Math.abs(v) * sp < 2 ? 0 : v); }   // (a step lands on the grid; nearly at the end = the end)
@@ -8870,10 +8885,12 @@ function pistonPing(p, stp) {   // one step: out step by step to the end, then b
 }
 function pistonLimPt(o) { const G = world.pistonGeom(o), r = G.base + (G.L - G.base) * (o.lim ?? 1) + G.T, hw = 2 * gridAuto(); return { x: o.ax + G.ux * r + G.uy * hw, y: o.ay + G.uy * r - G.ux * hw }; }   // (one step from the bottom, at the plate's top surface, the end of a 4-cell line: a grid corner)   // (beside the axis, at the furthest the plate goes)
 function ptrDown(pid, p) {
+  if (!pointers.size) undoBegin();                   // (undo: the scene as it was before this touch)
   if (selPiston && world) { const o = selPiston, R = 11 * world.U * OBJK(), lp = pistonLimPt(o);
     if (!world.pistons.includes(o) || !(pistonGrab(o, p) || Math.hypot(o.bx - p.x, o.by - p.y) < R || Math.hypot(lp.x - p.x, lp.y - p.y) < R || distToPath([o.ax, o.ay, o.bx, o.by], p) < 8 * world.U)) selPiston = null; }
+  if (selLine && world) { const o = selLine; if (distToPath([o.ax, o.ay, o.bx, o.by], p) > 16 * world.U * OBJK()) selLine = null; }   // tap elsewhere: the belt / gate is let go
   if (selDev && world) { const d = selDev, F = world.devFrame(d), kx = d.x - F.vx * devKnobD(), ky = d.y - F.vy * devKnobD();
-    if (!world.devs.includes(d) || !(Math.hypot(d.x - p.x, d.y - p.y) < world.devR() * 1.6 || devHandleHit(d, p) || Math.hypot(kx - p.x, ky - p.y) < 8 * world.U * OBJK())) selDev = null; }   // tap elsewhere: the device is let go
+    if (!world.devs.includes(d) || !(Math.hypot(d.x - p.x, d.y - p.y) < world.devR(d) * 1.6 || devHandleHit(d, p) || Math.hypot(kx - p.x, ky - p.y) < 8 * world.U * OBJK())) selDev = null; }   // tap elsewhere: the device is let go
   const n0 = countThings();
   ptrDown1(pid, p);
   const st = pointers.get(pid); if (st) { st.nThings = n0; st.made = countThings() > n0; st.rawP = p; const d = st.tapDev || st.devDrag; if (d) selDev = d; if (st.tapDev && st.tapDev.type === 'button') { st.btn = st.tapDev; st.btn.on = 1; } }   // a button: on while held
@@ -8916,7 +8933,7 @@ function holdMenus() {                              // a finger held still on a 
 }
 function thingBox(h) {                              // a held thing's box on screen: [x0, y0, x1, y1]
   const o = h.o, W = world, U = W.U, K = OBJK(), bx = (x, y, r) => [x - r, y - r, x + r, y + r];
-  if (h.k === 'dev') return bx(o.x, o.y, W.devR());
+  if (h.k === 'dev') return bx(o.x, o.y, W.devR(o));
   if (h.k === 'body') { const B = [1e9, 1e9, -1e9, -1e9], bnd = o.bnd || []; for (let k = 0; k < bnd.length; k += 2) { const x = o.x + bnd[k] * o.c - bnd[k + 1] * o.s, y = o.y + bnd[k] * o.s + bnd[k + 1] * o.c; if (x < B[0]) B[0] = x; if (y < B[1]) B[1] = y; if (x > B[2]) B[2] = x; if (y > B[3]) B[3] = y; } return B[0] < 1e9 ? B : bx(o.x, o.y, o.R || 10 * U); }
   if (h.k === 'sewer') return bx(o.x, o.y, sewerR(o));
   if (h.k === 'joint') return bx(o.x, o.y, 6 * U);
@@ -8954,6 +8971,9 @@ function ptrMove(pid, p) {
 }
 function ptrEnd(pid) {
   const st = pointers.get(pid);
+  try { ptrEnd0(pid, st); } finally { if (!pointers.size) undoEnd(); }   // a touch that changed the build: one undo step
+}
+function ptrEnd0(pid, st) {
   if (st && st.btn) { st.btn.on = 0; st.btn = null; }
   if (st && st.holdMenu && world) { const M = st.holdMenu, h = M.h;
     if (M.onEr) { eraseHeld(h); hint('Erased', 700); }
@@ -9041,20 +9061,20 @@ function ptrDown0(pid, p) {
       const K = OBJK(), R = 11 * U * K; let best = null, bd = R;
       const look = (kind, o, part, x, y) => { const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = { kind, o, part }; } };
       for (const o of world.pumps) { look('pump', o, 'all', o.ax, o.ay); look('pump', o, 'b', o.bx, o.by); }
-      for (const o of world.belts) { look('belt', o, 'a', o.ax, o.ay); look('belt', o, 'b', o.bx, o.by); }
+      for (const o of world.belts) { look('belt', o, o === selLine ? 'a' : 'all', o.ax, o.ay); look('belt', o, o === selLine ? 'b' : 'all', o.bx, o.by); }   // (its ends turn it only when it is selected: blue knobs)
       for (const o of world.pistons) { look('piston', o, 'all', o.ax, o.ay); if (pistonGrab(o, p) && Math.hypot(o.ax - p.x, o.ay - p.y) >= bd) { bd = Math.max(0, bd - 0.01); best = { kind: 'piston', o, part: 'all' }; } const G = world.pistonGeom(o), rr = G.base + (G.L - G.base) * o.e;  const kd = G.knob; if (o === selPiston) { look('piston', o, 'b', o.bx, o.by); const lp = pistonLimPt(o); look('piston', o, 'lim', lp.x, lp.y); } }   // selected piston only: its head (turn / length) and its travel handle
-      for (const o of world.gates) { look('gate', o, 'all', o.ax, o.ay); look('gate', o, 'b', o.bx, o.by); }
+      for (const o of world.gates) { look('gate', o, 'all', o.ax, o.ay); look('gate', o, o === selLine ? 'b' : 'all', o.bx, o.by); }
       if (!best && mode !== 'pipe' && mode !== 'hand') for (const o of world.pipes) if (Math.hypot(o.x - p.x, o.y - p.y) < 12 * U * K) { best = { kind: 'pipe', o, part: 'tap' }; break; }
       if (!best) for (const o of world.belts) if (distToPath([o.ax, o.ay, o.bx, o.by], p) < 7 * U * K) { best = { kind: 'belt', o, part: 'all' }; break; }   // anywhere along the belt: all of it
       const dragOK = k => k !== 'pipe' && (inPower || mode === 'hand' || (mode === 'gate' && k === 'gate'));   // Power & Move move them · in Create only the selected tool's own things
-      if (best) { if (best.kind === 'piston') selPiston = best.o; st.lineHit = best; if (dragOK(best.kind) || best.part === 'lim' || (best.kind === 'piston' && best.part === 'b')) st.lineDrag = { ...best, last: { x: p.x, y: p.y } }; pointers.set(pid, st); return; }
+      if (best) { if (best.kind === 'piston') selPiston = best.o; if (best.kind === 'belt' || best.kind === 'gate') selLine = best.o; st.lineHit = best; if (dragOK(best.kind) || best.part === 'lim' || (best.kind === 'piston' && best.part === 'b')) st.lineDrag = { ...best, last: { x: p.x, y: p.y } }; pointers.set(pid, st); return; }
     }
     const g = world.gateAt(p.x, p.y);
     if (g && canTap) { st.lineHit = { kind: 'gate', o: g, part: Math.hypot(g.ax - p.x, g.ay - p.y) <= Math.hypot(g.bx - p.x, g.by - p.y) ? 'all' : 'b' }; if (inPower || mode === 'hand' || mode === 'gate') st.lineDrag = { ...st.lineHit, last: { x: p.x, y: p.y } }; pointers.set(pid, st); return; }
     const placing = mode === 'elec' && tool.elec !== 0 && tool.elec !== 11 && tool.elec !== 12;
     let dv = world.devAt(p.x, p.y);
-    if (dv && placing && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * (isDevTool() ? CFG.pzDev : 0.9)) dv = null;   // placing: only in the device's own area it is picked up (Setup: power device areas)   // placing: only right on a device picks it up, next to it a new one is made
-    if (dv && mode === 'elec' && (tool.elec === 11 || tool.elec === 0) && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR() * 0.75) dv = null;   // near a socket: the cable end / a new cable there   // Move near a socket: the cable end there is picked up
+    if (dv && placing && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR(dv) * (isDevTool() ? CFG.pzDev : 0.9)) dv = null;   // placing: only in the device's own area it is picked up (Setup: power device areas)   // placing: only right on a device picks it up, next to it a new one is made
+    if (dv && mode === 'elec' && (tool.elec === 11 || tool.elec === 0) && Math.hypot(dv.x - p.x, dv.y - p.y) > world.devR(dv) * 0.75) dv = null;   // near a socket: the cable end / a new cable there   // Move near a socket: the cable end there is picked up
     if (inPower || mode === 'hand') for (const d of world.devs) {     // the knob under a device: drag it around to turn the device (only on the selected device)
       if (!ROTATABLE.has(d.type) || d !== selDev) continue;
       const F = world.devFrame(d), R = world.devR(), kx = d.x - F.vx * devKnobD(), ky = d.y - F.vy * devKnobD();
@@ -9232,7 +9252,7 @@ function ptrDown0(pid, p) {
       {                                                                   // anywhere (also on or inside walls)
         let ca = world.cableAt(p.x, p.y, 9 * U * K), fp = ca ? { x: ca.c.p[2 * ca.i], y: ca.c.p[2 * ca.i + 1] } : null;
         if (fp) { fp = snapG(fp, 'Power'); const f2 = freeDevSpot(fp.x, fp.y); if (f2.x !== fp.x || f2.y !== fp.y) { ca = null; fp = snapG(f2, 'Power'); } } else { const g0 = snapG(p, 'Power'); fp = freeDevSpot(g0.x, g0.y); if (fp.x !== g0.x || fp.y !== g0.y) fp = snapG(fp, 'Power'); }   // never on top of another device (grid: on a grid point)
-        const d = world.addDev(ELEC_TYPES[tool.elec], fp.x, fp.y, (tool.elec >= ELEC_IO && tool.elec < ELEC_IO + 5) || tool.elec === 39);
+        const d = world.addDev(ELEC_TYPES[tool.elec], fp.x, fp.y, false);   // (sensors have their own battery: no power-in socket)
         if (d && ca) world.splitCableAt(ca.c, ca.i, d);                       // dropped on a cable: it is cut and plugged in
         if (d && !ca) autoConnect(d);                                         // right next to another device, sockets touching: wired together
         if (d) selDev = d;                                                    // a new device is selected (its knob & handles show)
@@ -9548,11 +9568,11 @@ function ptrEnd1(pid) {
     if (st.pumpLine) { drawingPumps.delete(st.pumpLine); const L = st.pumpLine;
       if (Math.hypot(L.bx - L.ax, L.by - L.ay) < 6 * world.U) defaultLen(L, L.kind === 22);   // just a tap: made with its normal length
       if (Math.hypot(L.bx - L.ax, L.by - L.ay) > 20 * world.U) {
-        if (L.kind === 21) { if (gridOn('Mach')) { const o = beltOff(L); L.ax += o.x; L.ay += o.y; L.bx += o.x; L.by += o.y; } world.addBelt(L.ax, L.ay, L.bx, L.by); }
+        if (L.kind === 21) { if (gridOn('Mach')) { const o = beltOff(L); L.ax += o.x; L.ay += o.y; L.bx += o.x; L.by += o.y; } selLine = world.addBelt(L.ax, L.ay, L.bx, L.by); }   // (a new belt is selected)
         else if (L.kind === 22) world.addPiston(L.ax, L.ay, L.bx, L.by);
         else world.pumps.push({ ax: L.ax, ay: L.ay, bx: L.bx, by: L.by, acc: 0, pow: 0 });
       } }
-    if (st.gateLine) { drawingGates.delete(st.gateLine); const L = st.gateLine; if (Math.hypot(L.bx - L.ax, L.by - L.ay) < 6 * world.U) { defaultLen(L, true); if (gridOn('Mach')) { const q = lineEnd({ x: L.ax, y: L.ay }, { x: L.bx, y: L.by }, 'Mach'); L.bx = q.x; L.by = q.y; } } const ng = world.addGate(L.ax, L.ay, L.bx, L.by, tool.gate); if (ng) { ng.th = [0.6, 1.3, 1.6][tool.gateSz]; world.stampGate(ng); } }
+    if (st.gateLine) { drawingGates.delete(st.gateLine); const L = st.gateLine; if (Math.hypot(L.bx - L.ax, L.by - L.ay) < 6 * world.U) { defaultLen(L, true); if (gridOn('Mach')) { const q = lineEnd({ x: L.ax, y: L.ay }, { x: L.bx, y: L.by }, 'Mach'); L.bx = q.x; L.by = q.y; } } const ng = selLine = world.addGate(L.ax, L.ay, L.bx, L.by, tool.gate); if (ng) { ng.th = [0.6, 1.3, 1.6][tool.gateSz]; world.stampGate(ng); } }
     const still = Math.hypot(st.last.x - st.start.x, st.last.y - st.start.y) < 6 * world.U, tapped = st.tapDev && still;
     if (tapped) tapPart('dev', st.tapDev);
     if (st.devDrag && !still) { autoConnect(st.devDrag); if (!gridOn('Power')) snapDev(st.devDrag); joinAligned(st.devDrag); }   // let go with a socket on another one: joined   // (grid: sockets already meet on grid points)
@@ -9751,7 +9771,8 @@ $('clrYes').addEventListener('click', () => {
   const what = {}; for (const [k] of CLEAR_KINDS) what[k] = !!(clearSel.all || clearSel[k]);
   if (NET.role === 'guest') { if (NET.hostConn && NET.hostConn.open) NET.hostConn.send({ t: 'clear', w: what }); return; }
   if (!clearAllowed()) return;
-  applyClear(what, NET.role === 'host' ? zoneFor(0) : null);   // split screen: the host clears only its own part (everywhere with “I can play everywhere”)
+  undoNow();
+  applyClear(what, NET.role === 'host' ? zoneFor(0) : null); undoEnd();   // split screen: the host clears only its own part (everywhere with “I can play everywhere”)
 });
 function applyClear(w, z) {
   const W = world; if (!W) return; moveSel = null;
@@ -9874,14 +9895,14 @@ unifyIcons(document);
 
 /* ---- restart for full speed: the scene is kept in storage, the page reloads, the scene comes back (Safari runs a fresh page fastest) ---- */
 const RESTART_KEY = 'paperSplash.restart';
-function sceneSnapshot() {
+function sceneSnapshot(light) {
   const w = world, LST = { dev: 'devs', gate: 'gates', pipe: 'pipes', mill: 'mills', cannon: 'cannons', pump: 'pumps', belt: 'belts', piston: 'pistons', sewer: 'sewers', joint: 'joints' };
   const plain = o => { const r = {}; for (const k in o) { const v = o[k]; if (v == null || typeof v === 'function') continue; if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') r[k] = v; else if (Array.isArray(v) && v.every(x => typeof x === 'number')) r[k] = v; } return r; };
   const hook = h => !h ? null : (h.t === 'cable' ? { t: 'cable', ci: w.cables.indexOf(h.o), i: h.i } : { t: 'port', kind: h.kind, k: h.k, oi: w[LST[h.kind]].indexOf(h.o) });
-  let blank = true; for (let i = 0; i < curMask.length; i++) if (curMask[i]) { blank = false; break; }
+  let blank = true; if (!light) for (let i = 0; i < curMask.length; i++) if (curMask[i]) { blank = false; break; }
   return {
-    MW: w.MW, MH: w.MH, blank, img: blank ? null : photo.edited.toDataURL('image/jpeg', 0.9), sens: photo.sens, thick: photo.thick, dots: photo.dots,
-    strokes: userStrokes,
+    MW: w.MW, MH: w.MH, blank, img: light || blank ? null : photo.edited.toDataURL('image/jpeg', 0.9), sens: photo.sens, thick: photo.thick, dots: photo.dots,
+    strokes: light ? userStrokes.slice() : userStrokes, lastLen: light && userStrokes.length ? (userStrokes[userStrokes.length - 1].pts || []).length : 0,
     pipes: w.pipes.map(plain), sewers: w.sewers.map(plain), mills: w.mills.map(plain), devs: w.devs.map(d => ({ ...plain(d), pix: [] })),
     bombs: w.bombs.filter(b => !b.dead).map(plain), cannons: w.cannons.map(c => c.mount ? { ...plain(c), mountI: w.bodies.indexOf(c.mount) } : plain(c)), pumps: w.pumps.map(plain),
     belts: w.belts.map(plain), pistons: w.pistons.map(plain), gates: w.gates.map(plain), joints: w.joints.map(plain),
@@ -9889,9 +9910,124 @@ function sceneSnapshot() {
     winds: w.winds.map(x => ({ ...plain(x), pts: x.pts.slice() })), ropes: w.ropes.map(r => ({ pts: r.pts.slice(), st: Array.from(r.st) })),
     chains: w.chains.map(ch => ({ ...plain(ch), p: Array.from(ch.p), q: Array.from(ch.q), alive: Array.from(ch.alive || []), hook: ch.hook.map(h => h && h.t === 'wall' ? { t: 'wall', x: h.x, y: h.y } : null) })),
     creatures: w.creatures.map(plain),
-    bodies: w.bodies.filter(b => !b.isBomb).map(b => ({ W: b.W, H: b.H, m: Array.from(b.m), tex: Array.from(b.tex), TW: b.TW, TH: b.TH, x: b.x, y: b.y, th: b.th, c: b.c, s: b.s, coal: !!b.coal })),
+    bodies: w.bodies.filter(b => !b.isBomb).map(b => ({ W: b.W, H: b.H, m: light ? b.m.slice() : Array.from(b.m), tex: light ? b.tex.slice() : Array.from(b.tex), TW: b.TW, TH: b.TH, x: b.x, y: b.y, th: b.th, c: b.c, s: b.s, coal: !!b.coal })),
   };
 }
+/* ---- undo / redo, backwards: each step keeps only what it changed (walls in 64 px tiles, RLE-packed · things added / removed / changed) - water & fire never rewind ---- */
+const UNDO = { stack: [], redo: [], max: 100, budget: 40e6, bytes: 0, P: null, busy: false, inAction: false };
+const UNDO_LISTS = { devs: ['x', 'y', 'rot', 'on', 'lag', 'dur', 'pp', 'delay', 'thr', 'food', 'range', 'spread', 'pw', 'ph', 'dark', 'manual', 'io', 'face', 'att', 'tpl', 'tplCv'],
+  joints: ['x', 'y'], pipes: ['x', 'y', 'a', 'off', 'w', 'type', 'att'], sewers: ['x', 'y', 'sz', 'off', 'att'], mills: ['x', 'y', 'mul', 'att'],
+  belts: ['ax', 'ay', 'bx', 'by', 'mdir', 'mcyc', 'att'], pistons: ['ax', 'ay', 'bx', 'by', 'lim'], gates: ['ax', 'ay', 'bx', 'by', 'type', 'K'], pumps: ['ax', 'ay', 'bx', 'by', 'off', 'kind', 'att'],
+  cables: ['hook'], winds: [], bodies: [], bombs: [], creatures: [], cannons: [], chains: [], ropes: [] };   // (bodies, bombs, animals … move by themselves: only added / removed counts)
+const UT = 64;                                       // wall tile size (px)
+function undoPlanes(w) { return [w.wall, w.mat, w.burnt, w.hollow, w.plast].filter(Boolean); }
+function undoBase(w) {                               // the walls without the stamped moving parts (gates, belts, pistons, plates) - those are re-stamped from their own state
+  const P = undoPlanes(w).map(a => a.slice()), g = w.gatePix;
+  for (const L of [w.belts, w.pistons, w.gates, w.devs]) for (const o of L) if (o.pix) for (const i of o.pix) if (g[i]) { P[0][i] = 0; P[1][i] = 0; P[2][i] = 0; }   // (only their own pixels: no full scan)
+  return P;
+}
+function rleEnc(a) { const out = []; let i = 0; while (i < a.length) { const v = a[i]; let n = 1; while (n < 255 && i + n < a.length && a[i + n] === v) n++; out.push(n, v); i += n; } return Uint8Array.from(out); }
+function rleDec(r, n) { const a = new Uint8Array(n); let k = 0; for (let i = 0; i < r.length; i += 2) { a.fill(r[i + 1], k, k + r[i]); k += r[i]; } return a; }
+function tileGet(P, MW, MH, tx, ty) { const x0 = tx * UT, y0 = ty * UT, w = Math.min(UT, MW - x0), h = Math.min(UT, MH - y0), n = w * h, raw = new Uint8Array(n * P.length);
+  for (let p = 0; p < P.length; p++) for (let y = 0; y < h; y++) raw.set(P[p].subarray((y0 + y) * MW + x0, (y0 + y) * MW + x0 + w), p * n + y * w); return rleEnc(raw); }
+function tilePut(P, MW, MH, tx, ty, rle) { const x0 = tx * UT, y0 = ty * UT, w = Math.min(UT, MW - x0), h = Math.min(UT, MH - y0), n = w * h, raw = rleDec(rle, n * P.length);
+  for (let p = 0; p < P.length; p++) for (let y = 0; y < h; y++) P[p].set(raw.subarray(p * n + y * w, p * n + y * w + w), (y0 + y) * MW + x0); }
+const UNDO_POS = new Set(['x', 'y', 'a', 'rot', 'ax', 'ay', 'bx', 'by']);
+function undoFields(name, o) { if (name === 'cables') return { hook: [o.hook[0], o.hook[1]] }; const r = {}, rides = !!o.att; for (const k of UNDO_LISTS[name]) if (!(rides && UNDO_POS.has(k))) r[k] = o[k]; return r; }   // (riding a belt / hanging on a chain: it moves by itself - its place is not a change)
+function undoSame(a, b) { if (Object.keys(a).length !== Object.keys(b).length) return false; for (const k in a) { if (k === 'hook') { if (a.hook[0] !== b.hook[0] || a.hook[1] !== b.hook[1]) return false; } else if (a[k] !== b[k]) return false; } return true; }
+function undoList(w, name) { return name === 'bodies' ? w.bodies.filter(b => !b.isBomb) : name === 'bombs' ? w.bombs.filter(b => !b.dead) : w[name]; }
+const BODY_ST = ['n', 'n0', 'x', 'y', 'th', 'c', 's', 'burning', 'wasBurning', 'crumbling', 'lit', 'coal'];
+function undoCapture() {                             // how things are now (the baseline the next step is compared with)
+  const w = world; if (!w) return null;
+  const L = {}; for (const name in UNDO_LISTS) { const arr = undoList(w, name).slice(), f = UNDO_LISTS[name].length ? new Map(arr.map(o => [o, undoFields(name, o)])) : null; L[name] = { arr, f }; }
+  const bs = new Map(); for (const b of L.bodies.arr) { const r = { m: b.m.slice(), tex: b.tex.slice() }; for (const k of BODY_ST) r[k] = b[k]; bs.set(b, r); }   // (objects can burn / break: their picture & shape)
+  const last = userStrokes[userStrokes.length - 1];
+  return { w, base: undoBase(w), L, bs, strokesRef: userStrokes, n0: userStrokes.length, last, lastLen0: last && last.pts ? last.pts.length : 0 };
+}
+function undoCommit(auto) {                          // everything that changed since the baseline (your touch, a bomb, a fire …) becomes one step
+  const P = UNDO.P, w = world; UNDO.inAction = false;
+  if (!w || UNDO.busy || NET.role === 'guest') return;
+  if (P && w !== P.w) {                              // the whole world was rebuilt (Clear with walls …): one step that swaps the worlds
+    const inner = undoDelta(P, P.w, true);           // (what the clearing did to the old world before it was rebuilt)
+    const step = { swap: { w0: P.w, w1: w, s0: P.strokesRef, s1: userStrokes, inner }, bytes: 8e6, w: null };
+    undoPush(UNDO.stack, step); undoDropRedo();
+    let sw = 0; for (let k = UNDO.stack.length - 1; k >= 0; k--) if (UNDO.stack[k].swap && ++sw > 2) { for (let j = 0; j <= k; j++) UNDO.bytes -= UNDO.stack[j].bytes; UNDO.stack.splice(0, k + 1); break; }   // (old worlds are big: at most 2 kept)
+  } else if (P) { const step = undoDelta(P, w, false, auto); if (step) { undoPush(UNDO.stack, step); undoDropRedo(); } }
+  UNDO.P = undoCapture(); undoUI();
+}
+function undoDropRedo() { for (const s2 of UNDO.redo) UNDO.bytes -= s2.bytes; UNDO.redo.length = 0; }
+function undoBegin() { undoCommit(true); }               // a touch starts: what happened by itself since (bombs, fire) is its own step
+function undoEnd() { undoCommit(); }                 // … and ends: what the touch changed
+function undoDelta(P, w, any, auto) {                      // what changed in world w since P (null: nothing of the build)
+  const step = { lists: {}, fields: [], tiles: [], strokes: null, bytes: 0, w }; let built = false;
+  for (const name in UNDO_LISTS) {
+    if (auto && (name === 'creatures' || name === 'bombs')) continue;   // (animals dying or being born, bombs going off by themselves: not a step - the blast's damage is)
+    const before = P.L[name], now = undoList(w, name), sb = new Set(before.arr), sa = new Set(now);
+    if (before.arr.length !== now.length || before.arr.some(o => !sa.has(o)) || now.some(o => !sb.has(o))) { step.lists[name] = { before: before.arr, after: now.slice() }; built = true; step.bytes += 16 * (before.arr.length + now.length); }
+    if (before.f) for (const o of now) { const f0 = before.f.get(o); if (!f0) continue; const f1 = undoFields(name, o); if (!undoSame(f0, f1)) { step.fields.push({ o, before: f0, after: f1 }); built = true; step.bytes += 200; } }
+  }
+  if (any) { /* the strokes are swapped with the world */ }
+  else if (userStrokes !== P.strokesRef) { step.strokes = { full: true, before: P.strokesRef, after: userStrokes }; built = true; }   // (replaced as a whole: e.g. 'undo drawn walls')
+  else { const added = userStrokes.slice(P.n0), grow = P.last && P.last.pts && P.last.pts.length > P.lastLen0 ? P.last.pts.slice(P.lastLen0) : null;
+    if (added.length || grow) { step.strokes = { n0: P.n0, added, last: P.last, lastLen0: P.lastLen0, grow }; if (added.some(t => t.mode !== 'dots')) built = true; } }   // (burn / acid dots alone: fire did it, not you)
+  step.bodies = [];
+  for (const [b, r0] of P.bs) { const gone = !w.bodies.includes(b), ch = gone || b.n !== r0.n || b.burning !== r0.burning || b.wasBurning !== r0.wasBurning || b.crumbling !== r0.crumbling || b.lit !== r0.lit;
+    if (!ch) continue; let r1 = null; if (!gone) { r1 = { m: b.m.slice(), tex: b.tex.slice() }; for (const k of BODY_ST) r1[k] = b[k]; }
+    step.bodies.push({ o: b, before: r0, after: r1 }); step.bytes += (r0.m.length + r0.tex.length) * (r1 ? 2 : 1); }
+  const B1 = undoBase(w), MW = w.MW, MH = w.MH, TX = Math.ceil(MW / UT), TY = Math.ceil(MH / UT), mark = new Uint8Array(TX * TY);
+  const mk = i => { const x = i % MW, y = (i / MW) | 0; mark[((y / UT) | 0) * TX + ((x / UT) | 0)] = 1; };
+  for (let p = 0; p < B1.length; p++) { const a = P.base[p], b = B1[p], n4 = a.length >> 2, A = new Uint32Array(a.buffer, a.byteOffset, n4), Bq = new Uint32Array(b.buffer, b.byteOffset, n4);   // (4 pixels at a time)
+    for (let i = 0; i < n4; i++) if (A[i] !== Bq[i]) { const k = i << 2; for (let j = 0; j < 4; j++) if (a[k + j] !== b[k + j]) mk(k + j); }
+    for (let i = n4 << 2; i < a.length; i++) if (a[i] !== b[i]) mk(i); }
+  for (let t = 0; t < mark.length; t++) if (mark[t]) { const tx = t % TX, ty = (t / TX) | 0, b0 = tileGet(P.base, MW, MH, tx, ty), b1 = tileGet(B1, MW, MH, tx, ty); step.tiles.push({ tx, ty, b0, b1 }); step.bytes += b0.length + b1.length; }
+  if (!built && !any && !step.tiles.length && !step.bodies.length) return null;   // (nothing of the build changed)
+  return step;
+}
+function undoPush(st, step) { st.push(step); UNDO.bytes += step.bytes; while (UNDO.stack.length > UNDO.max || (UNDO.bytes > UNDO.budget && UNDO.stack.length > 1)) UNDO.bytes -= UNDO.stack.shift().bytes; }
+function undoNow() { undoCommit(true); UNDO.inAction = true; }                  // a button action starts (Clear …): undoEnd() right after it
+function undoClear() { if (UNDO.inAction) return; UNDO.stack.length = 0; UNDO.redo.length = 0; UNDO.bytes = 0; UNDO.P = null; undoUI(); }   // a new / rebuilt world: the old steps don't fit any more
+function undoUI() { const u = $('bUndo'), r = $('bRedo'); if (u) u.classList.toggle('dim', !UNDO.stack.length); if (r) r.classList.toggle('dim', !UNDO.redo.length); }
+function undoApply(step, back) {                     // back = undo (before) · else redo (after)
+  if (step.swap) { const S = step.swap;
+    if (back) { world = S.w0; if (S.inner) undoApply(S.inner, true); userStrokes = S.s0; } else { world = S.w0; if (S.inner) undoApply(S.inner, false); world = S.w1; userStrokes = S.s1; }
+    renderBG(0, 0, world.MW, world.MH); renderer.setBackgroundImage(); layout();
+    selDev = null; selLine = null; selPiston = null; moveSel = null; return; }
+  if (step.w && step.w !== world) return;
+  const w = world; UNDO.busy = true;
+  try {
+    const stamped = [...w.belts, ...w.pistons, ...w.gates, ...w.devs], g = w.gatePix;   // 1. lift all stamped moving parts off the walls
+    for (let i = 0; i < g.length; i++) if (g[i]) { g[i] = 0; w.wall[i] = 0; }   // (all of them - also leftovers of parts that are gone)
+    if (step.tiles.length) { const P = undoPlanes(w); for (const t of step.tiles) tilePut(P, w.MW, w.MH, t.tx, t.ty, back ? t.b0 : t.b1); }   // 2. the walls of the touched tiles
+    for (const name in step.lists) { const v = back ? step.lists[name].before : step.lists[name].after;   // 3. what was added / removed
+      if (name === 'bodies') w.bodies = [...v, ...w.bodies.filter(b => b.isBomb)]; else if (name === 'bombs') w.bombs = v.slice(); else w[name] = v.slice(); }
+    for (const f of step.fields) Object.assign(f.o, back ? f.before : f.after);   // 4. what was changed (moved, turned, set)
+    for (const bs of step.bodies || []) { const r = back ? bs.before : bs.after; if (!r) continue; const b = bs.o;   // objects burnt / broken: back as they were
+      b.m = r.m.slice(); b.tex = r.tex.slice(); for (const k of BODY_ST) b[k] = r[k]; b.vx = 0; b.vy = 0; b.w = 0; b.sleep = false; b.texDirty = true; buildBodyProps(b); }
+    for (const f of step.fields) if (f.o.hook && Array.isArray(f.o.hook)) f.o.hook = [f.o.hook[0], f.o.hook[1]];
+    const S = step.strokes; if (S) {                 // 5. the strokes history (what a rebuild replays) stays in step with the walls
+      if (S.full) userStrokes = back ? S.before : S.after;
+      else if (back) { const rm = new Set(S.added); userStrokes = userStrokes.filter(t => !rm.has(t)); if (S.grow && S.last) S.last.pts.splice(S.lastLen0, S.grow.length); }
+      else { if (S.grow && S.last) S.last.pts.splice(S.lastLen0, 0, ...S.grow); userStrokes.splice(Math.min(S.n0, userStrokes.length), 0, ...S.added); } }
+    for (const o of stamped) o.pix = [];
+    for (const d of w.devs) { d.pix = []; w.stampDev(d); }   // 6. stamp the moving parts again, where they are now
+    for (const b of w.belts) w.stampSegs(b, beltSeg(b)); for (const p of w.pistons) w.stampPiston(p); for (const gt of w.gates) { gt.pix = []; w.stampGate(gt); }
+    const box = [0, 0, w.MW, w.MH];
+    if (step.tiles.length) { let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; for (const t of step.tiles) { x0 = Math.min(x0, t.tx * UT); y0 = Math.min(y0, t.ty * UT); x1 = Math.max(x1, Math.min(w.MW, t.tx * UT + UT)); y1 = Math.max(y1, Math.min(w.MH, t.ty * UT + UT)); }
+      box[0] = Math.max(0, x0 - 2); box[1] = Math.max(0, y0 - 2); box[2] = Math.min(w.MW, x1 + 2); box[3] = Math.min(w.MH, y1 + 2);
+      { const h = w.h, c0 = Math.floor(box[0] / h), r0 = Math.floor(box[1] / h), c1 = Math.min(w.NX - 1, Math.floor((box[2] - 1) / h)), r1 = Math.min(w.NY - 1, Math.floor((box[3] - 1) / h));   // plasteline counts per cell
+        for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) { let n = 0; for (let y = cy * h; y < Math.min(w.MH, cy * h + h); y++) for (let x = cx * h; x < Math.min(w.MW, cx * h + h); x++) n += w.plast[y * w.MW + x]; w.plastCnt[cy * w.NX + cx] = n; } }
+      w.refreshWalls(box); queueBG(box[0], box[1], box[2], box[3]); }
+    w.rebuildWind && w.rebuildWind(); w.heatPoke = true;
+    for (const c of w.cables) c.settling = false;
+    if (selDev && !w.devs.includes(selDev)) selDev = null; if (selLine && !w.belts.includes(selLine) && !w.gates.includes(selLine)) selLine = null; if (selPiston && !w.pistons.includes(selPiston)) selPiston = null; moveSel = null;
+  } catch (e) { console.warn('undo', e); }
+  UNDO.busy = false;
+}
+function doUndo() { undoCommit(true); if (!UNDO.stack.length || NET.role === 'guest') { hint('Nothing to undo', 700); return; } const s0 = UNDO.stack.pop(); UNDO.bytes -= s0.bytes; undoApply(s0, true); UNDO.redo.push(s0); UNDO.bytes += s0.bytes; UNDO.P = undoCapture(); undoUI(); hint('↶ Undo', 500); }
+function doRedo() { if (!UNDO.redo.length || NET.role === 'guest') { hint('Nothing to redo', 700); return; } { const P = UNDO.P, w = world, d = P && P.w === w ? undoDelta(P, w, false, true) : null; if (d) { undoCommit(true); hint('Something changed meanwhile – nothing to redo', 1200); return; } }
+  const s0 = UNDO.redo.pop(); undoApply(s0, false); UNDO.stack.push(s0); UNDO.P = undoCapture(); undoUI(); hint('↷ Redo', 500); }
+$('bUndo').addEventListener('click', doUndo); $('bRedo').addEventListener('click', doRedo); undoUI();
+window.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.code === 'KeyZ') { e.preventDefault(); if (e.shiftKey) doRedo(); else doUndo(); } });
 function restartApp() {
   try { saveCfg(); localStorage.setItem(RESTART_KEY, JSON.stringify(sceneSnapshot())); }
   catch (e) { hint('The scene is too big to keep – restarting with a clean sheet', 2500); try { localStorage.removeItem(RESTART_KEY); } catch (_) {} }
@@ -10371,12 +10507,12 @@ function buildSettings() {
     setPending = 2; buildSettings(); hint('Press Done, then pour lots of water 💧', 2500);
   });
   mk('🔄 Restart for full speed (keeps your scene, liquids start empty)', () => { $('settings').classList.add('hidden'); $('bSettings').classList.remove('on'); layout(); restartApp(); });
-  mk('🧽 Undo drawn walls & burns', () => { userStrokes = []; rebuildWorld(curCap, curMask, 'all'); hint('Walls restored', 1400); });
-  mk('🗑️ Remove pipes, mills, bombs, wind, objects', () => {
+  mk('🧽 Undo drawn walls & burns', () => { undoNow(); userStrokes = []; rebuildWorld(curCap, curMask, 'all'); undoEnd(); hint('Walls restored', 1400); });
+  mk('🗑️ Remove pipes, mills, bombs, wind, objects', () => { undoNow();
     world.pipes = []; world.sewers = []; world.mills = []; world.bombs = []; world.winds = []; world.bodies = []; world.ropes = []; world.cannons = []; world.shots = []; world.chains = []; for (const d of [...world.devs]) world.removeDev(d); world.cables = []; world.pumps = []; world.food = []; for (const o of [...world.belts, ...world.pistons]) world.unstampSegs(o); world.belts = []; world.pistons = []; for (const g of [...world.gates]) world.removeGate(g);
-    world.plast.fill(0); world.plastCnt.fill(0); world.rebuildWind(); renderBG(0, 0, world.MW, world.MH); hint('All tools removed', 1400);
+    world.plast.fill(0); world.plastCnt.fill(0); world.rebuildWind(); renderBG(0, 0, world.MW, world.MH); hint('All tools removed', 1400); undoEnd();
   });
-  mk('🐟 Remove animals', () => { world.creatures = []; });
+  mk('🐟 Remove animals', () => { undoNow(); world.creatures = []; undoEnd(); });
   box.appendChild(btns);
 }
 let lastLook = null;
@@ -10513,7 +10649,7 @@ function frame(t) {
   cannonHolds(); strokeHolds(); holdMenus(); beltHolds();
   while (acc >= base && ticks < 2) {
     { const DG = new Set(); for (const st of pointers.values()) { const add = o => { if (!o || typeof o !== 'object') return; const m = st._mv || (st._mv = new Map()), x = o.x ?? o.ax ?? 0, y = o.y ?? o.ay ?? 0; let r = m.get(o); if (!r) m.set(o, r = { x, y, on: false }); if (!r.on && Math.hypot(x - r.x, y - r.y) > 0.5) r.on = true; if (r.on) DG.add(o); };   // only once it has really moved: a tap or a hold leaves its cables alone
-      if (st.devDrag) add(st.devDrag); if (st.lineDrag) add(st.lineDrag.o); if (st.moveObj && st.moveObj.o) add(st.moveObj.o); if (st.target) add(st.target); if (st.selDrag && moveSel) for (const it of moveSel.items || []) add(it[1] || it.o || it); } world.dragDevs = DG; }   // whatever is being moved (device, piston, belt, tap, drain…): its cables get tidied up, other cables stay as they are   // the device being moved: cables don't step around it
+      if (st.devDrag) add(st.devDrag); if (st.jointDrag) add(st.jointDrag); if (st.lineDrag) add(st.lineDrag.o); if (st.moveObj && st.moveObj.o) add(st.moveObj.o); if (st.target) add(st.target); if (st.selDrag && moveSel) for (const it of moveSel.items || []) add(it[1] || it.o || it); } world.dragDevs = DG; }   // whatever is being moved (device, piston, belt, tap, drain…): its cables get tidied up, other cables stay as they are   // the device being moved: cables don't step around it
     if (!simPaused) for (let k = 0; k < sub; k++) world.step(sdt, grav.x, grav.y);
     else if (pointers.size || (freezeLinger = Math.max(0, freezeLinger - base)) > 0) { if (pointers.size) freezeLinger = 0.6; world.freezeStep(base); }   // paused = frozen: nothing moves by itself, but what you move pushes the water   // (paused: the picture stays still, you can still build)
     sfxAlarm(!!world.alarmOn && !!CFG.sound);
@@ -10592,6 +10728,10 @@ function netNoPeer() {
   if (typeof Peer === 'undefined') { netErr('Could not load the network library. Check the internet connection and try again.'); return true; }
   return false;
 }
+function netPeerOpts() {                             // the PeerJS cloud server, with a steady heartbeat & two STUN servers (finding each other through Wi-Fi routers)
+  if (window.PAPER_SPLASH_PEER) return window.PAPER_SPLASH_PEER;
+  return { secure: true, pingInterval: 4000, debug: 1, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] } };
+}
 const NET_RETRY = new Set(['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected', 'webrtc']);
 function netError(e) {
   console.warn(e);
@@ -10606,7 +10746,7 @@ function netHost(retry) {
   if (netNoPeer()) return;
   NET.role = 'host'; netErr('Opening the room…');
   const code = netMyCode();
-  const peer = NET.peer = window.PAPER_SPLASH_PEER ? new Peer(NET_PREFIX + code, window.PAPER_SPLASH_PEER) : new Peer(NET_PREFIX + code);
+  const peer = NET.peer = new Peer(NET_PREFIX + code, netPeerOpts());
   peer.on('open', () => {
     NET.code = code; NET.players = [{ n: 0, name: NET.name, c: 0, id: null, ptrs: new Map() }]; NET.nextN = 1;
     netErr(''); netUI(); keepAwake();
@@ -10913,14 +11053,14 @@ function netJoin(code, attempt = 0) {
     if (NET.role === 'joining' && NET.peer === peer) retry({ type: 'timeout' });
   }, 12000);
   const retry = e => {
-    if (attempt < 4) {
+    if (attempt < 8) {                              // the free PeerJS server sometimes drops new connections: keep trying for about half a minute
       try { peer.destroy(); } catch (_) {}
       if (NET.peer === peer) NET.peer = null;
-      netErr('Connection hiccup (' + e.type + '), trying again…');
-      setTimeout(() => { if (NET.role === 'joining') netJoin(code, attempt + 1); }, 1200 + attempt * 1300);
-    } else { netLeave(); netError(e); netOpen(); }
+      netErr('Connection hiccup (' + e.type + '), trying again… (' + (attempt + 2) + '/9)');
+      setTimeout(() => { if (NET.role === 'joining') netJoin(code, attempt + 1); }, Math.min(6000, 1200 + attempt * 900));
+    } else { netLeave(); netErr('Could not reach the connection server (' + e.type + '). The free PeerJS server may be busy – wait a minute and try again. Both iPads need internet (not only Wi-Fi to each other).'); netOpen(); }
   };
-  const peer = NET.peer = window.PAPER_SPLASH_PEER ? new Peer(window.PAPER_SPLASH_PEER) : new Peer();   // test hook: own signaling server
+  const peer = NET.peer = new Peer(netPeerOpts());   // (test hook: own signaling server)
   peer.on('open', () => {
     NET.code = code;
     const c = NET.hostConn = peer.connect(NET_PREFIX + code, { reliable: true, label: 'c' });
